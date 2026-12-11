@@ -1,2 +1,5 @@
 # egx-signals
-EGX daily signals engine — three independent run modes: live fetch, Instinct signals, or a CSV morkos uploads himself
+
+لوحة إشارات البورصة المصرية: نتائج الباك تست 2017–2026 لكل المجموعات، وسجل الصفقات الكامل، والمنهجية.
+
+الصفحة: https://morkos99.github.io/egx-signals/
