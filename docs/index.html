@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرك إشارات EGX</title>
+<style>
+:root{--bg:#0b1016;--card:#131b25;--line:#22303f;--txt:#e7eef6;--dim:#8ea3b8;--up:#2fbf71;--down:#e8564d;--acc:#4aa8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+header{padding:18px 16px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#101924,#0b1016)}
+h1{margin:0;font-size:20px}
+.sub{color:var(--dim);font-size:13px;margin-top:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{white-space:nowrap;background:var(--card);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-family:inherit}
+nav button.on{color:#fff;background:var(--acc);border-color:var(--acc)}
+main{padding:16px;max-width:1100px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.k{color:var(--dim);font-size:12px}
+.v{font-size:20px;font-weight:700}
+.up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--dim);font-weight:600}
+tr.g{cursor:pointer}
+tr.g:hover{background:#182432}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#1b2735;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;color:#b9cbe0}
+.note{color:var(--dim);font-size:13px;margin:10px 0 0}
+select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:14px;margin-bottom:10px}
+.hide{display:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>محرك إشارات EGX</h1>
+  <div class="sub">نتائج الباك تست 2017–2026 · المصاريف والعمولة والانزلاق محسوبة · رأس المال 100 ألف جنيه</div>
+</header>
+<nav>
+  <button data-tab="stats" class="on">الإحصائيات</button>
+  <button data-tab="groups">المجموعات</button>
+  <button data-tab="trades">سجل الصفقات</button>
+  <button data-tab="method">المنهجية</button>
+</nav>
+<main>
+  <section id="stats"></section>
+  <section id="groups" class="hide"></section>
+  <section id="trades" class="hide"></section>
+  <section id="method"></section>
+</main>
+<script>
+var D=null;
+function pct(v){return (v>=0?'+':'')+Number(v).toFixed(1)+'%';}
+function cls(v){return v>=0?'up':'down';}
+
+fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;drawStats();drawGroups();drawTrades();drawMethod();});
+
+function drawStats(){
+  var h='<div class="scroll"><table><thead><tr><th>المجموعة</th><th>2017–18</th><th>2019–23</th><th>2024–26</th><th>أكبر تراجع</th><th>صفقات</th></tr></thead><tbody>';
+  D.g.forEach(function(g){
+    var c=g.p['2017-2018']||{}, a=g.p['2019-2023']||{}, b=g.p['2024-2026']||{};
+    h+='<tr class="g" data-go="'+g.n+'"><td><b>'+g.n+'</b></td>'+
+      '<td class="'+cls(c.cum||0)+'">'+pct(c.cum||0)+'</td>'+
+      '<td class="'+cls(a.cum||0)+'">'+pct(a.cum||0)+'</td>'+
+      '<td class="'+cls(b.cum||0)+'">'+pct(b.cum||0)+'</td>'+
+      '<td class="down">'+pct(-(a.dd||0))+'</td>'+
+      '<td class="dim">'+((c.trades||0)+(a.trades||0)+(b.trades||0))+'</td></tr>';
+  });
+  h+='</tbody></table></div><p class="note">اضغط على أي مجموعة تشوف تفاصيلها وصفقاتها. النتائج تاريخية وليست توصية.</p>';
+  var el=document.getElementById('stats'); el.innerHTML=h;
+  [].forEach.call(el.querySelectorAll('tr.g'),function(tr){tr.onclick=function(){go('groups',tr.dataset.go);};});
+}
+
+function drawGroups(focus){
+  var h='';
+  D.g.forEach(function(g){
+    h+='<div class="card"><h3>'+g.n+'</h3><div class="k">'+g.r+'</div><div class="chips">'+
+      g.k.map(function(x){return '<span class="chip">'+x+'</span>';}).join('')+'</div><div class="pgrid">';
+    ['2017-2018','2019-2023','2024-2026'].forEach(function(p){
+      var s=g.p[p]; if(!s) return;
+      h+='<div class="card" style="background:#0f1720;margin:0"><div class="k">'+p+'</div>'+
+        '<div class="v '+cls(s.cum)+'">'+pct(s.cum)+'</div>'+
+        '<div class="row"><span>أكبر تراجع</span><span class="down">'+pct(-s.dd)+'</span></div>'+
+        '<div class="row"><span>صفقات</span><span>'+s.trades+'</span></div>'+
+        '<div class="row"><span>نسبة الربح</span><span>'+s.winRate.toFixed(1)+'%</span></div>'+
+        '<div class="row"><span>متوسط الاحتفاظ</span><span>'+(s.medianSessions||0)+' جلسة</span></div>'+
+        (s.cumWithoutTop3!==undefined?'<div class="row"><span>بدون أفضل 3</span><span>'+pct(s.cumWithoutTop3)+'</span></div>':'')+
+        '</div>';
+    });
+    h+='</div></div>';
+  });
+  document.getElementById('groups').innerHTML=h;
+}
+
+function drawTrades(){
+  var h='<select id="sel">'+D.g.map(function(g){return '<option>'+g.n+'</option>';}).join('')+'</select>'+
+        '<div id="cnt" class="note" style="margin:0 0 8px"></div><div class="scroll"><div id="tbox"></div></div>';
+  document.getElementById('trades').innerHTML=h;
+  var sel=document.getElementById('sel');
+  sel.onchange=function(){renderTrades(sel.value);};
+  renderTrades(D.g[0].n);
+}
+function renderTrades(name){
+  var g=null; D.g.forEach(function(x){if(x.n===name) g=x;});
+  var t=(g.t||[]).slice().reverse();
+  document.getElementById('cnt').textContent=t.length+' صفقة — الأحدث الأول';
+  var h='<table><thead><tr><th>السهم</th><th>الدخول</th><th>الخروج</th><th>سعر الدخول</th><th>سعر الخروج</th><th>النتيجة</th><th>جلسات</th></tr></thead><tbody>';
+  t.forEach(function(x){
+    h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[7]?'مفتوحة':x[2])+'</td>'+
+      '<td>'+x[3]+'</td><td>'+(x[7]?'—':x[4])+'</td>'+
+      '<td class="'+cls(x[5])+'">'+pct(x[5])+'</td><td class="dim">'+x[6]+'</td></tr>';
+  });
+  document.getElementById('tbox').innerHTML=h+'</tbody></table>';
+}
+
+function drawMethod(){
+  var rows=[['الدخول','إغلاق الجلسة اللي بعد ظهور الإشارة'],
+  ['شرط الشراء','ممنوع لو الارتفاع ≥ 19.5% يوم الإشارة'],
+  ['التنفيذ','على إغلاق اليوم التالي — لا شراء في جلسة مقفولة'],
+  ['الخروج','إشارة معاكسة أو وقف 25% — الأسبق'],
+  ['التجزئة','معدّلة للتجزئة وحقوق الاكتتاب فقط، بدون توزيعات نقدية'],
+  ['التيك','0.01 جنيه فوق 2 جنيه، و0.001 تحت 2 جنيه'],
+  ['المصاريف','0.18% + 2 جنيه للأمر، وانزلاق 0.5% — من أول صفقة'],
+  ['السيولة','حد أدنى 250 ألف جنيه متوسط تداول'],
+  ['المراكز','10 مراكز كحد أقصى في نفس الوقت'],
+  ['رأس المال','100,000 جنيه لكل مجموعة']];
+  var h='<div class="card"><h3>المنهجية</h3>';
+  rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';});
+  h+='</div><p class="note">كل مجموعة بتشتغل لوحدها على نفس رأس المال. الأرقام من باك تست داخلي، والنتائج التاريخية مضمونة على المستقبل.</p>';
+  document.getElementById('method').innerHTML=h;
+}
+
+function go(tab,focus){
+  [].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.tab===tab);});
+  ['stats','groups','trades','method'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==tab);});
+  if(focus){var s=document.getElementById('sel'); s.value=focus; renderTrades(focus);}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.tab);};});
+</script>
+</body>
+</html>
