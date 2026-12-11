@@ -138,17 +138,28 @@ document.getElementById('from').onchange=render;
 document.getElementById('to').onchange=render;
 
 function idxSeries(dates){
-  var base=null,series=[];
-  var cum=100,py=null;
+  var cum=100, py=null, out=[];
   dates.forEach(function(d){
     var y=+d.slice(0,4);
-    if(py===null){py=y;base=100;series.push([d,100]);return;}
-    if(y!==py){cum*= (1+((IDXR[py]||0)/100));py=y;}
-    series.push([d,cum]);
+    if(py===null){py=y;out.push([d,null]);return;}
+    if(y!==py){cum*=(1+((IDXR[py]||0)/100));py=y;}
+    out.push([d,null]);
   });
-  return series;
+  // نقاط عند إغلاق كل سنة بدل خط مسطح
+  var years=Object.keys(IDXR).map(Number).sort();
+  var c=100;
+  years.forEach(function(y){
+    c*=(1+((IDXR[y]||0)/100));
+    var lastDate=null;
+    for(var i=0;i<dates.length;i++){
+      if(+dates[i].slice(0,4)===y) lastDate=dates[i];
+      else if(+dates[i].slice(0,4)>y) break;
+    }
+    if(!lastDate) return;
+    for(var i=0;i<out.length;i++){ if(out[i][0]===lastDate){ out[i][1]=c; break; } }
+  });
+  return out;
 }
-
 function render(){
   var from=document.getElementById('from').value||'2026-12-13';
   var to=document.getElementById('to').value||null;
@@ -164,10 +175,17 @@ function render(){
     lines.push({n:g,c:COLORS[i],pts:pts});
   });
   if(SHOWIDX){
-    var idx=idxSeries(all).filter(function(p){return p[0]>=from&&(!to||p[0]<=to)});
+    var idxAll=idxSeries(all);
+    var first=null;
+    for(var i=0;i<idxAll.length;i++){ if(idxAll[i][1]!==null){first=idxAll[i][1];break;} }
+    if(first===null)first=100;
+    var idx=idxAll.filter(function(p){return p[0]>=from&&(!to||p[0]<=to)})
+      .map(function(p){return [p[0],p[1]===null?null:100*p[1]/first]});
     if(idx.length){
-      var b=valAt(idx,from)||100;
-      lines.push({n:'EGX100',c:'#e2e8f0',pts:idx.map(function(p){return [p[0],100*p[1]/b]}),dash:true});
+      var b=null;
+      for(var j=0;j<idx.length;j++){if(idx[j][1]!==null){b=idx[j][1];break;}}
+      if(b===null)b=100;
+      lines.push({n:'EGX100 (نقاط سنوية)',c:'#e2e8f0',pts:idx.map(function(p){return [p[0],p[1]===null?null:100*p[1]/b]}),dots:true});
     }
   }
   drawChart(lines);

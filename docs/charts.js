@@ -11,7 +11,7 @@
   function IXLine(el, opts) {
     opts = opts || {};
     var series = (opts.series || []).map(function (s) {
-      return { name: s.name, color: s.color, dash: s.dash, pts: s.pts.slice(), hidden: false };
+      return { name: s.name, color: s.color, dash: s.dash, dots: s.dots, pts: s.pts.slice(), hidden: false };
     });
     if (!series.length) { el.innerHTML = '<div class="ixl-empty">مفيش بيانات.</div>'; return; }
 
@@ -90,11 +90,20 @@
       if (opts.base100 && y0 < 100 && y1 > 100) {
         svg += '<line x1="' + padL + '" y1="' + Y(100) + '" x2="' + (W - padR) + '" y2="' + Y(100) + '" stroke="#4a5c70" stroke-dasharray="4 4"/>';
       }
+      var svg2dots = '';
       shown.forEach(function (s) {
+        if (s.dots) {
+          for (var di = i0; di <= i1; di++) {
+            var dp = s.pts[di];
+            if (!dp || dp[1] === null || dp[1] === undefined) continue;
+            svg2dots += '<circle cx="' + X(di) + '" cy="' + Y(dp[1]) + '" r="3.2" fill="' + s.color + '"/>';
+          }
+        }
         var d = '', started = false;
         for (var i = i0; i <= i1; i++) {
-          if (!s.pts[i]) continue;
-          d += (started ? 'L' : 'M') + X(i) + ',' + Y(s.pts[i][1]);
+          var pv = s.pts[i];
+          if (!pv || pv[1] === null || pv[1] === undefined) { started = false; continue; }
+          d += (started ? 'L' : 'M') + X(i) + ',' + Y(pv[1]);
           started = true;
         }
         if (!started) return;
@@ -105,6 +114,7 @@
             (s.dash ? ' stroke-dasharray="6 4"' : '') + ' stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
         }
       });
+      svg += svg2dots;
       svg += '<line class="ixl-cross" x1="-99" y1="' + padT + '" x2="-99" y2="' + (H - padB) + '" stroke="#8ba0b6" stroke-dasharray="3 3" opacity="0"/>';
       svg += '<text x="' + padL + '" y="' + (H - 9) + '" fill="#8ba0b6" font-size="11">' + xFmt(dates[i0]) + '</text>';
       svg += '<text x="' + (W - padR) + '" y="' + (H - 9) + '" fill="#8ba0b6" font-size="11" text-anchor="end">' + xFmt(dates[i1]) + '</text>';
@@ -129,7 +139,7 @@
       function showTip(clientX) {
         var i = idxAt(clientX);
         cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', '1');
-        var rows = shown.filter(function (s) { return s.pts[i]; }).map(function (s) {
+        var rows = shown.filter(function (s) { return s.pts[i] && s.pts[i][1] !== null && s.pts[i][1] !== undefined; }).map(function (s) {
           return '<div class="ixl-r"><i style="background:' + s.color + '"></i><span>' + s.name + '</span><b>' + yFmt(s.pts[i][1]) + '</b></div>';
         }).join('');
         tip.innerHTML = '<div class="ixl-d">' + xFmt(dates[i]) + '</div>' + rows;
@@ -170,7 +180,7 @@
       };
       wrap.onpointerleave = function () { dragging = false; startX = null; hideTip(); };
 
-      var last = shown.map(function (s) { return s.pts[i1] ? s.name + ' ' + yFmt(s.pts[i1][1]) : null; }).filter(Boolean).join(' · ');
+      var last = shown.map(function (s) { return (s.pts[i1] && s.pts[i1][1] !== null) ? s.name + ' ' + yFmt(s.pts[i1][1]) : null; }).filter(Boolean).join(' · ');
       foot.textContent = last + '  ·  مرّر إصبعك على الرسم تشوف القيم، واسحب أفقي تعمل زووم';
       reset.onclick = function () {
         i0 = 0; i1 = dates.length - 1; reset.style.display = 'none'; draw();
