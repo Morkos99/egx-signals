@@ -1,5 +1,4 @@
-# egx-signals
+# EGX signals
 
-لوحة إشارات البورصة المصرية: نتائج الباك تست 2017–2026 لكل المجموعات، وسجل الصفقات الكامل، والمنهجية.
-
-الصفحة: https://morkos99.github.io/egx-signals/
+Dashboard: https://morkos99.github.io/egx-signals/
+Signals & decisions: https://morkos99.github.io/egx-signals/signals.html
