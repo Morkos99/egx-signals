@@ -84,7 +84,7 @@ select{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-r
 </main>
 <script>
 var D=null,Y=null,CACHE={},CURTR=null;
-var EGX100={2017:57.2,2018:-10.6,2019:-10.0,2020:41.8,2021:5.1,2022:27.4,2023:90.1,2024:42.4,2025:55.3,2026:33.2};
+var EGX100={2017:57.2,2018:-10.6,2019:-10.0,2020:41.8,2021:5.1,2022:27.3,2023:90.1,2024:42.3,2025:55.3,2026:30.8};
 function pct(v){return '<span class="num">'+((v>=0?'+':'')+Number(v).toFixed(1)+'%')+'</span>';}
 function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
@@ -97,7 +97,7 @@ function price(v){
 }
 
 fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;meta();drawStats();drawGroups();setupTrades();});
-fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y;meta();drawYearly();});
+fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y.map(function(g){return {n:g.n,y:(g.years||[]).map(function(r){return [r.y,r.ret,r.eq,r.n,r.win,r.dd];})};});meta();drawYearly();});
 drawMethod();
 
 function meta(){
@@ -108,7 +108,7 @@ function meta(){
   document.getElementById('lastUp').textContent=D.u||'—';
   document.getElementById('nGroups').textContent=D.g.length;
   var n=0,ok=false;
-  if(Y){Y.forEach(function(g){g.y.forEach(function(r){n+=r[3];});});ok=true;}
+  if(Y){Y.forEach(function(g){g.y.forEach(function(r){n+=(r[3]||0);});});ok=true;}
   document.getElementById('nTrades').textContent=ok?money(n):'—';
 }
 
