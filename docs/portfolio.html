@@ -30,6 +30,8 @@ td{padding:7px 6px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;wh
 .chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-size:12px;background:#14202d;color:#b9cbe0}
 .hide{display:none}
 </style>
+<link rel="stylesheet" href="charts.css?v=4">
+<script src="charts.js?v=4"></script>
 </head>
 <body>
 <header>
@@ -97,7 +99,8 @@ function draw(){
     h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+g.n+'</b><span class="chip '+cls(x.r)+'">'+pct(x.r)+'</span></div>'+
       '<div class="row"><span>قيمة المحفظة</span><span>'+money(x.eq)+'</span></div>'+
       '<div class="row"><span>نقد</span><span>'+money(g.cash)+'</span></div>'+
-      '<div class="row"><span>مراكز مفتوحة / صفقات مقفولة</span><span>'+open+' / '+done+'</span></div>';
+      '<div class="row"><span>مراكز مفتوحة / صفقات مقفولة</span><span>'+open+' / '+done+'</span></div>'+
+      '<div class="row"><span>آخر تحديث</span><span>'+(g.lastDay||P.last_update||'—')+'</span></div>';
     if(open){
       h+='<table style="margin-top:8px"><thead><tr><th>السهم</th><th>دخول</th><th>سعر</th><th>كمية</th><th>الحالي</th><th>%</th></tr></thead><tbody>';
       g.pos.forEach(function(p){
@@ -112,9 +115,16 @@ function draw(){
       last.forEach(function(c){h+='<tr><td><b>'+c.ticker+'</b></td><td class="dim">'+c.exitDate+'</td><td class="'+cls(c.pnl)+'">'+money(c.pnl)+'</td><td class="'+cls(c.pct)+'">'+pct(c.pct)+'</td></tr>';});
       h+='</tbody></table>';
     }
+    if(g.eq&&g.eq.length>1) h+='<div class="eqchart" data-g="'+g.n+'"></div>';
     h+='</div>';
   });
   document.getElementById('cards').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('.eqchart'),function(box){
+    var g=P.groups.filter(function(x){return x.n===box.dataset.g})[0];
+    if(!g||!g.eq||g.eq.length<2) return;
+    IXLine(box,{series:[{name:g.n,color:'#3b82f6',pts:g.eq}],height:180,
+      yFmt:function(v){return (Math.round(v/1000)).toLocaleString('en-US')+'k'}});
+  });
 }
 </script>
 </body>
