@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<title>المحفظة الحقيقية — EGX</title>
+<style>
+:root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16243a 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:9;background:rgba(8,13,19,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:19px}
+h1 span{color:var(--acc)}
+a.go{color:var(--txt);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--card);white-space:nowrap}
+a.go.on{border-color:var(--acc);background:rgba(59,130,246,.15)}
+main{padding:14px;max-width:1080px;margin:0 auto 40px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.k{color:var(--dim);font-size:12px}
+.v{font-size:21px;font-weight:800;letter-spacing:-.2px}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(31,44,59,.8);font-size:14px}
+.row:last-child{border:0}
+.note{color:var(--dim);font-size:12.5px;margin:10px 0 0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right;color:var(--dim);font-weight:600;white-space:nowrap}
+td{padding:8px 7px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;white-space:nowrap;direction:ltr}
+td.t{text-align:right;direction:rtl;white-space:normal}
+tbody tr:hover{background:#0f1a26}
+input,select,button{font-family:inherit;font-size:14px}
+input,select{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:9px 11px;width:100%}
+button{cursor:pointer;border-radius:11px;padding:9px 14px;border:1px solid var(--acc);background:linear-gradient(180deg,var(--acc),#2563eb);color:#fff;font-weight:600}
+button.ghost{background:var(--card);color:var(--txt);border-color:var(--line);font-weight:500}
+.hide{display:none}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.lbl{font-size:11.5px;color:var(--dim);margin-bottom:3px}
+svg.chart{width:100%;height:220px;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>المحفظة <span>الحقيقية</span></h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="go" href="index.html">الداشبورد</a>
+    <a class="go" href="signals.html">الإشارات</a>
+    <a class="go" href="portfolio.html">الورقية</a>
+    <a class="go on" href="live.html">الحقيقية</a>
+  </div>
+</header>
+<main>
+  <div id="setup" class="card hide">
+    <h3 style="margin:0 0 6px">لسه مبدأتش</h3>
+    <div class="note" style="margin-top:0">الصفحة دي للفلوس الحقيقية بس. متفتحش غير لما تخلص التجربة الورقية وتقرر تشتغل بجد. سجّل هنا كل صفقة عملتها فعلاً.</div>
+    <div class="formgrid">
+      <div><div class="lbl">تاريخ البداية</div><input id="sStart" type="date"></div>
+      <div><div class="lbl">رأس المال (جنيه)</div><input id="sCap" type="number" inputmode="decimal" placeholder="100000"></div>
+      <div><div class="lbl">الاستراتيجية</div><select id="sStrat"><option value="">— اختار —</option><option>G01</option><option>G02</option><option>G03</option><option>G04</option><option>G05</option><option>G06</option><option>G07</option><option>G08</option><option>G09</option><option>G10</option><option>G11</option><option>G11b</option><option>G01k</option><option>G06k</option><option>G09k</option><option>G10k</option></select></div>
+    </div>
+    <button id="sGo">ابدأ</button>
+  </div>
+
+  <div id="body" class="hide">
+    <div class="card">
+      <div class="grid4">
+        <div><div class="k">قيمة المحفظة</div><div class="v" id="vEq">—</div></div>
+        <div><div class="k">العائد</div><div class="v" id="vRet">—</div></div>
+        <div><div class="k">الربح / الخسارة</div><div class="v" id="vPnl">—</div></div>
+        <div><div class="k">النقد المتاح</div><div class="v" id="vCash">—</div></div>
+      </div>
+      <div class="row"><span>رأس المال الأصلي</span><span id="vCap">—</span></div>
+      <div class="row"><span>مراكز مفتوحة</span><span id="vOpen">—</span></div>
+      <div class="row"><span>الاستراتيجية / البداية</span><span id="vMeta">—</span></div>
+      <div class="note">الأرقام محفوظة على جهازك. نزّل نسخة احتياطية بعد كل صفقة.</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px">تسجيل صفقة</h3>
+      <div class="formgrid">
+        <div><div class="lbl">السهم</div><input id="fT" placeholder="COMI"></div>
+        <div><div class="lbl">تاريخ الدخول</div><input id="fDi" type="date"></div>
+        <div><div class="lbl">سعر الدخول</div><input id="fPi" type="number" inputmode="decimal"></div>
+        <div><div class="lbl">الكمية</div><input id="fQ" type="number" inputmode="numeric"></div>
+        <div><div class="lbl">المصاريف (جنيه)</div><input id="fFee" type="number" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="formgrid">
+        <div><div class="lbl">تاريخ الخروج (لو مقفولة)</div><input id="fDx" type="date"></div>
+        <div><div class="lbl">سعر الخروج</div><input id="fPx" type="number" inputmode="decimal"></div>
+        <div><div class="lbl">سبب الخروج</div><select id="fWhy"><option value="">—</option><option>إشارة خروج</option><option>وقف 25%</option><option>قرار شخصي</option><option>حماية السوق</option></select></div>
+        <div><div class="lbl">سعر السوق الحالي (للمفتوحة)</div><input id="fPm" type="number" inputmode="decimal"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="add">أضف الصفقة</button>
+        <button class="ghost" id="exp">نزّل نسخة</button>
+        <button class="ghost" id="imp">استرجع نسخة</button>
+        <input id="file" type="file" accept="application/json" class="hide">
+      </div>
+      <div class="note" id="msg"></div>
+    </div>
+
+    <div class="card"><h3 style="margin:0 0 8px">المراكز المفتوحة</h3><div id="open"></div></div>
+    <div class="card"><h3 style="margin:0 0 8px">الإحصائيات</h3><div class="grid4" id="stats"></div></div>
+    <div class="card"><h3 style="margin:0 0 8px">منحنى رأس المال</h3><div id="chart"></div></div>
+    <div class="card"><h3 style="margin:0 0 8px">الصفقات المقفولة</h3><div id="closed"></div></div>
+    <div class="card"><h3 style="margin:0 0 8px">مقارنة</h3><div id="cmp"></div><div class="note">المقارنة بتشتغل لما الورقية يكون فيها صفقات في نفس الفترة.</div></div>
+  </div>
+</main>
+<script>
+var K='egx-real';
+var D=JSON.parse(localStorage.getItem(K)||'null');
+var PAPER=null;
+function money(v){return (Math.round(v*100)/100).toLocaleString('en-US')}
+function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
+function save(){localStorage.setItem(K,JSON.stringify(D));render();}
+function today(){return new Date().toISOString().slice(0,10)}
+function isClosed(t){return !!(t.dx&&t.px>0)}
+
+fetch('portfolio.json').then(function(r){return r.json()}).then(function(j){PAPER=j;render();}).catch(function(){});
+
+function init(){
+  if(!D||!D.start){document.getElementById('setup').classList.remove('hide');return;}
+  document.getElementById('body').classList.remove('hide');
+  render();
+}
+document.getElementById('sGo').onclick=function(){
+  var st=document.getElementById('sStart').value, c=+document.getElementById('sCap').value;
+  if(!st||!(c>0)){alert('اكتب التاريخ ورأس المال');return;}
+  D={start:st,capital:c,strat:document.getElementById('sStrat').value,trades:[]};
+  save();
+  document.getElementById('setup').classList.add('hide');
+  document.getElementById('body').classList.remove('hide');
+};
+document.getElementById('add').onclick=function(){
+  var g=function(id){return document.getElementById(id).value};
+  var t=g('fT').toUpperCase().trim(), di=g('fDi'), pi=+g('fPi'), q=+g('fQ'), fee=+g('fFee')||0;
+  if(!t||!di||!(pi>0)||!(q>0)){document.getElementById('msg').textContent='ناقص: السهم والتاريخ والسعر والكمية';return;}
+  var dx=g('fDx'), px=+g('fPx'), pm=+g('fPm');
+  var rec={t:t,di:di,pi:pi,q:q,fee:fee,dx:null,px:null,why:'',mark:pm>0?pm:null};
+  if(dx&&px>0){rec.dx=dx;rec.px=px;rec.why=g('fWhy');}
+  D.trades.push(rec);
+  ['fT','fDi','fPi','fQ','fFee','fDx','fPx','fPm'].forEach(function(id){document.getElementById(id).value=''});
+  document.getElementById('msg').textContent='اتسجلت: '+t;
+  save();
+};
+document.getElementById('exp').onclick=function(){
+  var b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='real-portfolio-'+today()+'.json';a.click();
+};
+document.getElementById('imp').onclick=function(){document.getElementById('file').click()};
+document.getElementById('file').onchange=function(e){
+  var r=new FileReader();
+  r.onload=function(){try{var j=JSON.parse(r.result);if(j&&j.trades){D=j;save();document.getElementById('msg').textContent='اترجعت النسخة';}}catch(x){alert('الملف مش مقروء')}};
+  r.readAsText(e.target.files[0]);
+};
+
+function calc(){
+  var closed=D.trades.filter(isClosed);
+  var open=D.trades.filter(function(t){return !isClosed(t)});
+  var spentC=0,gainedC=0;
+  closed.forEach(function(t){spentC+=t.pi*t.q+t.fee;gainedC+=t.px*t.q-t.fee});
+  var openCost=0,openVal=0;
+  open.forEach(function(t){openCost+=t.pi*t.q+t.fee;openVal+=(t.mark||t.pi)*t.q});
+  var cash=D.capital-spentC+gainedC-openCost;
+  var eq=cash+openVal;
+  var pnl=eq-D.capital;
+  var wins=closed.filter(function(t){return t.px>t.pi});
+  var gw=0,gl=0;
+  closed.forEach(function(t){var p=(t.px-t.pi)*t.q-2*t.fee;if(p>0)gw+=p;else gl+=-p;});
+  var best=null,worst=null;
+  closed.forEach(function(t){var p=(t.px/t.pi-1)*100;if(best===null||p>best)best=p;if(worst===null||p<worst)worst=p;});
+  var days=closed.map(function(t){return (new Date(t.dx)-new Date(t.di))/86400000}).filter(function(x){return x>=0});
+  var avgDays=days.length?days.reduce(function(a,b){return a+b},0)/days.length:0;
+  return {closed:closed,open:open,eq:eq,cash:cash,pnl:pnl,
+    winRate:closed.length?100*wins.length/closed.length:0,
+    pf:gl>0?gw/gl:null,best:best,worst:worst,avgDays:avgDays,gw:gw,gl:gl};
+}
+
+function render(){
+  if(!D||!D.start)return;
+  var c=calc();
+  document.getElementById('vEq').textContent=money(c.eq);
+  var ret=100*(c.eq/D.capital-1);
+  document.getElementById('vRet').className='v '+(ret>=0?'up':'down');
+  document.getElementById('vRet').textContent=pct(ret);
+  document.getElementById('vPnl').className='v '+(c.pnl>=0?'up':'down');
+  document.getElementById('vPnl').textContent=(c.pnl>=0?'+':'')+money(c.pnl)+' ج';
+  document.getElementById('vCash').textContent=money(c.cash);
+  document.getElementById('vCap').textContent=money(D.capital);
+  document.getElementById('vOpen').textContent=c.open.length;
+  document.getElementById('vMeta').textContent=(D.strat||'—')+' · '+D.start;
+
+  var oh='';
+  if(!c.open.length){oh='<div class="note">مفيش مراكز مفتوحة.</div>';}
+  else{
+    oh='<div class="scroll"><table><thead><tr><th>السهم</th><th>الدخول</th><th>سعر الدخول</th><th>الكمية</th><th>التكلفة</th><th>آخر سعر</th><th>القيمة</th><th>الربح</th><th>%</th><th>أيام</th></tr></thead><tbody>';
+    c.open.forEach(function(t,i){
+      var mk=t.mark||t.pi, val=mk*t.q, pl=val-(t.pi*t.q+t.fee), p=100*(mk/t.pi-1);
+      var dd=Math.max(0,Math.round((new Date()-new Date(t.di))/86400000));
+      oh+='<tr><td><b>'+t.t+'</b></td><td>'+t.di+'</td><td>'+money(t.pi)+'</td><td>'+t.q+'</td><td>'+money(t.pi*t.q+t.fee)+'</td>'+
+        '<td><input style="width:92px;padding:4px 6px" data-mi="'+i+'" value="'+(t.mark||'')+'" placeholder="'+mk+'"></td>'+
+        '<td>'+money(val)+'</td><td class="'+(pl>=0?'up':'down')+'">'+money(pl)+'</td><td class="'+(p>=0?'up':'down')+'">'+pct(p)+'</td><td>'+dd+'</td></tr>';
+    });
+    oh+='</tbody></table></div>';
+  }
+  document.getElementById('open').innerHTML=oh;
+  [].forEach.call(document.querySelectorAll('[data-mi]'),function(el){
+    el.onchange=function(){var i=+el.dataset.mi,v=+el.value;if(v>0){c.open[i].mark=v;save();}};
+  });
+
+  function box(k,v,cl){return '<div><div class="k">'+k+'</div><div class="v '+(cl||'')+'">'+v+'</div></div>'}
+  var s='';
+  s+=box('صفقات مقفولة',c.closed.length);
+  s+=box('نسبة الفوز',c.closed.length?c.winRate.toFixed(1)+'%':'—',c.winRate>=50?'up':'down');
+  s+=box('معامل الربح',c.pf===null?'—':c.pf.toFixed(2),c.pf&&c.pf>=1.5?'up':'down');
+  s+=box('أفضل صفقة',c.best===null?'—':pct(c.best),'up');
+  s+=box('أسوأ صفقة',c.worst===null?'—':pct(c.worst),'down');
+  s+=box('متوسط المدة',c.closed.length?c.avgDays.toFixed(0)+' يوم':'—');
+  s+=box('إجمالي الأرباح',money(c.gw),'up');
+  s+=box('إجمالي الخسائر',money(c.gl),'down');
+  document.getElementById('stats').innerHTML=s;
+
+  drawChart(c);
+
+  var ch='';
+  if(!c.closed.length){ch='<div class="note">مفيش صفقات مقفولة لسه.</div>';}
+  else{
+    ch='<div class="scroll"><table><thead><tr><th>السهم</th><th>دخول</th><th>خروج</th><th>سعر دخول</th><th>سعر خروج</th><th>كمية</th><th>صافي</th><th>%</th><th>سبب الخروج</th></tr></thead><tbody>';
+    c.closed.slice().reverse().forEach(function(t){
+      var net=(t.px-t.pi)*t.q-2*t.fee, p=100*(t.px/t.pi-1);
+      ch+='<tr><td><b>'+t.t+'</b></td><td>'+t.di+'</td><td>'+t.dx+'</td><td>'+money(t.pi)+'</td><td>'+money(t.px)+'</td><td>'+t.q+'</td>'+
+        '<td class="'+(net>=0?'up':'down')+'">'+money(net)+'</td><td class="'+(p>=0?'up':'down')+'">'+pct(p)+'</td><td class="t">'+(t.why||'—')+'</td></tr>';
+    });
+    ch+='</tbody></table></div>';
+  }
+  document.getElementById('closed').innerHTML=ch;
+
+  var cmpH='<div class="row"><span>المحفظة الحقيقية</span><span class="'+(ret>=0?'up':'down')+'">'+pct(ret)+'</span></div>';
+  var found=null;
+  if(PAPER&&PAPER.groups){found=PAPER.groups.find(function(x){return x.n===D.strat})||null;}
+  if(found){cmpH+='<div class="row"><span>الورقية ('+D.strat+')</span><span>'+pct(found.ret*(found.ret>2?1:100))+'</span></div>';}
+  else{cmpH+='<div class="row"><span>الورقية</span><span class="dim">مقارنة تظهر لما تبدأ</span></div>';}
+  document.getElementById('cmp').innerHTML=cmpH;
+}
+
+function drawChart(c){
+  var pts=[], cum=D.capital;
+  c.closed.slice().sort(function(a,b){return a.dx<b.dx?-1:1}).forEach(function(t){
+    cum+=(t.px-t.pi)*t.q-2*t.fee;
+    pts.push([t.dx,cum]);
+  });
+  if(!pts.length){document.getElementById('chart').innerHTML='<div class="note">المنحنى بيظهر بعد أول صفقة مقفولة.</div>';return;}
+  var w=600,h=220,pad=30;
+  var x0=new Date(pts[0][0]).getTime(),x1=new Date(pts[pts.length-1][0]).getTime();
+  if(x1<=x0)x1=x0+86400000;
+  var ys=pts.map(function(p){return p[1]}).concat([D.capital]);
+  var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  if(y1===y0){y0-=1;y1+=1;}
+  var X=function(d){return pad+(w-2*pad)*((new Date(d).getTime()-x0)/(x1-x0))};
+  var Y=function(v){return h-pad-(h-2*pad)*((v-y0)/(y1-y0))};
+  var dpath='M'+X(pts[0][0])+','+Y(D.capital);
+  pts.forEach(function(p){dpath+='L'+X(p[0])+','+Y(p[1])});
+  document.getElementById('chart').innerHTML='<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+
+    '<line x1="'+pad+'" y1="'+Y(D.capital)+'" x2="'+(w-pad)+'" y2="'+Y(D.capital)+'" stroke="#2b3b4e" stroke-dasharray="4 4"/>'+
+    '<path d="'+dpath+'" fill="none" stroke="#3b82f6" stroke-width="2"/></svg>'+
+    '<div class="note">الخط المتقطع = رأس المال الأصلي. المنحنى بيتحدث بعد كل صفقة مقفولة.</div>';
+}
+init();
+</script>
+</body>
+</html>
