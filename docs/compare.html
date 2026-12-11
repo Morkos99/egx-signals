@@ -36,6 +36,16 @@ svg.chart{width:100%;height:300px;display:block;touch-action:pan-y}
 .lg{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12.5px}
 .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed rgba(31,44,59,.7)}
+
+.bars{margin-top:10px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0}
+.bar .bl{width:44px;font-size:12.5px;color:var(--txt);text-align:left;direction:ltr}
+.bar .bt{flex:1;height:14px;background:#0d1723;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bar .bt i{display:block;height:100%;border-radius:8px}
+.bar .bv{width:66px;text-align:left;font-size:12.5px;direction:ltr}
+.hm td{font-size:12px;padding:6px 5px}
+.hm td.best{outline:2px solid rgba(34,197,94,.5);border-radius:6px}
+.legend-note{color:var(--dim);font-size:12px;margin-top:8px}
 </style>
 <link rel="stylesheet" href="charts.css?v=4">
 <script src="charts.js?v=4"></script>
@@ -77,17 +87,47 @@ svg.chart{width:100%;height:300px;display:block;touch-action:pan-y}
     <div class="scroll" style="margin-top:9px"><table id="tbl"></table></div>
     <div class="note">أرقام «كل السنوات» من الباكتست الكامل 2017–2026.</div>
   </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px">العائد في الفترة — ترتيب</h3>
+    <div class="bars" id="barsRet"></div>
+    <div class="legend-note" id="retNote"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px">أقصى تراجع في الفترة</h3>
+    <div class="bars" id="barsDD"></div>
+    <div class="legend-note">الأعمدة مرتبة من أكبر تراجع لأصغر. كل عمود بيوريك نسبة أقصى هبوط حصل في الفترة.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px">العائد مقابل المخاطرة</h3>
+    <div class="bars" id="barsCalmar"></div>
+    <div class="legend-note">عائد الفترة ÷ أقصى تراجع. أكبر = أرباح أكتر لكل وحدة خسارة.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px">سنة بسنة</h3>
+    <div class="scroll" style="margin-top:6px"><table class="hm" id="tblYear"></table></div>
+    <div class="legend-note">الأخضر ربح والأحمر خسارة. الإطار حوالين الرقم = أفضل استراتيجية في السنة دي. عمود EGX100 للمقارنة.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px">جدول تفصيلي</h3>
+    <div class="scroll"><table id="tblFull"></table></div>
+    <div class="legend-note">«بدون أفضل 3» = العائد لو شيلنا أعلى 3 صفقات. «التعرّض» = نسبة الوقت في السوق.</div>
+  </div>
 </main>
 <script>
 var COLORS=['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6','#eab308','#ec4899'];
 var IDXR={2017:57.2,2018:-10.6,2019:-10.0,2020:41.8,2021:5.1,2022:27.4,2023:90.1,2024:42.4,2025:55.3,2026:33.2};
-var CUR={},SUM={},SEL=[],SHOWIDX=true;
+var CUR={},SUM={},SEL=[],SHOWIDX=true,YEARLY=[];
 function money(v){return Math.round(v).toLocaleString('en-US')}
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
 function valAt(a,d){var v=null;for(var i=0;i<a.length;i++){if(a[i][0]<=d)v=a[i][1];else break;}return v===null?a[0][1]:v;}
 
-Promise.all([fetch('curves.json').then(function(r){return r.json()}),fetch('summary.json').then(function(r){return r.json()})]).then(function(res){
-  CUR=res[0];SUM=res[1];
+Promise.all([fetch('curves.json').then(function(r){return r.json()}),fetch('summary.json').then(function(r){return r.json()}),fetch('yearly.json').then(function(r){return r.json()})]).then(function(res){
+  CUR=res[0];SUM=res[1];YEARLY=res[2];
   var saved=localStorage.getItem('egx-cmp');
   SEL=saved?JSON.parse(saved):['G01','G06','G08'];
   var f=localStorage.getItem('egx-from')||'2026-12-13';
@@ -191,6 +231,7 @@ function render(){
   drawChart(lines);
   drawLegend(lines);
   drawTable(from,to);
+  drawExtras(from,to);
 }
 
 function drawChart(lines){
@@ -202,6 +243,99 @@ function drawChart(lines){
     onRange:function(a,b){document.getElementById('info').textContent='زووم: '+a+' → '+b;}});
 }
 function drawLegend(lines){}
+
+function periodStats(g,from,to){
+  var a=CUR[g];if(!a)return null;
+  var base=valAt(a,from),cur=to?valAt(a,to):a[a.length-1][1];
+  var peak=null,dd=0;
+  a.forEach(function(p){if(p[0]<from)return;if(to&&p[0]>to)return;if(peak===null||p[1]>peak)peak=p[1];var x=100*(1-p[1]/peak);if(x>dd)dd=x;});
+  return {g:g,ret:100*(cur/base-1),dd:dd};
+}
+function hBar(el,items,fmt,colorFn){
+  if(!el)return;
+  var mx=Math.max.apply(null,items.map(function(x){return Math.abs(x.v)}))||1;
+  el.innerHTML=items.map(function(x){
+    var w=Math.max(2,100*Math.abs(x.v)/mx);
+    var c=colorFn?colorFn(x):(x.v>=0?'#22c55e':'#ef4444');
+    return '<div class="bar"><span class="bl">'+x.k+'</span>'+
+      '<div class="bt"><i style="width:'+w+'%;background:'+c+'"></i></div>'+
+      '<span class="bv '+(x.v>=0?'up':'down')+'">'+fmt(x.v)+'</span></div>';
+  }).join('');
+}
+function drawExtras(from,to){
+  var rows=SEL.map(function(g){return periodStats(g,from,to)}).filter(Boolean);
+  if(!rows.length)return;
+  var byRet=rows.slice().sort(function(a,b){return b.ret-a.ret});
+  hBar(document.getElementById('barsRet'),byRet.map(function(r){return {k:r.g,v:r.ret}}),pct);
+  document.getElementById('retNote').textContent='الفترة: '+from+' → '+(to||CUR['G01'][CUR['G01'].length-1][0])+'  ·  الأفضل: '+byRet[0].g+' '+pct(byRet[0].ret);
+
+  var byDD=rows.slice().sort(function(a,b){return b.dd-a.dd});
+  hBar(document.getElementById('barsDD'),byDD.map(function(r){return {k:r.g,v:-r.dd}}),
+    function(v){return '-'+Math.abs(v).toFixed(1)+'%'},
+    function(){return '#ef4444'});
+  hBar;
+  var dc=document.getElementById('barsDD');
+  if(dc){[].forEach.call(dc.querySelectorAll('.bv'),function(el){el.className='bv down'});}
+
+  var byCal=rows.map(function(r){return {g:r.g,c:r.dd>0?r.ret/r.dd:null}}).filter(function(x){return x.c!==null})
+    .sort(function(a,b){return b.c-a.c});
+  hBar(document.getElementById('barsCalmar'),byCal.map(function(x){return {k:x.g,v:x.c}}),
+    function(v){return v.toFixed(2)},
+    function(x){return x.v>=1?'#22c55e':(x.v>=0.4?'#f59e0b':'#ef4444')});
+
+  drawYearTable();
+  drawFullTable(rows,from,to);
+}
+
+function drawYearTable(){
+  var tbl=document.getElementById('tblYear');if(!tbl)return;
+  var years={};
+  YEARLY.forEach(function(gr){
+    (gr.years||[]).forEach(function(y){years[y.y]=years[y.y]||{};years[y.y][gr.n]=y.ret;});
+  });
+  var ys=Object.keys(years).map(Number).sort();
+  var sel=SEL.length?SEL:Object.keys(CUR);
+  var h='<thead><tr><th>السنة</th>'+sel.map(function(g){return '<th>'+g+'</th>'}).join('')+'<th>EGX100</th></tr></thead><tbody>';
+  ys.forEach(function(y){
+    var vals=sel.map(function(g){return years[y]&&years[y][g]!==undefined?years[y][g]:null});
+    var best=Math.max.apply(null,vals.filter(function(v){return v!==null}));
+    h+='<tr><td>'+y+'</td>';
+    sel.forEach(function(g,i){
+      var v=vals[i];
+      if(v===null){h+='<td>—</td>';return;}
+      var col=v>=0?'up':'down';
+      var b=(v===best)?' best':'';
+      h+='<td class="'+col+b+'">'+(v>=0?'+':'')+v.toFixed(1)+'</td>';
+    });
+    h+='<td class="'+(IDXR[y]>=0?'up':'down')+'">'+(IDXR[y]!==undefined?((IDXR[y]>=0?'+':'')+IDXR[y].toFixed(1)):'—')+'</td></tr>';
+  });
+  h+='</tbody>';
+  tbl.innerHTML=h;
+}
+
+function drawFullTable(rows,from,to){
+  var tbl=document.getElementById('tblFull');if(!tbl)return;
+  var sorted=rows.slice().sort(function(a,b){return b.ret-a.ret});
+  var h='<thead><tr><th>الاستراتيجية</th><th>العائد</th><th>أقصى تراجع</th><th>عائد/تراجع</th><th>صفقات (كل السنوات)</th><th>نسبة الفوز</th><th>أفضل صفقة</th><th>أسوأ صفقة</th><th>بدون أفضل 3</th><th>التعرّض</th><th>عائد كل السنوات</th></tr></thead><tbody>';
+  sorted.forEach(function(r){
+    var m=SUM[r.g]||{};
+    var cal=r.dd>0?(r.ret/r.dd):null;
+    h+='<tr><td class="t"><b>'+r.g+'</b></td>'+
+      '<td class="'+(r.ret>=0?'up':'down')+'"><b>'+pct(r.ret)+'</b></td>'+
+      '<td class="down">-'+r.dd.toFixed(1)+'%</td>'+
+      '<td>'+(cal===null?'—':cal.toFixed(2))+'</td>'+
+      '<td>'+(m.tr||'—')+'</td>'+
+      '<td>'+(m.wr==null?'—':m.wr+'%')+'</td>'+
+      '<td class="up">'+(m.best==null?'—':pct(m.best))+'</td>'+
+      '<td class="down">'+(m.worst==null?'—':pct(m.worst))+'</td>'+
+      '<td class="'+(m.notop3>=0?'up':'down')+'">'+(m.notop3==null?'—':pct(m.notop3))+'</td>'+
+      '<td>'+(m.exp==null?'—':m.exp+'%')+'</td>'+
+      '<td class="'+(m.cum>=0?'up':'down')+'">'+(m.cum==null?'—':pct(m.cum))+'</td></tr>';
+  });
+  h+='</tbody>';
+  tbl.innerHTML=h;
+}
+
 function drawTable(from,to){
   var h='<thead><tr><th>الاستراتيجية</th><th>العائد في الفترة</th><th>أقصى تراجع (الفترة)</th><th>عدد الصفقات (كل السنوات)</th><th>نسبة الفوز</th><th>أفضل / أسوأ</th><th>عائد كل السنوات</th></tr></thead><tbody>';
   var rows=SEL.map(function(g){
