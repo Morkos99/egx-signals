@@ -1,0 +1,36 @@
+name: import-trades
+on: push
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: |
+          mkdir -p docs/tr
+          curl -sSfL -o docs/tr/G01.json https://tmpfiles.org/dl/wzAnFskDFeDA/g01.json
+          curl -sSfL -o docs/tr/G01k.json https://tmpfiles.org/dl/wGABF9kiFj2B/g01k.json
+          curl -sSfL -o docs/tr/G02.json https://tmpfiles.org/dl/wfALF3kiFgGn/g02.json
+          curl -sSfL -o docs/tr/G03.json https://tmpfiles.org/dl/wVAnFokTFoBW/g03.json
+          curl -sSfL -o docs/tr/G04.json https://tmpfiles.org/dl/w0A4FHk9FPsf/g04.json
+          curl -sSfL -o docs/tr/G05.json https://tmpfiles.org/dl/wwASF1k7FChc/g05.json
+          curl -sSfL -o docs/tr/G06.json https://tmpfiles.org/dl/wVAGFMkKFIkI/g06.json
+          curl -sSfL -o docs/tr/G06k.json https://tmpfiles.org/dl/wJAIFJkdF448/g06k.json
+          curl -sSfL -o docs/tr/G07.json https://tmpfiles.org/dl/wHAyFrkCFqPz/g07.json
+          curl -sSfL -o docs/tr/G08.json https://tmpfiles.org/dl/w5AfF3kDF6xv/g08.json
+          curl -sSfL -o docs/tr/G09.json https://tmpfiles.org/dl/wMA9F2kKFCEH/g09.json
+          curl -sSfL -o docs/tr/G09k.json https://tmpfiles.org/dl/w1AnFUkuONwj/g09k.json
+          curl -sSfL -o docs/tr/G10.json https://tmpfiles.org/dl/wqAHFek5OXA0/g10.json
+          curl -sSfL -o docs/tr/G10k.json https://tmpfiles.org/dl/wJAcFkk0ODfT/g10k.json
+          curl -sSfL -o docs/tr/G11.json https://tmpfiles.org/dl/wlARFXkpO4gD/g11.json
+          curl -sSfL -o docs/tr/G11b.json https://tmpfiles.org/dl/wBACFJkEOE6E/g11b.json
+          ls -la docs/tr
+      - name: commit
+        run: |
+          git config user.name Morkos99
+          git config user.email morkosmakram99@gmail.com
+          git add docs/tr
+          git commit -m "feat: full trade log for all groups" || echo nothing
+          git push
