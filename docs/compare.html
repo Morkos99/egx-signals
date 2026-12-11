@@ -56,7 +56,7 @@ svg.chart{width:100%;height:300px;display:block;touch-action:pan-y}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
       <div><div class="k">من</div><input id="from" type="date" style="width:150px"></div>
       <div><div class="k">إلى</div><input id="to" type="date" style="width:150px"></div>
-      <label class="chip on" id="idxchip" style="margin-top:16px"><b style="background:#f59e0b"></b>EGX100</label>
+      <label class="chip on" id="idxchip" style="margin-top:16px"><b style="background:#e2e8f0"></b>EGX100</label>
       <button class="ghost" id="clr" style="margin-top:16px">مسح الكل</button>
       <button id="go" style="margin-top:16px">ارسم</button>
     </div>
@@ -147,7 +147,7 @@ function render(){
     var idx=idxSeries(all).filter(function(p){return p[0]>=from&&(!to||p[0]<=to)});
     if(idx.length){
       var b=valAt(idx,from)||100;
-      lines.push({n:'EGX100',c:'#f59e0b',pts:idx.map(function(p){return [p[0],100*p[1]/b]}),dash:true});
+      lines.push({n:'EGX100',c:'#e2e8f0',pts:idx.map(function(p){return [p[0],100*p[1]/b]}),dash:true});
     }
   }
   drawChart(lines);
