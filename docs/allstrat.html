@@ -30,7 +30,8 @@ tbody tr:hover{background:#0f1a26}
 tr.g{cursor:pointer}
 input,button{font-family:inherit;font-size:14px}
 input{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
-button{cursor:pointer;border-radius:11px;padding:9px 14px;border:1px solid var(--acc);background:linear-gradient(180deg,var(--acc),#2563eb);color:#fff;font-weight:600}
+button{cursor:pointer;border-radius:11px;padding:9px 14px;border:1px solid var(--acc);background:linear-gradient(180deg,var(--acc),#2563eb);color:#fff;font-weight:600;font-family:inherit;font-size:13.5px}
+button.ghost{background:var(--card);color:var(--txt);border-color:var(--line);font-weight:500}
 </style>
 </head>
 <body>
@@ -44,17 +45,25 @@ button{cursor:pointer;border-radius:11px;padding:9px 14px;border:1px solid var(-
     <a class="go on" href="allstrat.html">كل الاستراتيجيات</a>
     <a class="go" href="compare.html">مقارنة</a>
     <a class="go" href="mystrat.html">استراتيجيتي</a>
+    <a class="go" href="compare.html">مقارنة</a>
   </div>
 </header>
 <main>
   <div class="card">
-    <div class="k">احسب الأداء من تاريخ</div>
+    <div class="k">احسب الأداء في فترة</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
-      <input id="from" type="date" style="flex:1;min-width:160px">
+      <div style="flex:1;min-width:140px"><div class="k">من</div><input id="from" type="date" style="width:100%"></div>
+      <div style="flex:1;min-width:140px"><div class="k">إلى (لو فاضي = آخر جلسة)</div><input id="to" type="date" style="width:100%"></div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+      <button class="ghost" data-q="m1">آخر شهر</button>
+      <button class="ghost" data-q="m3">آخر 3 شهور</button>
+      <button class="ghost" data-q="ytd">من بداية السنة</button>
+      <button class="ghost" data-q="y1">آخر سنة</button>
       <button id="go">احسب</button>
       <a class="go" href="#" id="pick">استراتيجيتي</a>
     </div>
-    <div class="note">الافتراضي تاريخ بداية التجربة (13 ديسمبر 2026). غيّره وتشوف أي فترة.</div>
+    <div class="note">حدد «من» و«إلى» براحتك، أو دوس زرار جاهز. الأرقام بتتحسب على آخر جلسة في البيانات لكل فترة.</div>
   </div>
 
   <div class="card">
@@ -62,7 +71,7 @@ button{cursor:pointer;border-radius:11px;padding:9px 14px;border:1px solid var(-
     <div class="v up" id="best">—</div>
     <div class="row"><span>الأضعف</span><span class="down" id="worst">—</span></div>
     <div class="row"><span>متوسط الـ16 استراتيجية</span><span id="avg">—</span></div>
-    <div class="row"><span>الفترة</span><span id="span">—</span></div>
+    <div class="row"><span>الفترة</span><span id="span" dir="ltr">—</span></div>
   </div>
 
   <div id="tbl"></div>
@@ -78,6 +87,7 @@ fetch('curves.json').then(function(r){return r.json()}).then(function(c){
   CUR=c;
   var dates=c['G01'].map(function(p){return p[0]});
   document.getElementById('from').value=localStorage.getItem('egx-from')||'2026-12-13';
+  document.getElementById('to').value=localStorage.getItem('egx-to')||'';
   render();
 });
 
@@ -86,10 +96,11 @@ function valAt(arr,d){
   for(var i=0;i<arr.length;i++){if(arr[i][0]<=d)v=arr[i][1];else break;}
   return v===null?arr[0][1]:v;
 }
-function ddFrom(arr,d){
+function ddFrom(arr,d,t){
   var peak=null,mdd=0;
   for(var i=0;i<arr.length;i++){
     if(arr[i][0]<d)continue;
+    if(t&&arr[i][0]>t)break;
     if(peak===null||arr[i][1]>peak)peak=arr[i][1];
     var dd=100*(1-arr[i][1]/peak);
     if(dd>mdd)mdd=dd;
@@ -98,19 +109,23 @@ function ddFrom(arr,d){
 }
 function render(){
   var d=document.getElementById('from').value||'2026-12-13';
+  var t=document.getElementById('to').value||null;
   localStorage.setItem('egx-from',d);
+  localStorage.setItem('egx-to',t||'');
+  var lastAll=CUR['G01'][CUR['G01'].length-1][0];
+  var end=t||lastAll;
   var rows=[];
   Object.keys(CUR).forEach(function(g){
     var a=CUR[g];
-    var base=valAt(a,d), cur=a[a.length-1][1];
-    rows.push({g:g,ret:100*(cur/base-1),cur:cur,dd:ddFrom(a,d)});
+    var base=valAt(a,d), cur=t?valAt(a,t):a[a.length-1][1];
+    rows.push({g:g,ret:100*(cur/base-1),cur:cur,dd:ddFrom(a,d,t)});
   });
   rows.sort(function(x,y){return y.ret-x.ret});
   var sum=rows.reduce(function(s,r){return s+r.ret},0)/rows.length;
   document.getElementById('best').textContent=rows[0].g+'  '+pct(rows[0].ret);
   document.getElementById('worst').textContent=rows[rows.length-1].g+'  '+pct(rows[rows.length-1].ret);
   document.getElementById('avg').textContent=pct(sum);
-  document.getElementById('span').textContent=d+' → '+CUR['G01'][CUR['G01'].length-1][0];
+  document.getElementById('span').textContent=d+' → '+end;
 
   var h='<div class="scroll"><table><thead><tr><th>#</th><th>الاستراتيجية</th><th>العائد</th><th>القيمة</th><th>أقصى تراجع</th><th>السجل</th></tr></thead><tbody>';
   rows.forEach(function(r,i){
@@ -128,6 +143,22 @@ function render(){
 }
 document.getElementById('go').onclick=render;
 document.getElementById('from').onchange=render;
+document.getElementById('to').onchange=render;
+function dstr(dt){return dt.toISOString().slice(0,10)}
+[].forEach.call(document.querySelectorAll('[data-q]'),function(b){
+  b.onclick=function(){
+    var last=new Date(CUR['G01'][CUR['G01'].length-1][0]);
+    var from=new Date(last), to=last;
+    var q=b.dataset.q;
+    if(q==='m1')from.setMonth(from.getMonth()-1);
+    if(q==='m3')from.setMonth(from.getMonth()-3);
+    if(q==='y1')from.setFullYear(from.getFullYear()-1);
+    if(q==='ytd'){from=new Date(last.getFullYear()+'-01-01');}
+    document.getElementById('from').value=dstr(from);
+    document.getElementById('to').value=q==='ytd'?'':dstr(to);
+    render();
+  };
+});
 </script>
 </body>
 </html>
