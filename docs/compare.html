@@ -37,6 +37,8 @@ svg.chart{width:100%;height:300px;display:block;touch-action:pan-y}
 .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed rgba(31,44,59,.7)}
 </style>
+<link rel="stylesheet" href="charts.css">
+<script src="charts.js"></script>
 </head>
 <body>
 <header>
@@ -66,7 +68,7 @@ svg.chart{width:100%;height:300px;display:block;touch-action:pan-y}
 
   <div class="card">
     <div id="chart"></div>
-    <div class="lg" id="legend"></div>
+    <div class="lg" id="legend" style="display:none"></div>
     <div class="note" id="info">—</div>
   </div>
 
@@ -176,42 +178,12 @@ function render(){
 function drawChart(lines){
   var box=document.getElementById('chart');
   if(!lines.length){box.innerHTML='<div class="note">اختار استراتيجية من فوق الأول.</div>';return;}
-  var W=760,H=300,padL=46,padR=12,padT=14,padB=28;
-  var x0=new Date(lines[0].pts[0][0]).getTime(),x1=new Date(lines[0].pts[lines[0].pts.length-1][0]).getTime();
-  var y0=Infinity,y1=-Infinity;
-  lines.forEach(function(l){l.pts.forEach(function(p){if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];})});
-  if(y1-y0<1){y0-=1;y1+=1;}
-  var pd=(y1-y0)*0.06;y0-=pd;y1+=pd;
-  if(x1<=x0)x1=x0+86400000;
-  var X=function(d){return padL+(W-padL-padR)*((new Date(d).getTime()-x0)/(x1-x0))};
-  var Y=function(v){return padT+(H-padT-padB)*(1-(v-y0)/(y1-y0))};
-  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
-  for(var t=0;t<=4;t++){
-    var v=y0+(y1-y0)*t/4,y=Y(v);
-    svg+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#1f2c3b" stroke-width="1"/>';
-    svg+='<text x="'+(padL-6)+'" y="'+(y+4)+'" fill="#8ba0b6" font-size="11" text-anchor="end">'+v.toFixed(0)+'</text>';
-  }
-  svg+='<line x1="'+padL+'" y1="'+Y(100)+'" x2="'+(W-padR)+'" y2="'+Y(100)+'" stroke="#3d4d5e" stroke-width="1" stroke-dasharray="4 3"/>';
-  lines.forEach(function(l){
-    var d='M'+X(l.pts[0][0])+','+Y(l.pts[0][1]);
-    l.pts.forEach(function(p){d+='L'+X(p[0])+','+Y(p[1])});
-    svg+='<path d="'+d+'" fill="none" stroke="'+l.c+'" stroke-width="2.2"'+(l.dash?' stroke-dasharray="6 4"':'')+' stroke-linejoin="round"/>';
-  });
-  lines.forEach(function(l){if(l.pts.length<2){l.pts.forEach(function(p){svg+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="3.5" fill="'+l.c+'"/>';});}});
-  svg+='<text x="'+padL+'" y="'+(H-8)+'" fill="#8ba0b6" font-size="11">'+lines[0].pts[0][0]+'</text>';
-  svg+='<text x="'+(W-padR)+'" y="'+(H-8)+'" fill="#8ba0b6" font-size="11" text-anchor="end">'+lines[0].pts[lines[0].pts.length-1][0]+'</text>';
-  svg+='</svg>';
-  box.innerHTML=svg;
-  var last=lines.map(function(l){return l.n+' '+l.pts[l.pts.length-1][1].toFixed(0)}).join(' · ');
-  var msg='قيمة 100 جنيه في آخر الفترة: '+last;
-  if(lines[0].pts.length<2)msg+=' — التاريخ اللي اخترته بعد آخر جلسة في البيانات، فمفيش حركة تعرضها.';
-  document.getElementById('info').textContent=msg;
+  var ser=lines.map(function(l){return {name:l.n,color:l.c,pts:l.pts,dash:l.dash}});
+  IXLine(box,{series:ser,height:300,base100:true,zoomable:true,
+    yFmt:function(v){return v.toFixed(0)},
+    onRange:function(a,b){document.getElementById('info').textContent='زووم: '+a+' → '+b;}});
 }
-function drawLegend(lines){
-  document.getElementById('legend').innerHTML=lines.map(function(l){
-    return '<span><i style="background:'+l.c+'"></i>'+l.n+'</span>';
-  }).join('');
-}
+function drawLegend(lines){}
 function drawTable(from,to){
   var h='<thead><tr><th>الاستراتيجية</th><th>العائد في الفترة</th><th>أقصى تراجع (الفترة)</th><th>عدد الصفقات (كل السنوات)</th><th>نسبة الفوز</th><th>أفضل / أسوأ</th><th>عائد كل السنوات</th></tr></thead><tbody>';
   var rows=SEL.map(function(g){

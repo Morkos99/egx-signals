@@ -36,6 +36,8 @@ button{cursor:pointer;border-radius:11px;padding:9px 14px;border:1px solid var(-
 .chip.no{color:var(--down);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.12)}
 svg.chart{width:100%;height:230px;display:block}
 </style>
+<link rel="stylesheet" href="charts.css">
+<script src="charts.js"></script>
 </head>
 <body>
 <header>
@@ -154,19 +156,13 @@ function render(){
 }
 function drawChart(){
   var eq=DATA.eq||[];
-  if(!eq.length){document.getElementById('chart').innerHTML='<div class="note">مفيش بيانات.</div>';return;}
-  var w=600,h=230,pad=30;
-  var x0=new Date(eq[0][0]).getTime(),x1=new Date(eq[eq.length-1][0]).getTime();
-  if(x1<=x0)x1=x0+86400000;
-  var ys=eq.map(function(p){return p[1]});
-  var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
-  if(y1===y0){y0-=1;y1+=1;}
-  var X=function(d){return pad+(w-2*pad)*((new Date(d).getTime()-x0)/(x1-x0))};
-  var Y=function(v){return h-pad-(h-2*pad)*((v-y0)/(y1-y0))};
-  var d='M'+X(eq[0][0])+','+Y(eq[0][1]);
-  eq.forEach(function(p){d+='L'+X(p[0])+','+Y(p[1])});
-  document.getElementById('chart').innerHTML='<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+
-    '<path d="'+d+'" fill="none" stroke="#3b82f6" stroke-width="2"/></svg>';
+  var box=document.getElementById('chart');
+  if(!eq.length){box.innerHTML='<div class="note">مفيش بيانات.</div>';return;}
+  IXLine(box,{series:[{name:sel.value,color:'#3b82f6',pts:eq}],height:250,
+    yFmt:function(v){return (Math.round(v/1000)).toLocaleString('en-US')+'k'},
+    onRange:function(a,b){
+      document.getElementById('at').textContent='زووم: '+a+' → '+b+'  ·  القيمة: '+money(valAt(eq,b))+' جنيه';
+    }});
   var cut=document.getElementById('cut');
   cut.min=eq[0][0];cut.max=eq[eq.length-1][0];
   cut.onchange=function(){
