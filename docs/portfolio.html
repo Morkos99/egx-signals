@@ -51,6 +51,13 @@ td{padding:7px 6px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;wh
 <script>
 var P=null;
 function money(v){return Number(v).toLocaleString('en-US',{maximumFractionDigits:0});}
+function price(v){
+  if(v===null||v===undefined||v==='')return '—';
+  var x=+v;if(!isFinite(x))return '—';
+  var t=x.toFixed(x>=2?2:3);
+  if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');
+  return t;
+}
 function pct(v){return (v>=0?'+':'')+Number(v).toFixed(2)+'%';}
 function cls(v){return v>=0?'up':'down';}
 
@@ -95,7 +102,7 @@ function draw(){
       h+='<table style="margin-top:8px"><thead><tr><th>السهم</th><th>دخول</th><th>سعر</th><th>كمية</th><th>الحالي</th><th>%</th></tr></thead><tbody>';
       g.pos.forEach(function(p){
         var cur=p.lastPx||p.entryPx, r=(cur/p.entryPx-1)*100;
-        h+='<tr><td><b>'+p.ticker+'</b></td><td class="dim">'+p.entryDate+'</td><td>'+p.entryPx+'</td><td class="dim">'+money(p.shares)+'</td><td>'+cur+'</td><td class="'+cls(r)+'">'+pct(r)+'</td></tr>';
+        h+='<tr><td><b>'+p.ticker+'</b></td><td class="dim">'+p.entryDate+'</td><td>'+price(p.entryPx)+'</td><td class="dim">'+money(p.shares)+'</td><td>'+price(cur)+'</td><td class="'+cls(r)+'">'+pct(r)+'</td></tr>';
       });
       h+='</tbody></table>';
     }

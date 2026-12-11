@@ -87,6 +87,13 @@ var EGX100={2017:57.2,2018:-10.6,2019:-10.0,2020:41.8,2021:5.1,2022:27.4,2023:90
 function pct(v){return '<span class="num">'+((v>=0?'+':'')+Number(v).toFixed(1)+'%')+'</span>';}
 function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
+function price(v){
+  if(v===null||v===undefined||v==='')return '—';
+  var x=+v;if(!isFinite(x))return '—';
+  var t=x.toFixed(x>=2?2:3);
+  if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');
+  return t;
+}
 
 fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;meta();drawStats();drawGroups();setupTrades();});
 fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y;meta();drawYearly();});
@@ -194,7 +201,7 @@ function renderJournal(){
     '<div class="card" style="margin:0"><div class="k">أفضل / أسوأ</div><div class="v"><span class="up">'+pct(best===-1e9?0:best)+'</span> <span class="down">'+pct(worst===1e9?0:worst)+'</span></div></div></div>';
   h+='<div class="scroll"><table><thead><tr><th>السهم</th><th>الشراء</th><th>البيع</th><th>سعر الشراء</th><th>سعر البيع</th><th>الكمية</th><th>التكلفة</th><th>البيع</th><th>الربح</th><th>%</th><th>جلسات</th></tr></thead><tbody>';
   rows.forEach(function(x){
-    h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[11]?'مفتوحة':x[2])+'</td><td>'+x[3]+'</td><td>'+(x[11]?'—':x[4])+'</td><td class="dim">'+money(x[5])+'</td><td class="dim">'+money(x[6])+'</td><td class="dim">'+(x[11]?'—':money(x[7]))+'</td><td class="'+cls(x[8]||0)+'">'+(x[11]?'—':money(x[8]))+'</td><td class="'+cls(x[9])+'">'+pct(x[9])+'</td><td class="dim">'+x[10]+'</td></tr>';
+    h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[11]?'مفتوحة':x[2])+'</td><td>'+price(x[3])+'</td><td>'+(x[11]?'—':price(x[4]))+'</td><td class="dim">'+money(x[5])+'</td><td class="dim">'+money(x[6])+'</td><td class="dim">'+(x[11]?'—':money(x[7]))+'</td><td class="'+cls(x[8]||0)+'">'+(x[11]?'—':money(x[8]))+'</td><td class="'+cls(x[9])+'">'+pct(x[9])+'</td><td class="dim">'+x[10]+'</td></tr>';
   });
   h+='</tbody></table></div><p class="note">الصفقات على إغلاق اليوم اللي بعد الإشارة، والمصاريف والانزلاق جوّه السعر. «مفتوحة» = لسه شغالة آخر جلسة.</p>';
   document.getElementById('tbox').innerHTML=h;
