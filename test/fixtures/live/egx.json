@@ -1,0 +1,56 @@
+{
+  "data": {
+    "data": [
+      {
+        "reuters": "AALR.CA",
+        "lastPrice": 1.462,
+        "openPrice": 1.459,
+        "high": 1.463,
+        "low": 1.45,
+        "volume": 198581,
+        "value": 290325.42,
+        "lastTradeDate": "2024-03-24T00:00:00"
+      },
+      {
+        "reuters": "COMI.CA",
+        "lastPrice": 37.02,
+        "openPrice": 36.95,
+        "high": 37.02,
+        "low": 36.72,
+        "volume": 2706340,
+        "value": 100188706.8,
+        "lastTradeDate": "2024-03-24T00:00:00"
+      },
+      {
+        "reuters": "ETEL.CA",
+        "lastPrice": 54.61,
+        "openPrice": 54.61,
+        "high": 54.79,
+        "low": 54.33,
+        "volume": 2149137,
+        "value": 117364371.57,
+        "lastTradeDate": "2024-03-24T00:00:00"
+      },
+      {
+        "reuters": "HRHO.CA",
+        "lastPrice": 25.13,
+        "openPrice": 25.11,
+        "high": 25.3,
+        "low": 24.88,
+        "volume": 3162815,
+        "value": 79481540.95,
+        "lastTradeDate": "2024-03-24T00:00:00"
+      },
+      {
+        "reuters": "SWDY.CA",
+        "lastPrice": 32.99,
+        "openPrice": 33.07,
+        "high": 33.28,
+        "low": 32.93,
+        "volume": 553108,
+        "value": 18247032.92,
+        "lastTradeDate": "2024-03-24T00:00:00"
+      }
+    ]
+  }
+}

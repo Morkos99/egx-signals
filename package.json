@@ -1,0 +1,24 @@
+{
+  "name": "egx-signals",
+  "version": "1.1.0",
+  "private": true,
+  "description": "محرك إشارات للبورصة المصرية (EGX) بثلاث طرق تشغيل: live / instinct / csv. التشغيل الأساسي بدون أي مكتبة.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "signals": "node src/main.mjs --mode=csv",
+    "instinct": "node src/main.mjs --mode=instinct",
+    "live": "node src/main.mjs --mode=live",
+    "report": "node src/report.mjs",
+    "fixtures": "node scripts/make-fixtures.mjs && node scripts/make-tv-fixture.mjs",
+    "test": "node test/parity.mjs && node test/formats.mjs && node test/snapshots.mjs && node test/compare.mjs"
+  },
+  "dependencies": {
+    "dejavu-fonts-ttf": "^2.37.3",
+    "exceljs": "^4.4.0",
+    "pdfkit": "^0.15.2"
+  },
+  "devDependencies": {}
+}

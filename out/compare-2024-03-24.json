@@ -1,0 +1,72 @@
+{
+  "session": "2024-03-24",
+  "generatedAt": "2026-12-11T12:10:26.284Z",
+  "source": [
+    "signals_2024-03-24.csv"
+  ],
+  "oursFrom": "نفس المحرك على بياناتنا المحلية",
+  "summary": {
+    "theirTotal": 6,
+    "oursTotal": 2,
+    "agree": 2,
+    "disagree": 0,
+    "onlyTheirs": 4,
+    "onlyOurs": 0,
+    "agreementPct": 33.3
+  },
+  "agree": [
+    {
+      "group": "G01",
+      "ticker": "AALR",
+      "side": "entry",
+      "theirPrice": 1.462,
+      "ourPrice": 1.462,
+      "priceDiff": 0
+    },
+    {
+      "group": "G02",
+      "ticker": "COMI",
+      "side": "exit",
+      "theirPrice": 37.02,
+      "ourPrice": 37.02,
+      "priceDiff": 0
+    }
+  ],
+  "disagree": [],
+  "onlyTheirs": [
+    {
+      "group": "G05",
+      "ticker": "ETEL",
+      "side": "exit",
+      "theirPrice": 54.61,
+      "note": "خروج مبكر عندهم",
+      "reason": "المركز مفتوح عندنا في مجموعة G02 — خروج G05 لا ينطبق"
+    },
+    {
+      "group": "G11",
+      "ticker": "COMI",
+      "side": "entry",
+      "theirPrice": 37.02,
+      "note": "دخول عندهم",
+      "reason": "عندنا مركز مفتوح بالفعل في COMI (مجموعة G02)"
+    },
+    {
+      "group": "G07",
+      "ticker": "SWDY",
+      "side": "entry",
+      "theirPrice": 32.99,
+      "note": "سهم ضعيف عندنا",
+      "reason": "مفاتيحنا مطفية: ats, pac, volob"
+    },
+    {
+      "group": "G03",
+      "ticker": "ZZZZ",
+      "side": "entry",
+      "theirPrice": 10,
+      "note": "رمز غير موجود في بياناتنا",
+      "reason": "السهم غير موجود في بياناتنا لهذا التاريخ"
+    }
+  ],
+  "onlyOurs": [],
+  "warnings": []
+}

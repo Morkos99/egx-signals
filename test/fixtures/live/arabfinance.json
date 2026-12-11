@@ -1,0 +1,62 @@
+[
+  {
+    "SYMBOL_CODE": "EGSAALR",
+    "Reuters": "AALR.CA",
+    "ARB_NAME": "AALR",
+    "OPEN_PRICE": 1.459,
+    "HIGH_PRICE": 1.463,
+    "LOW_PRICE": 1.45,
+    "CLOSE_PRICE": 1.462,
+    "TOTAL_VOLUME": 198581,
+    "TOTAL_VALUE": 290325.42,
+    "LAST_TRADE_DATE": "2024-03-24T14:30:00"
+  },
+  {
+    "SYMBOL_CODE": "EGSCOMI",
+    "Reuters": "COMI.CA",
+    "ARB_NAME": "COMI",
+    "OPEN_PRICE": 36.95,
+    "HIGH_PRICE": 37.02,
+    "LOW_PRICE": 36.72,
+    "CLOSE_PRICE": 37.02,
+    "TOTAL_VOLUME": 2706340,
+    "TOTAL_VALUE": 100188706.8,
+    "LAST_TRADE_DATE": "2024-03-24T14:30:00"
+  },
+  {
+    "SYMBOL_CODE": "EGSETEL",
+    "Reuters": "ETEL.CA",
+    "ARB_NAME": "ETEL",
+    "OPEN_PRICE": 54.61,
+    "HIGH_PRICE": 54.79,
+    "LOW_PRICE": 54.33,
+    "CLOSE_PRICE": 54.61,
+    "TOTAL_VOLUME": 2149137,
+    "TOTAL_VALUE": 117364371.57,
+    "LAST_TRADE_DATE": "2024-03-24T14:30:00"
+  },
+  {
+    "SYMBOL_CODE": "EGSHRHO",
+    "Reuters": "HRHO.CA",
+    "ARB_NAME": "HRHO",
+    "OPEN_PRICE": 25.11,
+    "HIGH_PRICE": 25.3,
+    "LOW_PRICE": 24.88,
+    "CLOSE_PRICE": 25.13,
+    "TOTAL_VOLUME": 3162815,
+    "TOTAL_VALUE": 79481540.95,
+    "LAST_TRADE_DATE": "2024-03-24T14:30:00"
+  },
+  {
+    "SYMBOL_CODE": "EGSSWDY",
+    "Reuters": "SWDY.CA",
+    "ARB_NAME": "SWDY",
+    "OPEN_PRICE": 33.07,
+    "HIGH_PRICE": 33.28,
+    "LOW_PRICE": 32.93,
+    "CLOSE_PRICE": 32.99,
+    "TOTAL_VOLUME": 553108,
+    "TOTAL_VALUE": 18247032.92,
+    "LAST_TRADE_DATE": "2024-03-24T14:30:00"
+  }
+]

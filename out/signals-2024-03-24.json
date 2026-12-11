@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "mode": "csv",
+  "generatedAt": "2026-12-11T12:10:25.481Z",
+  "lastSession": "2024-03-24",
+  "executionRule": "كل أمر يُنفَّذ على إغلاق الجلسة التالية للإشارة",
+  "source": "data/prices.csv",
+  "tickers": 5,
+  "counts": {
+    "tickers": 5,
+    "entries": 1,
+    "exits": 1,
+    "positions": 3,
+    "warnings": 0
+  },
+  "capital": {
+    "start": 100000,
+    "end": 98262.23,
+    "cash": 68260.11,
+    "returnPct": -1.74
+  },
+  "warnings": [],
+  "groups": [
+    {
+      "key": "G01",
+      "enabled": true,
+      "keys": [
+        "dcmid",
+        "emax_50_200",
+        "radarS",
+        "rtx"
+      ],
+      "exitRule": "keys",
+      "entries": [
+        {
+          "ticker": "AALR",
+          "refPrice": 1.462,
+          "signalDate": "2024-03-24",
+          "execute": "إغلاق الجلسة التالية",
+          "indicators": {
+            "dcmid": 1,
+            "emax_50_200": 1,
+            "radarS": 1,
+            "rtx": 1
+          }
+        }
+      ],
+      "exits": []
+    },
+    {
+      "key": "G02",
+      "enabled": true,
+      "keys": [
+        "blackflag",
+        "dcmid",
+        "radarT",
+        "rtx"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": [
+        {
+          "ticker": "COMI",
+          "reason": "المفاتيح توقفت",
+          "refPrice": 37.02,
+          "signalDate": "2024-03-24",
+          "execute": "إغلاق الجلسة التالية"
+        }
+      ]
+    },
+    {
+      "key": "G03",
+      "enabled": true,
+      "keys": [
+        "dcmid",
+        "obvfc",
+        "rtx",
+        "volob"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G04",
+      "enabled": true,
+      "keys": [
+        "bayes_int",
+        "smctl",
+        "trendmagic"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G05",
+      "enabled": true,
+      "keys": [
+        "btm",
+        "scalp"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G06",
+      "enabled": true,
+      "keys": [
+        "ema73050200",
+        "rtx",
+        "smctl",
+        "trendmagic"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G07",
+      "enabled": true,
+      "keys": [
+        "ats",
+        "pac",
+        "volob"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G08",
+      "enabled": true,
+      "keys": [
+        "apex",
+        "smctl",
+        "trendmagic"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G09",
+      "enabled": true,
+      "keys": [
+        "ats",
+        "frama",
+        "obvfc"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G10",
+      "enabled": true,
+      "keys": [
+        "ats",
+        "bayes_int",
+        "blackflag",
+        "frama"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G11",
+      "enabled": true,
+      "keys": [
+        "lnl",
+        "mso"
+      ],
+      "exitRule": "keys",
+      "entries": [],
+      "exits": []
+    },
+    {
+      "key": "G11b",
+      "enabled": true,
+      "keys": [
+        "lnl (0.8)",
+        "mso"
+      ],
+      "exitRule": "trail25",
+      "entries": [],
+      "exits": []
+    }
+  ],
+  "positions": [
+    {
+      "ticker": "HRHO",
+      "group": "G02",
+      "shares": 432,
+      "entryDate": "2024-03-14",
+      "entryPrice": 22.58,
+      "highWater": 25.13,
+      "lastClose": 25.13,
+      "marketValue": 10856.16,
+      "pnlPct": 11.29
+    },
+    {
+      "ticker": "ETEL",
+      "group": "G02",
+      "shares": 194,
+      "entryDate": "2024-03-18",
+      "entryPrice": 50.28,
+      "highWater": 54.61,
+      "lastClose": 54.61,
+      "marketValue": 10594.34,
+      "pnlPct": 8.61
+    },
+    {
+      "ticker": "COMI",
+      "group": "G02",
+      "shares": 231,
+      "entryDate": "2024-03-21",
+      "entryPrice": 42.7,
+      "highWater": 42.49,
+      "lastClose": 37.02,
+      "marketValue": 8551.62,
+      "pnlPct": -13.3
+    }
+  ],
+  "executed": [],
+  "stats": {
+    "closedTrades": 21,
+    "wins": 5,
+    "realizedPnl": -2559.68
+  },
+  "meta": {
+    "source": "data/prices.csv",
+    "formats": [
+      "canonical"
+    ],
+    "offline": true
+  },
+  "signature": "3688b1f8b56bba9c"
+}

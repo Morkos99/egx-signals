@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>إشارات البورصة المصرية — مرقس</title>
+<style>
+  :root {
+    --bg: #0f1720;
+    --card: #17212b;
+    --line: #24303c;
+    --text: #e8eef5;
+    --muted: #9fb0c0;
+    --buy: #1f9d55;
+    --sell: #c0392b;
+    --warn: #d68910;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+  header { padding: 22px 18px 6px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  main { padding: 12px 18px 40px; max-width: 1100px; margin: 0 auto; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card .k { color: var(--muted); font-size: 13px; }
+  .card .v { font-size: 20px; font-weight: 700; }
+  .warn {
+    background: rgba(214, 137, 16, 0.12);
+    border: 1px solid var(--warn);
+    color: #f5d78e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; margin: 10px 0 22px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right; font-size: 15px; }
+  th { background: #1d2833; color: var(--muted); font-weight: 600; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+  .buy { background: rgba(31,157,85,.18); color: #6fd39c; border: 1px solid var(--buy); }
+  .sell { background: rgba(192,57,43,.18); color: #f1948a; border: 1px solid var(--sell); }
+  .none { color: var(--muted); }
+  h2 { font-size: 17px; margin: 22px 0 6px; }
+  .group { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 12px; margin-bottom: 12px; background: rgba(23,33,43,.5); }
+  .group h3 { font-size: 15px; margin: 8px 0 4px; }
+  .keys { color: var(--muted); font-size: 12px; }
+  footer { color: var(--muted); font-size: 12px; padding: 0 18px 24px; max-width: 1100px; margin: 0 auto; }
+  code { background: #0b1219; padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>إشارات البورصة المصرية (EGX)</h1>
+  <div class="sub">النظام لا ينفّذ أوامر. الأرقام للقراءة فقط. التنفيذ على إغلاق الجلسة التالية للإشارة.</div>
+</header>
+
+<main>
+  <div id="status" class="sub">جارٍ تحميل النتائج…</div>
+  <div id="warnings"></div>
+  <div id="summary" class="cards"></div>
+  <div id="groups"></div>
+</main>
+
+<footer>
+  ملف البيانات: <code>out/latest.json</code>. لو ظهرت رسالة خطأ، شغّل المحرك مرة واحدة ثم حدّث الصفحة.
+</footer>
+
+<script>
+const CANDIDATES = ['latest.json', '../out/latest.json', 'out/latest.json'];
+
+function fmt(n) {
+  if (n === null || n === undefined || n === '') return '—';
+  return Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 });
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+async function load() {
+  for (const url of CANDIDATES) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) return await res.json();
+    } catch (e) { /* جرّب المسار التالي */ }
+  }
+  return null;
+}
+
+function render(data) {
+  const status = document.getElementById('status');
+  if (!data) {
+    status.textContent = 'لم يتم العثور على out/latest.json. شغّل: node src/main.mjs --mode=csv';
+    return;
+  }
+  const modeName = { csv: 'ملف CSV (مستقل)', instinct: 'Instinct', live: 'مباشر' }[data.mode] || data.mode;
+  status.textContent = 'الوضع: ' + modeName + ' | آخر جلسة: ' + data.lastSession + ' | حُدِّث: ' + new Date(data.generatedAt).toLocaleString('ar-EG');
+
+  const warns = document.getElementById('warnings');
+  warns.innerHTML = '';
+  if (data.warnings && data.warnings.length) {
+    const box = el('div', 'warn', 'تحذيرات (' + data.warnings.length + '):');
+    const ul = document.createElement('ul');
+    ul.style.margin = '6px 0 0';
+    data.warnings.slice(0, 12).forEach((w) => ul.appendChild(el('li', '', w)));
+    box.appendChild(ul);
+    warns.appendChild(box);
+  }
+
+  const s = document.getElementById('summary');
+  s.innerHTML = '';
+  const cards = [
+    ['آخر جلسة', data.lastSession],
+    ['الأسماء', data.counts.tickers],
+    ['إشارات دخول', data.counts.entries],
+    ['إشارات خروج', data.counts.exits],
+    ['مراكز مفتوحة', data.counts.positions],
+    ['رأس المال الآن', fmt(data.capital.end) + ' ج.م'],
+    ['العائد', (data.capital.returnPct > 0 ? '+' : '') + data.capital.returnPct + '%'],
+    ['كاش', fmt(data.capital.cash) + ' ج.م']
+  ];
+  for (const [k, v] of cards) {
+    const c = el('div', 'card');
+    c.appendChild(el('div', 'k', k));
+    c.appendChild(el('div', 'v', String(v)));
+    s.appendChild(c);
+  }
+
+  const groups = document.getElementById('groups');
+  groups.innerHTML = '';
+  groups.appendChild(el('h2', '', 'الإشارات حسب المجموعة'));
+
+  for (const g of data.groups) {
+    if (!g.enabled) continue;
+    const box = el('div', 'group');
+    const h = el('h3', '', g.key + (g.exitRule === 'trail25' ? ' — خروج: مفاتيح أو وقف 25%' : ' — خروج: المفاتيح'));
+    box.appendChild(h);
+    box.appendChild(el('div', 'keys', 'المفاتيح: ' + g.keys.join(' + ')));
+
+    if (!g.entries.length && !g.exits.length) {
+      box.appendChild(el('div', 'none', 'لا إشارة في آخر جلسة.'));
+      groups.appendChild(box);
+      continue;
+    }
+
+    const table = el('table');
+    const head = el('tr');
+    ['النوع', 'السهم', 'السعر المرجعي', 'السبب'].forEach((t) => head.appendChild(el('th', '', t)));
+    const thead = document.createElement('thead');
+    thead.appendChild(head);
+    table.appendChild(thead);
+    const body = document.createElement('tbody');
+    for (const e of g.entries) {
+      const tr = el('tr');
+      const c1 = el('td'); c1.appendChild(el('span', 'tag buy', 'دخول'));
+      tr.appendChild(c1);
+      tr.appendChild(el('td', '', e.ticker));
+      tr.appendChild(el('td', '', fmt(e.refPrice)));
+      tr.appendChild(el('td', 'none', 'كل المفاتيح = 1'));
+      body.appendChild(tr);
+    }
+    for (const x of g.exits) {
+      const tr = el('tr');
+      const c1 = el('td'); c1.appendChild(el('span', 'tag sell', 'خروج'));
+      tr.appendChild(c1);
+      tr.appendChild(el('td', '', x.ticker));
+      tr.appendChild(el('td', '', fmt(x.refPrice)));
+      tr.appendChild(el('td', 'none', x.reason));
+      body.appendChild(tr);
+    }
+    table.appendChild(body);
+    box.appendChild(table);
+    groups.appendChild(box);
+  }
+
+  if (data.positions && data.positions.length) {
+    groups.appendChild(el('h2', '', 'المراكز المفتوحة'));
+    const table = el('table');
+    const thead = document.createElement('thead');
+    const head = el('tr');
+    ['السهم', 'المجموعة', 'الأسهم', 'سعر الدخول', 'آخر إغلاق', 'الربح %', 'القيمة'].forEach((t) => head.appendChild(el('th', '', t)));
+    thead.appendChild(head);
+    table.appendChild(thead);
+    const body = document.createElement('tbody');
+    for (const p of data.positions) {
+      const tr = el('tr');
+      [p.ticker, p.group, p.shares, fmt(p.entryPrice), fmt(p.lastClose), (p.pnlPct > 0 ? '+' : '') + p.pnlPct + '%', fmt(p.marketValue)]
+        .forEach((v) => tr.appendChild(el('td', '', String(v))));
+      body.appendChild(tr);
+    }
+    table.appendChild(body);
+    groups.appendChild(table);
+  }
+}
+
+load().then(render);
+</script>
+</body>
+</html>

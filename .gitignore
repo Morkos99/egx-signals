@@ -1,0 +1,9 @@
+node_modules/
+test/tmp*/
+shots/
+*.tmp
+out/*.bak
+data/live-*.csv
+data/live-history.csv
+data/snapshots/normalized-*.csv
+.DS_Store

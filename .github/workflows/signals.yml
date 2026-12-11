@@ -1,0 +1,72 @@
+name: إشارات EGX (وضع CSV)
+
+on:
+  push:
+    branches: [main, workspace-project]
+    paths:
+      - "data/prices.csv"
+      - "data/snapshots/**"
+      - "data/actions.csv"
+      - "config.json"
+      - "src/**"
+  # المواعيد بالـUTC (GitHub بيستخدم UTC دايمًا).
+  # القاهرة = UTC+2 شتاءً (15:45 UTC = 17:45 القاهرة) وUTC+3 صيفًا (14:45 UTC = 17:45 القاهرة).
+  # الساعة اللي مش في التوقيت بتاع الفصل بتتخطى في خطوة "فحص الموعد" تحت.
+  schedule:
+    - cron: "45 14 * * 0-4"
+    - cron: "45 15 * * 0-4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: egx-signals
+  cancel-in-progress: false
+
+jobs:
+  signals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: جلب المستودع
+        uses: actions/checkout@v4
+
+      - name: تجهيز Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: فحص موعد التشغيل المجدول (الساعة بالقاهرة)
+        id: guard
+        run: |
+          UTC=$(date -u +%H%M)
+          CAIRO=$(TZ=Africa/Cairo date +%H%M)
+          echo "UTC=$UTC  القاهرة=$CAIRO  الحدث=${{ github.event_name }}"
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # المطلوب 17:45 القاهرة. نقبل من 17:40 لحد 19:30 لو GitHub أجّل التشغيل.
+          if [ "$CAIRO" -ge 1740 ] && [ "$CAIRO" -le 1930 ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+            echo "SCHEDULE GO: $UTC UTC = $CAIRO القاهرة"
+          else
+            echo "go=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::تخطي مقصود: التشغيل بدأ $CAIRO القاهرة ($UTC UTC) مش في نافذة 17:40–19:30 القاهرة"
+            echo '### تخطي مقصود' >> "$GITHUB_STEP_SUMMARY"
+            echo "التشغيل بدأ $CAIRO القاهرة ($UTC UTC) مش في نافذة 17:40–19:30 القاهرة. مفيش حساب في التشغيل ده." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: حساب الإشارات (بدون مكتبات)
+        if: steps.guard.outputs.go == 'yes'
+        run: node src/main.mjs --mode=csv
+
+      - name: رفع المخرجات كـartifact
+        if: steps.guard.outputs.go == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signals-output
+          path: |
+            out/
+            dashboard/
+          if-no-files-found: error

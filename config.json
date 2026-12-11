@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "owner": "مرقس",
+    "currency": "EGP",
+    "market": "EGX",
+    "note": "الإعدادات الافتراضية للمؤشرات تحتاج مراجعة مقابل نسخة المستخدم قبل الاستخدام الحقيقي."
+  },
+  "capital": 100000,
+  "slots": 10,
+  "liquidity": {
+    "lookback": 250,
+    "minAvgValue": 250000
+  },
+  "grid": {
+    "highFrom": 2,
+    "highStep": 0.01,
+    "lowStep": 0.001
+  },
+  "costs": {
+    "commissionPct": 0.18,
+    "commissionPerOrder": 2,
+    "slippagePct": 0.5
+  },
+  "entry": {
+    "maxGapPct": 19.5
+  },
+  "exit": {
+    "trailingStopPct": 25
+  },
+  "data": {
+    "prices": "data/prices.csv",
+    "snapshots": "data/snapshots",
+    "actions": "data/actions.csv",
+    "instinctDir": "data/instinct",
+    "instinctSignalsDir": "data/instinct-signals",
+    "outDir": "out",
+    "liveHistory": "data/live-history.csv"
+  },
+  "live": {
+    "timeoutMs": 20000,
+    "allowPartial": true,
+    "sources": {
+      "arabfinance": "https://www.arabfinance.com/api/Feed/marketwatch",
+      "egx": "https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=500&SortBy=value&SortDescending=true"
+    }
+  },
+  "groups": [
+    { "key": "G01", "enabled": true, "exitRule": "keys", "keys": ["dcmid", "emax_50_200", "radarS", "rtx"] },
+    { "key": "G02", "enabled": true, "exitRule": "keys", "keys": ["blackflag", "dcmid", "radarT", "rtx"] },
+    { "key": "G03", "enabled": true, "exitRule": "keys", "keys": ["dcmid", "obvfc", "rtx", "volob"] },
+    { "key": "G04", "enabled": true, "exitRule": "keys", "keys": ["bayes_int", "smctl", "trendmagic"] },
+    { "key": "G05", "enabled": true, "exitRule": "keys", "keys": ["btm", "scalp"] },
+    { "key": "G06", "enabled": true, "exitRule": "keys", "keys": ["ema73050200", "rtx", "smctl", "trendmagic"] },
+    { "key": "G07", "enabled": true, "exitRule": "keys", "keys": ["ats", "pac", "volob"] },
+    { "key": "G08", "enabled": true, "exitRule": "keys", "keys": ["apex", "smctl", "trendmagic"] },
+    { "key": "G09", "enabled": true, "exitRule": "keys", "keys": ["ats", "frama", "obvfc"] },
+    { "key": "G10", "enabled": true, "exitRule": "keys", "keys": ["ats", "bayes_int", "blackflag", "frama"] },
+    { "key": "G11", "enabled": true, "exitRule": "keys", "keys": ["lnl", "mso"] },
+    { "key": "G11b", "enabled": true, "exitRule": "trail25", "keys": ["lnl (0.8)", "mso"] }
+  ],
+  "indicatorParams": {
+    "dcmid": { "n": 20 },
+    "emax_50_200": { "fast": 50, "slow": 200 },
+    "radarS": { "n": 20, "roc": 10 },
+    "rtx": { "n": 20, "rsi": 14 },
+    "blackflag": { "fast": 10, "slow": 30 },
+    "radarT": { "n": 50, "roc": 20 },
+    "obvfc": { "n": 20 },
+    "volob": { "n": 20, "k": 1.5 },
+    "bayes_int": { "n": 20, "z": 0 },
+    "smctl": { "fast": 20, "slow": 60 },
+    "trendmagic": { "fast": 10, "mid": 20, "slow": 50 },
+    "btm": { "rsi": 14, "maxRsi": 45 },
+    "scalp": { "fast": 5, "lookback": 5 },
+    "ema73050200": { "e7": 7, "e30": 30, "e50": 50, "e200": 200 },
+    "ats": { "n": 20, "k": 2.5 },
+    "pac": { "fast": 10, "slow": 30 },
+    "apex": { "n": 20 },
+    "frama": { "n": 16 },
+    "lnl": { "n": 30, "k": 1 },
+    "mso": { "fast": 12, "slow": 26, "signal": 9 }
+  }
+}
