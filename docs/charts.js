@@ -136,7 +136,7 @@
         return i0 + Math.round(f * n);
       }
 
-      function showTip(clientX) {
+      function showTip(clientX, clientY) {
         var i = idxAt(clientX);
         cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', '1');
         var rows = shown.filter(function (s) { return s.pts[i] && s.pts[i][1] !== null && s.pts[i][1] !== undefined; }).map(function (s) {
@@ -149,6 +149,7 @@
         if (tx + 170 > r.width) tx = clientX - r.left - 182;
         tip.style.left = Math.max(4, tx) + 'px';
         tip.style.top = '8px';
+        tip.style.display = 'block';
       }
       function hideTip() {
         tip.style.display = 'none';
@@ -158,27 +159,38 @@
       var dragging = false, startX = null, startIdx = null;
       wrap.onpointerdown = function (e) {
         dragging = true; startX = e.clientX; startIdx = idxAt(e.clientX);
-        showTip(e.clientX);
+        showTip(e.clientX, e.clientY);
+        if (e.pointerType !== 'mouse') e.preventDefault();
       };
       wrap.onpointermove = function (e) {
-        if (!dragging) { showTip(e.clientX); return; }
-        if (startX !== null && Math.abs(e.clientX - startX) > 6) hideTip();
+        showTip(e.clientX, e.clientY);
       };
       wrap.onpointerup = function (e) {
-        if (dragging && startX !== null && Math.abs(e.clientX - startX) > 24) {
+        var moved = startX === null ? 0 : Math.abs(e.clientX - startX);
+        if (dragging && moved > 24) {
           var a = Math.min(startIdx, idxAt(e.clientX)), b = Math.max(startIdx, idxAt(e.clientX));
           if (b - a >= 2) {
             i0 = a; i1 = b;
             reset.style.display = 'inline-block';
+            var keep = tip.innerHTML;
             draw();
             if (opts.onRange) opts.onRange(dates[i0], dates[i1]);
+            dragging = false; startX = null;
             return;
           }
         }
         dragging = false; startX = null;
-        hideTip();
+        showTip(e.clientX, e.clientY);   // اللمسة تسيب الصندوق ظاهر
       };
-      wrap.onpointerleave = function () { dragging = false; startX = null; hideTip(); };
+      wrap.onpointerleave = function (e) {
+        dragging = false; startX = null;
+        if (e.pointerType === 'mouse') hideTip();
+      };
+      wrap.onpointercancel = function () { dragging = false; startX = null; };
+      // لمسة على حتة تانية في الصفحة تخفي الصندوق
+      document.addEventListener('pointerdown', function (ev) {
+        if (!wrap.contains(ev.target)) hideTip();
+      }, true);
 
       var last = shown.map(function (s) { return (s.pts[i1] && s.pts[i1][1] !== null) ? s.name + ' ' + yFmt(s.pts[i1][1]) : null; }).filter(Boolean).join(' · ');
       foot.textContent = last + '  ·  مرّر إصبعك على الرسم تشوف القيم، واسحب أفقي تعمل زووم';
