@@ -252,7 +252,12 @@ function render(){
   var cmpH='<div class="row"><span>المحفظة الحقيقية</span><span class="'+(ret>=0?'up':'down')+'">'+pct(ret)+'</span></div>';
   var found=null;
   if(PAPER&&PAPER.groups){found=PAPER.groups.find(function(x){return x.n===D.strat})||null;}
-  if(found){cmpH+='<div class="row"><span>الورقية ('+D.strat+')</span><span>'+pct(found.ret*(found.ret>2?1:100))+'</span></div>';}
+  if(found){
+    var posVal=(found.pos||[]).reduce(function(a,p){return a+((p.mark||p.pi||0)*(p.q||0))},0);
+    var peq=(found.cash||PAPER.startCash||100000)+posVal;
+    var pret=100*(peq/(PAPER.startCash||100000)-1);
+    cmpH+='<div class="row"><span>الورقية ('+D.strat+')</span><span class="'+(pret>=0?'up':'down')+'">'+pct(pret)+'</span></div>';
+  }
   else{cmpH+='<div class="row"><span>الورقية</span><span class="dim">مقارنة تظهر لما تبدأ</span></div>';}
   if(window.CURVES&&window.CURVES['G01']){
     var idx=window.CURVES['G01'].map(function(p){return p[0]});
@@ -312,7 +317,7 @@ function advanced(c,ret){
   var adh='—',adhNote='';
   if(ENGINE&&ENGINE.sig){
     var exp=ENGINE.sig.filter(function(x){return x[2]===1&&x[0]>=D.start}).length;
-    if(exp>0){adh=(100*D.trades.length/exp).toFixed(0)+'%';adhNote=' ('+D.trades.length+' من '+exp+' إشارة)';}
+    if(exp>0){adh=(100*D.trades.length/exp).toFixed(0)+'%';adhNote=': سجلت '+D.trades.length+' صفقة، والنظام طلع '+exp+' إشارة في الفترة (دخول وخروج).';}
   }
   function b(k,v,cl){return '<div><div class="k">'+k+'</div><div class="v '+(cl||'')+'">'+v+'</div></div>'}
   var h='<div class="grid4">';
@@ -330,7 +335,7 @@ function advanced(c,ret){
   } else {
     h+='<div class="note">سجّل «سعر إشارة النظام» مع كل صفقة جديدة عشان تشوف الانزلاق الحقيقي.</div>';
   }
-  if(adhNote)h+='<div class="note">الالتزام'+adhNote+'.</div>';
+  if(adhNote)h+='<div class="note">الالتزام'+adhNote+'</div>';
   box.innerHTML=h;
 }
 
