@@ -32,6 +32,15 @@
   main{align-items:start}
   header{position:sticky;top:0}
 }
+@media (min-width:1100px){
+  /* أقسام الصفحة الرئيسية والتبويبات تاخد العرض كله */
+  main>section{grid-column:1/-1}
+  main>.card:has(.grid4){grid-column:1/-1}
+  main>.card:has(.kpis){grid-column:1/-1}
+}
+@media (min-width:820px){
+  .grid4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px}
+}
 @media (min-width:1600px){
   main{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1700px}
   svg.chart{height:470px}
