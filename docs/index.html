@@ -3,45 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d13">
 <title>محرك إشارات EGX</title>
 <style>
-:root{--bg:#0b1016;--card:#131b25;--line:#22303f;--txt:#e7eef6;--dim:#8ea3b8;--up:#2fbf71;--down:#e8564d;--acc:#4aa8ff}
+:root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--acc2:#6366f1;--warn:#f59e0b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
-header{padding:18px 16px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#101924,#0b1016)}
-h1{margin:0;font-size:20px}
-.sub{color:var(--dim);font-size:13px;margin-top:4px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-nav button{white-space:nowrap;background:var(--card);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-family:inherit}
-nav button.on{color:#fff;background:var(--acc);border-color:var(--acc)}
-main{padding:16px;max-width:1100px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16243a 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{margin:0;font-size:19px;letter-spacing:.2px}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:12.5px;margin-top:4px}
+a.go{color:var(--txt);text-decoration:none;font-size:13px;border:1px solid var(--acc);border-radius:999px;padding:7px 13px;background:rgba(59,130,246,.15);white-space:nowrap}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;position:sticky;top:0;z-index:9;background:rgba(8,13,19,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;background:var(--card);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;font-family:inherit;cursor:pointer}
+nav button.on{color:#fff;background:linear-gradient(180deg,var(--acc),#2563eb);border-color:var(--acc);box-shadow:0 4px 16px rgba(59,130,246,.35)}
+main{padding:14px;max-width:1080px;margin:0 auto 40px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
 .card h3{margin:0 0 8px;font-size:16px}
 .k{color:var(--dim);font-size:12px}
-.v{font-size:20px;font-weight:700}
+.v{font-size:20px;font-weight:800;letter-spacing:-.2px}
 .up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
-.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(31,44,59,.8);font-size:14px}
 .row:last-child{border:0}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--dim);font-weight:600}
-td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;direction:ltr}
-.num,.v{unicode-bidi:isolate;direction:ltr}
+th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--dim);font-weight:600;font-size:12px}
+td{padding:8px 7px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;white-space:nowrap;direction:ltr}
+tbody tr:hover{background:#0f1a26}
 tr.g{cursor:pointer}
-tr.g:hover{background:#182432}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:#1b2735;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;color:#b9cbe0}
-.note{color:var(--dim);font-size:13px;margin:10px 0 0}
-select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:14px;margin:0 0 10px 6px}
+.chip{background:#14202d;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:12px;color:#b9cbe0}
+.note{color:var(--dim);font-size:12.5px;margin:10px 0 0}
+select{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-family:inherit;font-size:14px;margin:0 0 10px 6px}
 .hide{display:none}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
-.stats4{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 </style>
 </head>
 <body>
 <header>
-  <h1>محرك إشارات EGX</h1>
-  <div class="sub">نتائج الباك تست 2017–2026 · المصاريف والعمولة والانزلاق محسوبة · رأس المال 100 ألف جنيه</div>
+  <div>
+    <h1>محرك إشارات <span>EGX</span></h1>
+    <div class="sub">باك تست 2017–2026 · المصاريف والعمولة والانزلاق محسوبة · رأس المال 100 ألف</div>
+  </div>
+  <a class="go" href="signals.html">الإشارات والقرارات ←</a>
 </header>
 <nav>
   <button data-tab="stats" class="on">الإحصائيات</button>
@@ -51,6 +56,14 @@ select{background:var(--card);color:var(--txt);border:1px solid var(--line);bord
   <button data-tab="method">المنهجية</button>
 </nav>
 <main>
+  <div class="card">
+    <div class="grid4">
+      <div><div class="k">آخر تحديث للأسعار</div><div class="v" id="lastUp">—</div></div>
+      <div><div class="k">آخر جلسة في البيانات</div><div class="v" id="lastSess">—</div></div>
+      <div><div class="k">عدد الاستراتيجيات</div><div class="v" id="nGroups">—</div></div>
+      <div><div class="k">إجمالي الصفقات</div><div class="v" id="nTrades">—</div></div>
+    </div>
+  </div>
   <section id="stats"></section>
   <section id="yearly" class="hide"></section>
   <section id="groups" class="hide"></section>
@@ -58,19 +71,30 @@ select{background:var(--card);color:var(--txt);border:1px solid var(--line);bord
   <section id="method"></section>
 </main>
 <script>
-var D=null,Y=null,CACHE={},CUR=null,CURTR=null;
+var D=null,Y=null,CACHE={},CURTR=null;
 function pct(v){return '<span class="num">'+((v>=0?'+':'')+Number(v).toFixed(1)+'%')+'</span>';}
 function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
 
-fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;drawStats();drawGroups();setupTrades();});
+fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;meta();drawStats();drawGroups();setupTrades();});
 fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y;drawYearly();});
 drawMethod();
+
+function meta(){
+  var max='0',n=0;
+  D.g.forEach(function(g){
+    (g.t||[]).forEach(function(x){n++;if(String(x[1])>max)max=String(x[1]);if(x[2]&&String(x[2])>max)max=String(x[2]);});
+  });
+  document.getElementById('lastSess').textContent=max;
+  document.getElementById('lastUp').textContent=D.u||'—';
+  document.getElementById('nGroups').textContent=D.g.length;
+  document.getElementById('nTrades').textContent=money(n);
+}
 
 function drawStats(){
   var h='<div class="scroll"><table><thead><tr><th>المجموعة</th><th>2017–18</th><th>2019–23</th><th>2024–26</th><th>أكبر تراجع</th><th>صفقات</th></tr></thead><tbody>';
   D.g.forEach(function(g){
-    var c=g.p['2017-2018']||{}, a=g.p['2019-2023']||{}, b=g.p['2024-2026']||{};
+    var c=g.p['2017-2018']||{},a=g.p['2019-2023']||{},b=g.p['2024-2026']||{};
     h+='<tr class="g" data-go="'+g.n+'"><td><b>'+g.n+'</b></td>'+
       '<td class="'+cls(c.cum||0)+'">'+pct(c.cum||0)+'</td>'+
       '<td class="'+cls(a.cum||0)+'">'+pct(a.cum||0)+'</td>'+
@@ -79,29 +103,23 @@ function drawStats(){
       '<td class="dim">'+((c.trades||0)+(a.trades||0)+(b.trades||0))+'</td></tr>';
   });
   h+='</tbody></table></div><p class="note">اضغط على أي مجموعة تشوف تفاصيلها وصفقاتها. النتائج تاريخية وليست توصية.</p>';
-  var el=document.getElementById('stats'); el.innerHTML=h;
+  var el=document.getElementById('stats');el.innerHTML=h;
   [].forEach.call(el.querySelectorAll('tr.g'),function(tr){tr.onclick=function(){go('groups',tr.dataset.go);};});
 }
 
 function drawYearly(){
-  if(!Y) return;
-  var h='<select id="ysel">'+Y.map(function(g){return '<option>'+g.n+'</option>';}).join('')+'</select>'+
-        '<div id="ybox"></div>';
-  document.getElementById('yearly').innerHTML=h;
-  var s=document.getElementById('ysel');
-  s.onchange=function(){renderYear(s.value);};
-  renderYear(Y[0].n);
+  if(!Y)return;
+  document.getElementById('yearly').innerHTML='<select id="ysel">'+Y.map(function(g){return '<option>'+g.n+'</option>';}).join('')+'</select><div id="ybox"></div>';
+  var s=document.getElementById('ysel');s.onchange=function(){renderYear(s.value);};renderYear(Y[0].n);
 }
 function renderYear(name){
-  var g=null; Y.forEach(function(x){if(x.n===name) g=x;});
+  var g=null;Y.forEach(function(x){if(x.n===name)g=x;});
   var last=g.y[g.y.length-1];
   var h='<div class="card"><div class="k">رأس المال آخر '+last[0]+'</div><div class="v up">'+money(last[2])+' جنيه</div>'+
     '<div class="row"><span>من 100,000 في بداية 2017</span><span class="up">'+pct((last[2]/100000-1)*100)+'</span></div></div>';
   h+='<div class="scroll"><table><thead><tr><th>السنة</th><th>نتيجة السنة</th><th>رأس المال آخر السنة</th><th>صفقات</th><th>نسبة الربح</th><th>أكبر تراجع</th></tr></thead><tbody>';
   g.y.forEach(function(r){
-    h+='<tr><td><b>'+r[0]+'</b></td><td class="'+cls(r[1])+'">'+pct(r[1])+'</td>'+
-      '<td>'+money(r[2])+'</td><td class="dim">'+r[3]+'</td><td>'+r[4].toFixed(1)+'%</td>'+
-      '<td class="down">'+pct(-r[5])+'</td></tr>';
+    h+='<tr><td><b>'+r[0]+'</b></td><td class="'+cls(r[1])+'">'+pct(r[1])+'</td><td>'+money(r[2])+'</td><td class="dim">'+r[3]+'</td><td>'+r[4].toFixed(1)+'%</td><td class="down">'+pct(-r[5])+'</td></tr>';
   });
   h+='</tbody></table></div><p class="note">نتيجة السنة = (آخر السنة − أولها) ÷ أولها، على نفس الحساب المتصل من 100 ألف. 2026 لآخر جلسة متاحة.</p>';
   document.getElementById('ybox').innerHTML=h;
@@ -110,18 +128,16 @@ function renderYear(name){
 function drawGroups(){
   var h='';
   D.g.forEach(function(g){
-    h+='<div class="card"><h3>'+g.n+'</h3><div class="k">'+g.r+'</div><div class="chips">'+
-      g.k.map(function(x){return '<span class="chip">'+x+'</span>';}).join('')+'</div><div class="pgrid">';
+    h+='<div class="card"><h3>'+g.n+'</h3><div class="k">'+g.r+'</div><div class="chips">'+g.k.map(function(x){return '<span class="chip">'+x+'</span>';}).join('')+'</div><div class="pgrid">';
     ['2017-2018','2019-2023','2024-2026'].forEach(function(p){
-      var s=g.p[p]; if(!s) return;
-      h+='<div class="card" style="background:#0f1720;margin:0"><div class="k">'+p+'</div>'+
+      var s=g.p[p];if(!s)return;
+      h+='<div class="card" style="background:#0d1723;margin:0"><div class="k">'+p+'</div>'+
         '<div class="v '+cls(s.cum)+'">'+pct(s.cum)+'</div>'+
         '<div class="row"><span>أكبر تراجع</span><span class="down">'+pct(-s.dd)+'</span></div>'+
         '<div class="row"><span>صفقات</span><span>'+s.trades+'</span></div>'+
         '<div class="row"><span>نسبة الربح</span><span>'+s.winRate.toFixed(1)+'%</span></div>'+
         '<div class="row"><span>متوسط الاحتفاظ</span><span>'+(s.medianSessions||0)+' جلسة</span></div>'+
-        (s.cumWithoutTop3!==undefined?'<div class="row"><span>بدون أفضل 3</span><span>'+pct(s.cumWithoutTop3)+'</span></div>':'')+
-        '</div>';
+        (s.cumWithoutTop3!==undefined?'<div class="row"><span>بدون أفضل 3</span><span>'+pct(s.cumWithoutTop3)+'</span></div>':'')+'</div>';
     });
     h+='</div></div>';
   });
@@ -129,64 +145,39 @@ function drawGroups(){
 }
 
 function setupTrades(){
-  var h='<select id="sel">'+D.g.map(function(g){return '<option>'+g.n+'</option>';}).join('')+'</select>'+
-        '<select id="ysel2"><option value="all">كل السنوات</option>'+yearsList().map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('')+'</select>'+
-        '<div id="tbox"></div>';
-  document.getElementById('trades').innerHTML=h;
-  var sel=document.getElementById('sel');
-  sel.onchange=function(){loadTrades(sel.value);};
+  document.getElementById('trades').innerHTML='<select id="sel">'+D.g.map(function(g){return '<option>'+g.n+'</option>';}).join('')+'</select>'+
+    '<select id="ysel2"><option value="all">كل السنوات</option>'+[2017,2018,2019,2020,2021,2022,2023,2024,2025,2026].map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('')+'</select><div id="tbox"></div>';
+  var sel=document.getElementById('sel');sel.onchange=function(){loadTrades(sel.value);};
   document.getElementById('ysel2').onchange=function(){renderJournal();};
   loadTrades(D.g[0].n);
 }
-function yearsList(){var s=[];for(var y=2017;y<=2026;y++)s.push(y);return s;}
-
 function loadTrades(name){
-  CUR=name;
-  var box=document.getElementById('tbox');
   if(CACHE[name]){CURTR=CACHE[name];renderJournal();return;}
-  box.innerHTML='<p class="note">بيحمّل…</p>';
-  fetch('tr/'+name+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;CURTR=j;renderJournal();})
-    .catch(function(){box.innerHTML='<p class="note">مش قادر يجيب الملف.</p>';});
+  document.getElementById('tbox').innerHTML='<p class="note">بيحمّل…</p>';
+  fetch('tr/'+name+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;CURTR=j;renderJournal();});
 }
-
 function renderJournal(){
-  if(!CURTR) return;
+  if(!CURTR)return;
   var y=document.getElementById('ysel2').value;
   var all=CURTR.t.slice().reverse();
-  var rows=y==='all'?all:all.filter(function(x){return String(x[1]).slice(0,4)===y || String(x[2]).slice(0,4)===y;});
-  var closed=rows.filter(function(x){return !x[11];});
-  var pnl=0,win=0,best=-1e9,worst=1e9;
+  var rows=y==='all'?all:all.filter(function(x){return String(x[1]).slice(0,4)===y||String(x[2]).slice(0,4)===y;});
+  var pnl=0,win=0,best=-1e9,worst=1e9,closed=rows.filter(function(x){return !x[11];});
   closed.forEach(function(x){pnl+=x[8]||0;if((x[9]||0)>0)win++;if(x[9]>best)best=x[9];if(x[9]<worst)worst=x[9];});
-  var h='<div class="stats4">'+
+  var h='<div class="grid4" style="margin-bottom:12px">'+
     '<div class="card" style="margin:0"><div class="k">صفقات</div><div class="v">'+rows.length+'</div></div>'+
     '<div class="card" style="margin:0"><div class="k">صافي الربح المحقق</div><div class="v '+cls(pnl)+'">'+money(Math.round(pnl))+'</div></div>'+
     '<div class="card" style="margin:0"><div class="k">نسبة الرابحة</div><div class="v">'+(closed.length?(100*win/closed.length).toFixed(1):'0')+'%</div></div>'+
-    '<div class="card" style="margin:0"><div class="k">أفضل / أسوأ صفقة</div><div class="v"><span class="up">'+pct(best=== -1e9?0:best)+'</span> <span class="down">'+pct(worst===1e9?0:worst)+'</span></div></div>'+
-    '</div>';
+    '<div class="card" style="margin:0"><div class="k">أفضل / أسوأ</div><div class="v"><span class="up">'+pct(best===-1e9?0:best)+'</span> <span class="down">'+pct(worst===1e9?0:worst)+'</span></div></div></div>';
   h+='<div class="scroll"><table><thead><tr><th>السهم</th><th>الشراء</th><th>البيع</th><th>سعر الشراء</th><th>سعر البيع</th><th>الكمية</th><th>التكلفة</th><th>البيع</th><th>الربح</th><th>%</th><th>جلسات</th></tr></thead><tbody>';
   rows.forEach(function(x){
-    h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[11]?'مفتوحة':x[2])+'</td>'+
-      '<td>'+x[3]+'</td><td>'+(x[11]?'—':x[4])+'</td><td class="dim">'+money(x[5])+'</td>'+
-      '<td class="dim">'+money(x[6])+'</td><td class="dim">'+(x[11]?'—':money(x[7]))+'</td>'+
-      '<td class="'+cls(x[8]||0)+'">'+(x[11]?'—':money(x[8]))+'</td>'+
-      '<td class="'+cls(x[9])+'">'+pct(x[9])+'</td><td class="dim">'+x[10]+'</td></tr>';
+    h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[11]?'مفتوحة':x[2])+'</td><td>'+x[3]+'</td><td>'+(x[11]?'—':x[4])+'</td><td class="dim">'+money(x[5])+'</td><td class="dim">'+money(x[6])+'</td><td class="dim">'+(x[11]?'—':money(x[7]))+'</td><td class="'+cls(x[8]||0)+'">'+(x[11]?'—':money(x[8]))+'</td><td class="'+cls(x[9])+'">'+pct(x[9])+'</td><td class="dim">'+x[10]+'</td></tr>';
   });
-  h+='</tbody></table></div><p class="note">الصفقات على إغلاق اليوم اللي بعد الإشارة، والمصاريف والانزلاق داخلين في السعر. «مفتوحة» = لسه شغالة آخر جلسة.</p>';
+  h+='</tbody></table></div><p class="note">الصفقات على إغلاق اليوم اللي بعد الإشارة، والمصاريف والانزلاق جوّه السعر. «مفتوحة» = لسه شغالة آخر جلسة.</p>';
   document.getElementById('tbox').innerHTML=h;
 }
 
 function drawMethod(){
-  var rows=[['الدخول','إغلاق الجلسة اللي بعد ظهور الإشارة'],
-  ['شرط الشراء','ممنوع لو الارتفاع ≥ 19.5% يوم الإشارة'],
-  ['التنفيذ','على إغلاق اليوم التالي — لا شراء في جلسة مقفولة'],
-  ['الخروج','إشارة معاكسة أو وقف 25% — الأسبق'],
-  ['التجزئة','معدّلة للتجزئة وحقوق الاكتتاب فقط، بدون توزيعات نقدية'],
-  ['التيك','0.01 جنيه فوق 2 جنيه، و0.001 تحت 2 جنيه'],
-  ['المصاريف','0.18% + 2 جنيه للأمر، وانزلاق 0.5% — من أول صفقة'],
-  ['السيولة','حد أدنى 250 ألف جنيه متوسط تداول'],
-  ['المراكز','10 مراكز كحد أقصى في نفس الوقت'],
-  ['حجم المركز','عُشر رأس المال وقت الدخول، وأسهم كاملة فقط'],
-  ['رأس المال','100,000 جنيه متصلة من 2017 — من غير إعادة سنوية']];
+  var rows=[['الدخول','إغلاق الجلسة اللي بعد ظهور الإشارة'],['شرط الشراء','ممنوع لو الارتفاع ≥ 19.5% يوم الإشارة'],['التنفيذ','على إغلاق اليوم التالي — لا شراء في جلسة مقفولة'],['الخروج','إشارة معاكسة أو وقف 25% — الأسبق'],['التجزئة','معدّلة للتجزئة وحقوق الاكتتاب فقط، بدون توزيعات'],['التيك','0.01 جنيه فوق 2 جنيه، و0.001 تحت 2'],['المصاريف','0.18% + 2 جنيه للأمر، وانزلاق 0.5%'],['السيولة','حد أدنى 250 ألف جنيه متوسط تداول'],['المراكز','10 مراكز كحد أقصى'],['حجم المركز','عُشر رأس المال وقت الدخول، أسهم كاملة'],['رأس المال','100,000 جنيه متصلة من 2017']];
   var h='<div class="card"><h3>المنهجية</h3>';
   rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';});
   h+='</div><p class="note">كل مجموعة بتشتغل لوحدها على نفس رأس المال. الأرقام من باك تست داخلي، والنتائج التاريخية مش مضمونة على المستقبل.</p>';
@@ -196,7 +187,7 @@ function drawMethod(){
 function go(tab,focus){
   [].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.tab===tab);});
   ['stats','yearly','groups','trades','method'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==tab);});
-  if(focus){var s=document.getElementById('sel'); if(s){s.value=focus; loadTrades(focus);}}
+  if(focus){var s=document.getElementById('sel');if(s){s.value=focus;loadTrades(focus);}}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 [].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.tab);};});
