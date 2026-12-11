@@ -179,12 +179,15 @@ function drawChart(lines){
     l.pts.forEach(function(p){d+='L'+X(p[0])+','+Y(p[1])});
     svg+='<path d="'+d+'" fill="none" stroke="'+l.c+'" stroke-width="2.2"'+(l.dash?' stroke-dasharray="6 4"':'')+' stroke-linejoin="round"/>';
   });
+  lines.forEach(function(l){if(l.pts.length<2){l.pts.forEach(function(p){svg+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="3.5" fill="'+l.c+'"/>';});}});
   svg+='<text x="'+padL+'" y="'+(H-8)+'" fill="#8ba0b6" font-size="11">'+lines[0].pts[0][0]+'</text>';
   svg+='<text x="'+(W-padR)+'" y="'+(H-8)+'" fill="#8ba0b6" font-size="11" text-anchor="end">'+lines[0].pts[lines[0].pts.length-1][0]+'</text>';
   svg+='</svg>';
   box.innerHTML=svg;
   var last=lines.map(function(l){return l.n+' '+l.pts[l.pts.length-1][1].toFixed(0)}).join(' · ');
-  document.getElementById('info').textContent='قيمة 100 جنيه في آخر الفترة: '+last;
+  var msg='قيمة 100 جنيه في آخر الفترة: '+last;
+  if(lines[0].pts.length<2)msg+=' — التاريخ اللي اخترته بعد آخر جلسة في البيانات، فمفيش حركة تعرضها.';
+  document.getElementById('info').textContent=msg;
 }
 function drawLegend(lines){
   document.getElementById('legend').innerHTML=lines.map(function(l){
