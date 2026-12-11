@@ -77,18 +77,19 @@ function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
 
 fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;meta();drawStats();drawGroups();setupTrades();});
-fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y;drawYearly();});
+fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y;meta();drawYearly();});
 drawMethod();
 
 function meta(){
-  var max='0',n=0;
-  D.g.forEach(function(g){
-    (g.t||[]).forEach(function(x){n++;if(String(x[1])>max)max=String(x[1]);if(x[2]&&String(x[2])>max)max=String(x[2]);});
-  });
+  if(!D)return;
+  var max='0';
+  D.g.forEach(function(g){(g.t||[]).forEach(function(x){if(String(x[1])>max)max=String(x[1]);if(x[2]&&String(x[2])>max)max=String(x[2]);});});
   document.getElementById('lastSess').textContent=max;
   document.getElementById('lastUp').textContent=D.u||'—';
   document.getElementById('nGroups').textContent=D.g.length;
-  document.getElementById('nTrades').textContent=money(n);
+  var n=0,ok=false;
+  if(Y){Y.forEach(function(g){g.y.forEach(function(r){n+=r[3];});});ok=true;}
+  document.getElementById('nTrades').textContent=ok?money(n):'—';
 }
 
 function drawStats(){
