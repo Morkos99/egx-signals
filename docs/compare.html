@@ -59,6 +59,7 @@ svg.chart{width:100%;height:300px;display:block;touch-action:pan-y}
       <label class="chip on" id="idxchip" style="margin-top:16px"><b style="background:#e2e8f0"></b>EGX100</label>
       <button class="ghost" id="clr" style="margin-top:16px">مسح الكل</button>
       <button id="go" style="margin-top:16px">ارسم</button>
+      <button class="ghost" id="csv" style="margin-top:16px">نزّل CSV</button>
     </div>
     <div class="note">الخطوط كلها بتبدأ من 100 عند تاريخ «من»، عشان تقارن بالعين. EGX100 خطوة سنوية من العوائد الرسمية.</div>
   </div>
@@ -114,6 +115,23 @@ document.getElementById('idxchip').onclick=function(){
 };
 document.getElementById('clr').onclick=function(){SEL=[];localStorage.setItem('egx-cmp','[]');buildChips();render();};
 document.getElementById('go').onclick=render;
+document.getElementById('csv').onclick=function(){
+  var from=document.getElementById('from').value||'2026-12-13';
+  var to=document.getElementById('to').value||null;
+  var rows=[['الاستراتيجية','العائد في الفترة %','أقصى تراجع في الفترة %','صفقات كل السنوات','نسبة الفوز %','أفضل %','أسوأ %','عائد كل السنوات %']];
+  SEL.forEach(function(g){
+    var a=CUR[g];if(!a)return;
+    var base=valAt(a,from),cur=to?valAt(a,to):a[a.length-1][1];
+    var peak=null,dd=0;
+    a.forEach(function(p){if(p[0]<from)return;if(to&&p[0]>to)return;if(peak===null||p[1]>peak)peak=p[1];var x=100*(1-p[1]/peak);if(x>dd)dd=x;});
+    var m=SUM[g]||{};
+    rows.push([g,(100*(cur/base-1)).toFixed(2),dd.toFixed(2),m.tr||'',m.wr==null?'':m.wr,m.best==null?'':m.best,m.worst==null?'':m.worst,m.cum==null?'':m.cum]);
+  });
+  var csv='\ufeff'+rows.map(function(r){return r.join(',')}).join('\n');
+  var b=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a2=document.createElement('a');a2.href=URL.createObjectURL(b);
+  a2.download='egx-compare-'+from+(to?('-'+to):'')+'.csv';a2.click();
+};
 document.getElementById('from').onchange=render;
 document.getElementById('to').onchange=render;
 
