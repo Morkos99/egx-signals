@@ -153,10 +153,15 @@ function drawToday(rows){
   var ok=same.filter(function(x){return x[2]===1;}).length;
   var h='<div class="card"><div class="k">آخر جلسة فيها إشارات</div><div class="v">'+d+'</div>'+
     '<div class="row"><span>إشارات اليوم</span><span>'+same.length+' — '+ok+' منفذة، '+(same.length-ok)+' متجاهلة</span></div>'+
-    '<div class="note">لو فيه أكتر من إشارة في نفس اليوم، رتّبها بالأسهم. القرار والترتيب بيتحفظوا على جهازك.</div>';
+    '<div class="note">الأزرار تظهر للإشارات اللي فعلاً ممكن تشتريها. الإشارات اللي مش ممكن تتنفذ (مفيش كاش، مفيش مركز فاضي، سيولة قليلة) بتتجاهل لوحدها وبتظهر بالسبب — مفيش قرار مطلوب منك.</div>';
   sortByOrder(same,d).forEach(function(x){
     var dec=DEC[key(cur,d,x[1])];
-    h+='<div class="row"><div><b>'+x[1]+'</b> '+(x[2]===1?'<span class="chip ok">شراء</span>':'<span class="chip no">'+(G.why[x[3]]||x[3])+'</span>')+'</div>'+
+    if(x[2]!==1){
+      // استحالة تنفيذ: بتتجاهل لوحدها، ومفيش قرار على صاحبها
+      h+='<div class="row"><div><b>'+x[1]+'</b> <span class="chip no">اتجاهلت تلقائيًا — '+(G.why[x[3]]||x[3])+'</span></div></div>';
+      return;
+    }
+    h+='<div class="row"><div><b>'+x[1]+'</b> <span class="chip ok">شراء</span></div>'+
       '<div class="btns" style="margin:0">'+
       '<button class="act buy '+(dec==='buy'?'on':'')+'" data-b="'+x[0]+'|'+x[1]+'">اشتريت</button>'+
       '<button class="act skip '+(dec==='skip'?'on':'')+'" data-s="'+x[0]+'|'+x[1]+'">تجاهلت</button>'+
@@ -253,7 +258,7 @@ function drawList(rows){
       '<td class="dim">'+(x[2]===1?'':(G.why[x[3]]||x[3]))+'</td>'+
       '<td class="num">'+(x[4]==null?'—':x[4])+'</td>'+
       '<td class="num '+(x[5]==null?'dim':(x[5]>=0?'up':'down'))+'">'+(x[5]==null?'—':(x[5]>=0?'+':'')+x[5].toFixed(1)+'%')+'</td>'+
-      '<td>'+(dec==='buy'?'<span class="chip ok">اشتريت</span>':dec==='skip'?'<span class="chip no">تجاهلت</span>':'<span class="chip wait">—</span>')+'</td></tr>';
+      '<td>'+(x[2]!==1?'<span class="chip no">تلقائي</span>':(dec==='buy'?'<span class="chip ok">اشتريت</span>':dec==='skip'?'<span class="chip no">تجاهلت</span>':'<span class="chip wait">—</span>'))+'</td></tr>';
   });
   h+='</tbody></table></div><p class="note">'+(rows.length>600?'معروض أول 600 سطر من '+rows.length+'.':rows.length+' سطر.')+' قراراتك محفوظة على جهازك، وتقدر تنزلها وترجعها.</p>';
   document.getElementById('list').innerHTML=h;
