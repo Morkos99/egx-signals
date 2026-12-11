@@ -243,7 +243,7 @@ function render(){
       var b=null;
       for(var j=0;j<idx.length;j++){if(idx[j][1]!==null){b=idx[j][1];break;}}
       if(b===null)b=100;
-      lines.push({n:'EGX100 (نقاط سنوية)',c:'#e2e8f0',pts:idx.map(function(p){return [p[0],p[1]===null?null:100*p[1]/b]}),dots:true});
+      lines.push({n:(I100.length?'EGX100 (يومي)':'EGX100 (سنوي)'),c:'#e2e8f0',pts:idx.map(function(p){return [p[0],p[1]===null?null:100*p[1]/b]}),dots:!I100.length});
     }
   }
   drawChart(lines);
