@@ -23,8 +23,9 @@ main{padding:16px;max-width:1100px;margin:0 auto}
 .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .row:last-child{border:0}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{color:var(--dim);font-weight:600}
+th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--dim);font-weight:600}
+td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;direction:ltr}
+.num,.v{unicode-bidi:isolate;direction:ltr}
 tr.g{cursor:pointer}
 tr.g:hover{background:#182432}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
@@ -57,7 +58,7 @@ select{background:var(--card);color:var(--txt);border:1px solid var(--line);bord
 </main>
 <script>
 var D=null,Y=null;
-function pct(v){return (v>=0?'+':'')+Number(v).toFixed(1)+'%';}
+function pct(v){return '<span class="num">'+((v>=0?'+':'')+Number(v).toFixed(1)+'%')+'</span>';}
 function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
 
@@ -101,7 +102,7 @@ function renderYear(name){
       '<td>'+money(r[2])+'</td><td class="dim">'+r[3]+'</td><td>'+r[4].toFixed(1)+'%</td>'+
       '<td class="down">'+pct(-r[5])+'</td></tr>';
   });
-  h+='</tbody></table></div><p class="note">نتيجة السنة = (أخر السنة − أولها) ÷ أولها، على نفس الحساب المتصل. 2026 لآخر جلسة متاحة.</p>';
+  h+='</tbody></table></div><p class="note">نتيجة السنة = (آخر السنة − أولها) ÷ أولها، على نفس الحساب المتصل من 100 ألف. 2026 لآخر جلسة متاحة.</p>';
   document.getElementById('ybox').innerHTML=h;
 }
 
