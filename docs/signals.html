@@ -3,67 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1016">
 <title>إشارات EGX — السجل والقرارات</title>
 <style>
-:root{--bg:#0b1016;--card:#131b25;--line:#22303f;--txt:#e7eef6;--dim:#8ea3b8;--up:#2fbf71;--down:#e8564d;--acc:#4aa8ff;--warn:#e0a83a}
+:root{--bg:#080d13;--bg2:#0d1520;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--acc2:#6366f1;--warn:#f59e0b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
-header{padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#101924,#0b1016);display:flex;justify-content:space-between;align-items:center;gap:10px}
-h1{margin:0;font-size:19px}
-a.back{color:var(--acc);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
-main{padding:14px;max-width:1100px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
-.k{color:var(--dim);font-size:12px}
-.v{font-size:19px;font-weight:700}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16243a 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:9;background:rgba(8,13,19,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:18px;letter-spacing:.2px}
+h1 span{color:var(--acc)}
+a.back{color:var(--txt);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:var(--card)}
+a.back:hover{border-color:var(--acc)}
+main{padding:14px;max-width:1080px;margin:0 auto 40px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)) ,var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.k{color:var(--dim);font-size:12px;letter-spacing:.2px}
+.v{font-size:20px;font-weight:800;letter-spacing:-.2px}
 .up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
 select,input,button{font-family:inherit;font-size:14px}
-select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px 6px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-button.act{background:#1b2735;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-button.buy.on{background:var(--up);border-color:var(--up);color:#04180d}
-button.skip.on{background:var(--down);border-color:var(--down);color:#1a0503}
+select,input[type=date]{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:0 0 8px 6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+button.act{background:#14202d;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:8px 12px;cursor:pointer}
+button.act:hover{border-color:var(--acc)}
+button.buy.on{background:var(--up);border-color:var(--up);color:#052e16}
+button.skip.on{background:var(--down);border-color:var(--down);color:#2a0707}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--dim);font-weight:600}
-td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--dim);font-weight:600;font-size:12px}
+td{padding:8px 7px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;white-space:nowrap}
 td.num{direction:ltr}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.chip{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;border:1px solid var(--line)}
-.chip.ok{color:#04180d;background:var(--up);border-color:var(--up)}
-.chip.no{color:#1a0503;background:#7d3a36;border-color:#7d3a36}
-.chip.wait{color:var(--warn);background:#2b2415;border-color:#3d3421}
-.note{color:var(--dim);font-size:13px;margin:8px 0 0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+tbody tr:hover{background:#0f1a26}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.chip{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12px;border:1px solid var(--line)}
+.chip.ok{color:#052e16;background:var(--up);border-color:var(--up)}
+.chip.no{color:#ffd9d9;background:#4a1a1a;border-color:#6b2626}
+.chip.wait{color:var(--warn);background:#2a2211;border-color:#3d3421}
+.note{color:var(--dim);font-size:12.5px;margin:8px 0 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(31,44,59,.8);flex-wrap:wrap}
 .row:last-child{border:0}
-svg{width:100%;height:auto;display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .hide{display:none}
+.chartwrap{position:relative}
+.chartwrap svg{width:100%;height:190px;display:block;touch-action:none}
+#tip{position:absolute;pointer-events:none;background:#0d1723;border:1px solid var(--acc);border-radius:10px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-120%);display:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:5px}
 </style>
 </head>
 <body>
 <header>
-  <h1>الإشارات والقرارات</h1>
-  <a class="back" href="index.html">الداشبورد</a>
+  <h1>إشارات <span>EGX</span></h1>
+  <a class="back" href="index.html">← الداشبورد</a>
 </header>
 <main>
   <div class="card">
-    <select id="sel"></select>
-    <select id="range">
-      <option value="day">آخر جلسة</option>
-      <option value="30">آخر 30 إشارة</option>
-      <option value="12">آخر سنة</option>
-      <option value="all">كل السجل</option>
-    </select>
-    <select id="stat">
-      <option value="all">الكل</option>
-      <option value="1">منفذة</option>
-      <option value="0">متجاهلة</option>
-      <option value="mine">قراراتي</option>
-    </select>
-    <div class="btns">
+    <div class="grid2">
+      <div><div class="k">آخر تحديث للأسعار</div><div class="v" id="lastUp">—</div></div>
+      <div><div class="k">إشارات آخر جلسة</div><div class="v" id="lastSig">—</div></div>
+      <div><div class="k">قراراتك المحفوظة</div><div class="v" id="decCnt">—</div></div>
+    </div>
+    <div class="btns" style="margin-top:12px">
+      <select id="sel"></select>
+      <select id="range">
+        <option value="day">آخر جلسة</option>
+        <option value="30">آخر 30 إشارة</option>
+        <option value="12">آخر سنة</option>
+        <option value="all">كل السجل</option>
+      </select>
+      <select id="stat">
+        <option value="all">الكل</option>
+        <option value="1">منفذة</option>
+        <option value="0">متجاهلة</option>
+        <option value="mine">قراراتي</option>
+      </select>
       <button class="act" id="exp">تنزيل قراراتي</button>
       <button class="act" id="impBtn">استرجاع قرارات</button>
       <input type="file" id="imp" class="hide" accept=".json">
     </div>
-    <div class="note" id="saved"></div>
   </div>
 
   <div id="today"></div>
@@ -75,12 +89,13 @@ var G=null,cur=null,CACHE={},DEC=JSON.parse(localStorage.getItem('egx-dec')||'{}
 var GROUPS=['G01','G02','G03','G04','G05','G06','G07','G08','G09','G10','G11','G11b','G01k','G06k','G09k','G10k'];
 function money(v){return Number(v).toLocaleString('en-US');}
 function key(g,d,t){return g+'|'+d+'|'+t;}
-function save(){localStorage.setItem('egx-dec',JSON.stringify(DEC));localStorage.setItem('egx-ord',JSON.stringify(ORD));savedMsg();}
-function savedMsg(){var n=Object.keys(DEC).length;document.getElementById('saved').textContent=n?('عندك '+n+' قرار محفوظ على الجهاز'):'لسه مفيش قرارات محفوظة';}
+function save(){localStorage.setItem('egx-dec',JSON.stringify(DEC));localStorage.setItem('egx-ord',JSON.stringify(ORD));counts();}
+function counts(){document.getElementById('decCnt').textContent=Object.keys(DEC).length;}
 function setDec(g,d,t,v){var k=key(g,d,t);if(DEC[k]===v){delete DEC[k];}else{DEC[k]=v;if(v==='skip')delete ORD[k];}save();render();}
 
-document.getElementById('sel').innerHTML=GROUPS.map(function(x){return '<option>'+x+'</option>';}).join('');
-document.getElementById('sel').onchange=function(){load(this.value);};
+var sel=document.getElementById('sel');
+sel.innerHTML=GROUPS.map(function(x){return '<option>'+x+'</option>';}).join('');
+sel.onchange=function(){load(this.value);};
 ['range','stat'].forEach(function(id){document.getElementById(id).onchange=render;});
 document.getElementById('exp').onclick=function(){
   var b=new Blob([JSON.stringify({dec:DEC,ord:ORD},null,1)],{type:'application/json'});
@@ -92,31 +107,37 @@ document.getElementById('imp').onchange=function(e){
   r.onload=function(){try{var j=JSON.parse(r.result);if(j.dec)DEC=j.dec;if(j.ord)ORD=j.ord||{};save();render();}catch(x){alert('الملف مش مقروء');}};
   r.readAsText(f);
 };
-savedMsg();
+counts();
 
 function load(name){
   cur=name;
-  if(CACHE[name]){G=CACHE[name];render();return;}
+  if(CACHE[name]){G=CACHE[name];head();render();return;}
   document.getElementById('list').innerHTML='<p class="note">بيحمّل…</p>';
-  fetch('live/g/'+name+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;G=j;render();});
+  fetch('live/g/'+name+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;G=j;head();render();});
+}
+
+function head(){
+  var eq=G.eq||[],sig=G.sig||[];
+  var lastEq=eq.length?eq[eq.length-1][0]:'—';
+  var lastS=sig.length?sig[0][0]:'—';
+  document.getElementById('lastUp').textContent=lastEq;
+  var same=sig.filter(function(x){return x[0]===lastS;});
+  document.getElementById('lastSig').textContent=same.length;
 }
 
 function render(){
   if(!G)return;
   var range=document.getElementById('range').value, stat=document.getElementById('stat').value;
-  var sig=G.sig.slice();
-  var rows=sig.filter(function(x){
+  var rows=(G.sig||[]).filter(function(x){
     var k=key(cur,x[0],x[1]);
     if(stat==='mine'&&!DEC[k])return false;
     if(stat==='1'&&x[2]!==1)return false;
     if(stat==='0'&&x[2]!==0)return false;
     return true;
   });
-  if(range==='day'){
-    var d=rows.length?rows[0][0]:null;
-    rows=rows.filter(function(x){return x[0]===d;});
-  }else if(range==='30'){rows=rows.slice(0,30);}
-  else if(range==='12'){var ys=rows.length?String(rows[0][0]).slice(0,4):'0';var y=+ys-1;rows=rows.filter(function(x){return String(x[0])>=(y+'-01-01');});}
+  if(range==='day'){var d=rows.length?rows[0][0]:null;rows=rows.filter(function(x){return x[0]===d;});}
+  else if(range==='30'){rows=rows.slice(0,30);}
+  else if(range==='12'){var y=+String(rows[0]?rows[0][0]:'0').slice(0,4)-1;rows=rows.filter(function(x){return String(x[0])>=(y+'-01-01');});}
   drawToday(rows);
   drawChart();
   drawList(rows);
@@ -125,27 +146,24 @@ function render(){
 function drawToday(rows){
   var box=document.getElementById('today');
   if(!rows.length){box.innerHTML='';return;}
-  var d=rows[0][0], same=G.sig.filter(function(x){return x[0]===d;});
+  var d=rows[0][0], same=(G.sig||[]).filter(function(x){return x[0]===d;});
   var ok=same.filter(function(x){return x[2]===1;}).length;
   var h='<div class="card"><div class="k">آخر جلسة فيها إشارات</div><div class="v">'+d+'</div>'+
-    '<div class="row"><span>إشارات اليوم</span><span>'+same.length+' إشارة — '+ok+' منفذة و'+(same.length-ok)+' متجاهلة</span></div>'+
-    '<div class="note">لو أكتر من إشارة في نفس اليوم، رتّبها بالأسهم. الترتيب والقرار بيتحفظوا على جهازك.</div>';
-  var ordered=sortByOrder(same,d);
-  ordered.forEach(function(x){
-    var k=key(cur,d,x[1]),dec=DEC[k];
-    h+='<div class="row"><div><b>'+x[1]+'</b> '+(x[2]===1?'<span class="chip ok">إشارة شراء</span>':'<span class="chip no">متجاهلة: '+(G.why[x[3]]||x[3])+'</span>')+'</div>'+
+    '<div class="row"><span>إشارات اليوم</span><span>'+same.length+' — '+ok+' منفذة، '+(same.length-ok)+' متجاهلة</span></div>'+
+    '<div class="note">لو فيه أكتر من إشارة في نفس اليوم، رتّبها بالأسهم. القرار والترتيب بيتحفظوا على جهازك.</div>';
+  sortByOrder(same,d).forEach(function(x){
+    var dec=DEC[key(cur,d,x[1])];
+    h+='<div class="row"><div><b>'+x[1]+'</b> '+(x[2]===1?'<span class="chip ok">شراء</span>':'<span class="chip no">'+(G.why[x[3]]||x[3])+'</span>')+'</div>'+
       '<div class="btns" style="margin:0">'+
       '<button class="act buy '+(dec==='buy'?'on':'')+'" data-b="'+x[0]+'|'+x[1]+'">اشتريت</button>'+
       '<button class="act skip '+(dec==='skip'?'on':'')+'" data-s="'+x[0]+'|'+x[1]+'">تجاهلت</button>'+
       '<button class="act" data-u="'+x[0]+'|'+x[1]+'">▲</button>'+
-      '<button class="act" data-dn="'+x[0]+'|'+x[1]+'">▼</button>'+
-      '</div></div>';
+      '<button class="act" data-dn="'+x[0]+'|'+x[1]+'">▼</button></div></div>';
   });
   box.innerHTML=h+'</div>';
   [].forEach.call(box.querySelectorAll('button'),function(b){
     b.onclick=function(){
-      var t=b.dataset.b||b.dataset.s||b.dataset.u||b.dataset.dn;
-      var p=t.split('|');
+      var t=b.dataset.b||b.dataset.s||b.dataset.u||b.dataset.dn,p=t.split('|');
       if(b.dataset.b)setDec(cur,p[0],p[1],'buy');
       else if(b.dataset.s)setDec(cur,p[0],p[1],'skip');
       else move(p[0],p[1],b.dataset.u?'up':'down');
@@ -156,12 +174,11 @@ function sortByOrder(arr,d){
   var o=ORD[cur+'|'+d]||[];
   return arr.slice().sort(function(a,b){
     var ia=o.indexOf(a[1]),ib=o.indexOf(b[1]);
-    if(ia<0)ia=999;if(ib<0)ib=999;
-    return ia-ib;
+    if(ia<0)ia=999;if(ib<0)ib=999;return ia-ib;
   });
 }
 function move(d,t,dir){
-  var same=G.sig.filter(function(x){return x[0]===d&&x[2]===1;}).map(function(x){return x[1];});
+  var same=(G.sig||[]).filter(function(x){return x[0]===d&&x[2]===1;}).map(function(x){return x[1];});
   var o=(ORD[cur+'|'+d]||same).slice();
   same.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});
   var i=o.indexOf(t),j=dir==='up'?i-1:i+1;
@@ -171,28 +188,63 @@ function move(d,t,dir){
 }
 
 function drawChart(){
-  var eq=G.eq||[];
-  if(eq.length<2){document.getElementById('chart').innerHTML='';return;}
-  var w=900,h=180,pad=6;
-  var min=Math.min.apply(null,eq.map(function(p){return p[1];})),max=Math.max.apply(null,eq.map(function(p){return p[1];}));
-  var pts=eq.map(function(p,i){
-    var x=pad+(w-2*pad)*i/(eq.length-1);
-    var y=h-pad-(h-2*pad)*(p[1]-min)/(max-min||1);
-    return x.toFixed(1)+','+y.toFixed(1);
-  }).join(' ');
-  var h2='<div class="card"><div class="k">منحنى رأس المال — '+cur+' (من 100,000)</div>'+
-    '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" style="height:170px">'+
-    '<polyline fill="none" stroke="#4aa8ff" stroke-width="2" points="'+pts+'"/></svg>'+
-    '<div class="row"><span>أول قيمة</span><span>'+money(eq[0][1])+'</span></div>'+
-    '<div class="row"><span>آخر قيمة</span><span class="up">'+money(eq[eq.length-1][1])+'</span></div>'+
-    '<div class="row"><span>أعلى قيمة</span><span>'+money(max)+'</span></div></div>';
-  document.getElementById('chart').innerHTML=h2;
+  var all=G.eq||[];if(all.length<2){document.getElementById('chart').innerHTML='';return;}
+  var cut=document.getElementById('cutDate');
+  if(!cut){
+    document.getElementById('chart').innerHTML='<div class="card"><div class="k">منحنى رأس المال — '+cur+'</div>'+
+      '<div class="chartwrap"><svg id="svg" viewBox="0 0 900 200" preserveAspectRatio="none"></svg><div id="tip"></div></div>'+
+      '<div class="legend"><span><i class="dot" style="background:#3b82f6"></i>رأس المال</span><span>اسحب إصبعك على الرسم تشوف التاريخ والقيمة</span></div>'+
+      '<div class="btns" style="margin-top:8px"><input type="date" id="cutDate"><button class="act" id="clr">كل الفترة</button></div>'+
+      '<div class="row"><span>القيمة في هذا التاريخ</span><span id="valAt">—</span></div></div>';
+    bindChart();
+  }
+  bindChart();
+}
+var EQ=[];
+function bindChart(){
+  var svg=document.getElementById('svg');if(!svg)return;
+  var raw=G.eq||[];
+  var cutEl=document.getElementById('cutDate');
+  var cut=(cutEl&&cutEl.value)||'';
+  EQ=cut?raw.filter(function(p){return p[0]<=cut;}):raw.slice();
+  if(EQ.length<2)return;
+  var W=900,H=200,P=8;
+  var min=Math.min.apply(null,EQ.map(function(p){return p[1];})),max=Math.max.apply(null,EQ.map(function(p){return p[1];}));
+  function XY(i,v){var x=P+(W-2*P)*i/(EQ.length-1);var y=H-P-(H-2*P)*(v-min)/((max-min)||1);return [x,y];}
+  var pts=EQ.map(function(p,i){var q=XY(i,p[1]);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+  var area=pts+' '+(W-P)+','+(H-P)+' '+P+','+(H-P);
+  svg.innerHTML='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6" stop-opacity=".45"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>'+
+    '<polygon points="'+area+'" fill="url(#g)"/>'+
+    '<polyline points="'+pts+'" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<line id="vline" x1="0" y1="0" x2="0" y2="'+H+'" stroke="#8ba0b6" stroke-dasharray="3 3" opacity="0"/>'+
+    '<circle id="vdot" r="4" fill="#eaf1f8" stroke="#3b82f6" stroke-width="2" opacity="0"/>';
+  svg.onpointermove=function(e){
+    var r=svg.getBoundingClientRect();
+    var rel=(e.clientX-r.left)/r.width;
+    var i=Math.round(rel*(EQ.length-1));
+    if(i<0)i=0;if(i>EQ.length-1)i=EQ.length-1;
+    var q=XY(i,EQ[i][1]);
+    var vl=document.getElementById('vline'),dt=document.getElementById('vdot'),tip=document.getElementById('tip');
+    if(!vl)return;
+    vl.setAttribute('x1',q[0]);vl.setAttribute('x2',q[0]);vl.setAttribute('opacity','.6');
+    dt.setAttribute('cx',q[0]);dt.setAttribute('cy',q[1]);dt.setAttribute('opacity','1');
+    tip.style.display='block';
+    tip.style.left=(q[0]/W*100)+'%';
+    tip.style.top=(q[1]/H*100)+'%';
+    tip.innerHTML=EQ[i][0]+' · <b>'+money(EQ[i][1])+'</b>';
+    document.getElementById('valAt').textContent=money(EQ[i][1])+' جنيه في '+EQ[i][0];
+  };
+  svg.onpointerleave=function(){var t=document.getElementById('tip');if(t)t.style.display='none';};
+  var ce=document.getElementById('cutDate');
+  if(ce&&raw.length){ce.max=raw[raw.length-1][0];ce.min=raw[0][0];if(!ce.value)ce.value=raw[raw.length-1][0];
+    ce.onchange=function(){drawChart();};
+    document.getElementById('clr').onclick=function(){ce.value='';drawChart();};}
 }
 
 function drawList(rows){
   var h='<div class="scroll"><table><thead><tr><th>التاريخ</th><th>السهم</th><th>الحالة</th><th>السبب</th><th>سعر الدخول</th><th>نتيجة الصفقة</th><th>قرارك</th></tr></thead><tbody>';
   rows.slice(0,600).forEach(function(x){
-    var k=key(cur,x[0],x[1]),dec=DEC[k];
+    var dec=DEC[key(cur,x[0],x[1])];
     h+='<tr><td>'+x[0]+'</td><td><b>'+x[1]+'</b></td>'+
       '<td>'+(x[2]===1?'<span class="chip ok">منفذة</span>':'<span class="chip no">متجاهلة</span>')+'</td>'+
       '<td class="dim">'+(x[2]===1?'':(G.why[x[3]]||x[3]))+'</td>'+
@@ -200,7 +252,7 @@ function drawList(rows){
       '<td class="num '+(x[5]==null?'dim':(x[5]>=0?'up':'down'))+'">'+(x[5]==null?'—':(x[5]>=0?'+':'')+x[5].toFixed(1)+'%')+'</td>'+
       '<td>'+(dec==='buy'?'<span class="chip ok">اشتريت</span>':dec==='skip'?'<span class="chip no">تجاهلت</span>':'<span class="chip wait">—</span>')+'</td></tr>';
   });
-  h+='</tbody></table></div><p class="note">'+(rows.length>600?'معروض أول 600 سطر من '+rows.length+'.':'كل السجل المعروض: '+rows.length+' سطر.')+' قراراتك محفوظة على جهازك، وتقدر تنزلها وترجعها.</p>';
+  h+='</tbody></table></div><p class="note">'+(rows.length>600?'معروض أول 600 سطر من '+rows.length+'.':rows.length+' سطر.')+' قراراتك محفوظة على جهازك، وتقدر تنزلها وترجعها.</p>';
   document.getElementById('list').innerHTML=h;
 }
 
