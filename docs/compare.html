@@ -196,7 +196,7 @@ function render(){
 function drawChart(lines){
   var box=document.getElementById('chart');
   if(!lines.length){box.innerHTML='<div class="note">اختار استراتيجية من فوق الأول.</div>';return;}
-  var ser=lines.map(function(l){return {name:l.n,color:l.c,pts:l.pts,dash:l.dash}});
+  var ser=lines.map(function(l){return {name:l.n,color:l.c,pts:l.pts,dash:l.dash,dots:l.dots}});
   IXLine(box,{series:ser,height:300,base100:true,zoomable:true,
     yFmt:function(v){return v.toFixed(0)},
     onRange:function(a,b){document.getElementById('info').textContent='زووم: '+a+' → '+b;}});
