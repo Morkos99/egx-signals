@@ -48,6 +48,7 @@ svg.chart{width:100%;height:220px;display:block}
     <a class="go" href="portfolio.html">الورقية</a>
     <a class="go on" href="live.html">الحقيقية</a>
     <a class="go" href="allstrat.html">كل الاستراتيجيات</a>
+    <a class="go" href="compare.html">مقارنة</a>
     <a class="go" href="mystrat.html">استراتيجيتي</a>
   </div>
 </header>
@@ -85,6 +86,7 @@ svg.chart{width:100%;height:220px;display:block}
         <div><div class="lbl">سعر الدخول</div><input id="fPi" type="number" inputmode="decimal"></div>
         <div><div class="lbl">الكمية</div><input id="fQ" type="number" inputmode="numeric"></div>
         <div><div class="lbl">المصاريف (جنيه)</div><input id="fFee" type="number" inputmode="decimal" placeholder="0"></div>
+        <div><div class="lbl">سعر إشارة النظام</div><input id="fSi" type="number" inputmode="decimal" placeholder="اختياري"></div>
       </div>
       <div class="formgrid">
         <div><div class="lbl">تاريخ الخروج (لو مقفولة)</div><input id="fDx" type="date"></div>
@@ -103,6 +105,7 @@ svg.chart{width:100%;height:220px;display:block}
 
     <div class="card"><h3 style="margin:0 0 8px">المراكز المفتوحة</h3><div id="open"></div></div>
     <div class="card"><h3 style="margin:0 0 8px">الإحصائيات</h3><div class="grid4" id="stats"></div></div>
+    <div class="card"><h3 style="margin:0 0 8px">تحليل متقدم</h3><div id="adv"></div><div class="note">الانزلاق = الفرق بين سعر تنفيذك وسعر إشارة النظام. الالتزام = عدد صفقاتك ÷ عدد إشارات الاستراتيجية في نفس الفترة.</div></div>
     <div class="card"><h3 style="margin:0 0 8px">منحنى رأس المال</h3><div id="chart"></div></div>
     <div class="card"><h3 style="margin:0 0 8px">الصفقات المقفولة</h3><div id="closed"></div></div>
     <div class="card"><h3 style="margin:0 0 8px">مقارنة</h3><div id="cmp"></div><div class="note">المقارنة بتشتغل لما الورقية يكون فيها صفقات في نفس الفترة.</div></div>
@@ -111,7 +114,7 @@ svg.chart{width:100%;height:220px;display:block}
 <script>
 var K='egx-real';
 var D=JSON.parse(localStorage.getItem(K)||'null');
-var PAPER=null;
+var PAPER=null, ENGINE=null, ENGINEG=null;
 function money(v){return (Math.round(v*100)/100).toLocaleString('en-US')}
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
 function save(){localStorage.setItem(K,JSON.stringify(D));render();}
@@ -119,6 +122,12 @@ function today(){return new Date().toISOString().slice(0,10)}
 function isClosed(t){return !!(t.dx&&t.px>0)}
 
 fetch('portfolio.json').then(function(r){return r.json()}).then(function(j){PAPER=j;render();}).catch(function(){});
+fetch('curves.json').then(function(r){return r.json()}).then(function(j){window.CURVES=j;render();}).catch(function(){});
+function loadEngine(g){
+  if(!g||g===ENGINEG)return;
+  ENGINEG=g;
+  fetch('live/g/'+g+'.json').then(function(r){return r.json()}).then(function(j){ENGINE=j;render();}).catch(function(){ENGINE=null;});
+}
 
 function init(){
   if(!D||!D.start){document.getElementById('setup').classList.remove('hide');return;}
@@ -138,10 +147,11 @@ document.getElementById('add').onclick=function(){
   var t=g('fT').toUpperCase().trim(), di=g('fDi'), pi=+g('fPi'), q=+g('fQ'), fee=+g('fFee')||0;
   if(!t||!di||!(pi>0)||!(q>0)){document.getElementById('msg').textContent='ناقص: السهم والتاريخ والسعر والكمية';return;}
   var dx=g('fDx'), px=+g('fPx'), pm=+g('fPm');
-  var rec={t:t,di:di,pi:pi,q:q,fee:fee,dx:null,px:null,why:'',mark:pm>0?pm:null};
+  var si=+g('fSi');
+  var rec={t:t,di:di,pi:pi,q:q,fee:fee,si:si>0?si:null,dx:null,px:null,why:'',mark:pm>0?pm:null};
   if(dx&&px>0){rec.dx=dx;rec.px=px;rec.why=g('fWhy');}
   D.trades.push(rec);
-  ['fT','fDi','fPi','fQ','fFee','fDx','fPx','fPm'].forEach(function(id){document.getElementById(id).value=''});
+  ['fT','fDi','fPi','fQ','fFee','fSi','fDx','fPx','fPm'].forEach(function(id){document.getElementById(id).value=''});
   document.getElementById('msg').textContent='اتسجلت: '+t;
   save();
 };
@@ -237,12 +247,91 @@ function render(){
   }
   document.getElementById('closed').innerHTML=ch;
 
+  advanced(c,ret);
+
   var cmpH='<div class="row"><span>المحفظة الحقيقية</span><span class="'+(ret>=0?'up':'down')+'">'+pct(ret)+'</span></div>';
   var found=null;
   if(PAPER&&PAPER.groups){found=PAPER.groups.find(function(x){return x.n===D.strat})||null;}
   if(found){cmpH+='<div class="row"><span>الورقية ('+D.strat+')</span><span>'+pct(found.ret*(found.ret>2?1:100))+'</span></div>';}
   else{cmpH+='<div class="row"><span>الورقية</span><span class="dim">مقارنة تظهر لما تبدأ</span></div>';}
+  if(window.CURVES&&window.CURVES['G01']){
+    var idx=window.CURVES['G01'].map(function(p){return p[0]});
+    cmpH+='<div class="row"><span>EGX100 (خطوة سنوية)</span><span class="'+(idxRet(D.start,idx)>=0?'up':'down')+'">'+pct(idxRet(D.start,idx))+'</span></div>';
+    if(window.CURVES[D.strat]){
+      var cur2=window.CURVES[D.strat];
+      var base2=valAtC(cur2,D.start),last2=cur2[cur2.length-1][1];
+      cmpH+='<div class="row"><span>باكتست '+D.strat+' من نفس التاريخ</span><span class="'+(last2>=base2?'up':'down')+'">'+pct(100*(last2/base2-1))+'</span></div>';
+    }
+  }
   document.getElementById('cmp').innerHTML=cmpH;
+  loadEngine(D.strat);
+}
+
+
+var IDXR={2017:57.2,2018:-10.6,2019:-10.0,2020:41.8,2021:5.1,2022:27.4,2023:90.1,2024:42.4,2025:55.3,2026:33.2};
+function valAtC(a,d){var v=null;for(var i=0;i<a.length;i++){if(a[i][0]<=d)v=a[i][1];else break;}return v===null?a[0][1]:v;}
+function idxRet(from,dates){
+  var cum=1,py=null,started=false;
+  dates.forEach(function(d){
+    if(d<from)return;
+    var y=+d.slice(0,4);
+    if(py===null){py=y;started=true;return;}
+    if(y!==py){cum*=(1+((IDXR[py]||0)/100));py=y;}
+  });
+  return 100*(cum-1);
+}
+function advanced(c,ret){
+  var box=document.getElementById('adv');
+  if(!box)return;
+  var all=c.closed.concat(c.open);
+  // slippage
+  var ws=all.filter(function(t){return t.si&&t.si>0});
+  var slip=ws.length?ws.map(function(t){return 100*(t.pi/t.si-1)}).reduce(function(a,b){return a+b},0)/ws.length:null;
+  // max drawdown from closed trades
+  var cum=D.capital,peak=D.capital,mdd=0,peakDate=D.start,ddStart=null,mddLen=0;
+  var ser=c.closed.slice().sort(function(a,b){return a.dx<b.dx?-1:1}).map(function(t){
+    cum+=(t.px-t.pi)*t.q-2*t.fee;
+    return [t.dx,cum];
+  });
+  ser.forEach(function(p){
+    if(p[1]>peak){peak=p[1];peakDate=p[0];ddStart=null;}
+    var d=100*(1-p[1]/peak);
+    if(d>mdd){mdd=d;mddLen=Math.round((new Date(p[0])-new Date(peakDate))/86400000);}
+  });
+  var curDD=c.eq>0?100*(1-c.eq/Math.max(peak,c.eq)):0;
+  // concentration
+  var vals=c.open.map(function(t){return (t.mark||t.pi)*t.q}).sort(function(a,b){return b-a});
+  var top1=c.eq>0&&vals.length?100*vals[0]/c.eq:0;
+  var top3=c.eq>0&&vals.length?100*vals.slice(0,3).reduce(function(a,b){return a+b},0)/c.eq:0;
+  // profit concentration
+  var nets=c.closed.map(function(t){return (t.px-t.pi)*t.q-2*t.fee}).sort(function(a,b){return b-a});
+  var total=nets.reduce(function(a,b){return a+b},0);
+  var top3n=nets.slice(0,3).reduce(function(a,b){return a+b},0);
+  var share=total>0?100*top3n/total:null;
+  // adherence
+  var adh='—',adhNote='';
+  if(ENGINE&&ENGINE.sig){
+    var exp=ENGINE.sig.filter(function(x){return x[2]===1&&x[0]>=D.start}).length;
+    if(exp>0){adh=(100*D.trades.length/exp).toFixed(0)+'%';adhNote=' ('+D.trades.length+' من '+exp+' إشارة)';}
+  }
+  function b(k,v,cl){return '<div><div class="k">'+k+'</div><div class="v '+(cl||'')+'">'+v+'</div></div>'}
+  var h='<div class="grid4">';
+  h+=b('الانزلاق في التنفيذ',slip===null?'—':pct(slip),slip===null?'':(slip<=0?'up':'down'));
+  h+=b('نسبة الالتزام',adh,adh==='—'?'':(parseFloat(adh)>=90?'up':'down'));
+  h+=b('أقصى تراجع',mdd?('-'+mdd.toFixed(1)+'%'):'—','down');
+  h+=b('طول أعمق تراجع',mdd?mddLen+' يوم':'—');
+  h+=b('أكبر مركز',top1?top1.toFixed(0)+'%':'—',top1>25?'down':'');
+  h+=b('أكبر 3 مراكز',top3?top3.toFixed(0)+'%':'—',top3>60?'down':'');
+  h+=b('الربح من أفضل 3 صفقات',share===null?'—':share.toFixed(0)+'%',share!==null&&share>60?'down':'');
+  h+=b('تراجع حالي من القمة',curDD.toFixed(1)+'%',curDD>10?'down':'');
+  h+='</div>';
+  if(slip!==null){
+    h+='<div class="note">متوسط الانزلاق محسوب على '+ws.length+' صفقة عندك فيها سعر إشارة. لو رقم موجب يبقى نفذت أغلى من الإشارة.</div>';
+  } else {
+    h+='<div class="note">سجّل «سعر إشارة النظام» مع كل صفقة جديدة عشان تشوف الانزلاق الحقيقي.</div>';
+  }
+  if(adhNote)h+='<div class="note">الالتزام'+adhNote+'.</div>';
+  box.innerHTML=h;
 }
 
 function drawChart(c){
