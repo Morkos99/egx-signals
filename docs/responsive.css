@@ -1,0 +1,40 @@
+/* تكييف الشاشات الكبيرة (لابتوب/ديسكتوب) — نفس الصفحات للموبايل واللابتوب */
+@media (min-width:820px){
+  header{padding:16px 24px 12px}
+  h1{font-size:22px}
+  a.go{font-size:13.5px;padding:7px 13px}
+  main{padding:20px 24px;max-width:1320px}
+  .card{padding:18px;border-radius:18px}
+  svg.chart{height:430px}
+  table{font-size:13.5px}
+  th,td{padding:10px 9px}
+  .chip{font-size:14px;padding:7px 13px}
+  input,select{font-size:15px;padding:10px 12px}
+  button{font-size:15px;padding:9px 16px}
+  .k{font-size:13px}
+  .note,.legend-note{font-size:13px}
+  .row{font-size:14.5px}
+  .bar .bl{width:52px;font-size:13.5px}
+  .bar .bt{height:16px}
+  .bar .bv{width:76px;font-size:13.5px}
+  .hm td{font-size:13px;padding:8px 8px}
+}
+@media (min-width:1100px){
+  /* البطاقات الصغيرة تبقى جنب بعض، والجداول والرسومات تاخد العرض كله */
+  main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;max-width:1400px}
+  main>.card{margin-bottom:0}
+  main>.card:has(table),
+  main>.card:has(svg),
+  main>.card:has(.scroll),
+  main>.card:has(.bars){grid-column:1/-1}
+  header{position:sticky;top:0}
+}
+@media (min-width:1600px){
+  main{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1700px}
+  svg.chart{height:470px}
+}
+@media (hover:hover) and (pointer:fine){
+  .chip:hover{border-color:var(--acc)}
+  a.go:hover{border-color:var(--acc)}
+  tbody tr:hover td{background:rgba(59,130,246,.06)}
+}
