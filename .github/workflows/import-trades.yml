@@ -10,23 +10,13 @@ jobs:
       - name: fetch
         run: |
           mkdir -p docs/tr
-          curl -sSfL -o docs/tr/G01.json https://tmpfiles.org/dl/wzAnFskDFeDA/g01.json
-          curl -sSfL -o docs/tr/G01k.json https://tmpfiles.org/dl/wGABF9kiFj2B/g01k.json
-          curl -sSfL -o docs/tr/G02.json https://tmpfiles.org/dl/wfALF3kiFgGn/g02.json
-          curl -sSfL -o docs/tr/G03.json https://tmpfiles.org/dl/wVAnFokTFoBW/g03.json
-          curl -sSfL -o docs/tr/G04.json https://tmpfiles.org/dl/w0A4FHk9FPsf/g04.json
-          curl -sSfL -o docs/tr/G05.json https://tmpfiles.org/dl/wwASF1k7FChc/g05.json
-          curl -sSfL -o docs/tr/G06.json https://tmpfiles.org/dl/wVAGFMkKFIkI/g06.json
-          curl -sSfL -o docs/tr/G06k.json https://tmpfiles.org/dl/wJAIFJkdF448/g06k.json
-          curl -sSfL -o docs/tr/G07.json https://tmpfiles.org/dl/wHAyFrkCFqPz/g07.json
-          curl -sSfL -o docs/tr/G08.json https://tmpfiles.org/dl/w5AfF3kDF6xv/g08.json
-          curl -sSfL -o docs/tr/G09.json https://tmpfiles.org/dl/wMA9F2kKFCEH/g09.json
-          curl -sSfL -o docs/tr/G09k.json https://tmpfiles.org/dl/w1AnFUkuONwj/g09k.json
-          curl -sSfL -o docs/tr/G10.json https://tmpfiles.org/dl/wqAHFek5OXA0/g10.json
-          curl -sSfL -o docs/tr/G10k.json https://tmpfiles.org/dl/wJAcFkk0ODfT/g10k.json
-          curl -sSfL -o docs/tr/G11.json https://tmpfiles.org/dl/wlARFXkpO4gD/g11.json
-          curl -sSfL -o docs/tr/G11b.json https://tmpfiles.org/dl/wBACFJkEOE6E/g11b.json
-          ls -la docs/tr
+          for pair in G01:wzAnFskDFeDA G01k:wGABF9kiFj2B G02:wfALF3kiFgGn G03:wVAnFokTFoBW G04:w0A4FHk9FPsf G05:wwASF1k7FChc G06:wVAGFMkKFIkI G06k:wJAIFJkdF448 G07:wHAyFrkCFqPz G08:w5AfF3kDF6xv G09:wMA9F2kKFCEH G09k:w1AnFUkuONwj G10:wqAHFek5OXA0 G10k:wJAcFkk0ODfT G11:wlARFXkpO4gD G11b:wBACFJkEOE6E; do
+            name="${pair%%:*}"; id="${pair##*:}"; low=$(echo "$name" | tr 'A-Z' 'a-z')
+            page=$(curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/$id/$low.json")
+            link=$(echo "$page" | grep -oE 'https://tmpfiles.org/dl/[^\"]+' | head -1)
+            curl -sSL -A "Mozilla/5.0" -o "docs/tr/$name.json" "$link"
+            echo "$name $(wc -c < docs/tr/$name.json)"
+          done
       - name: commit
         run: |
           git config user.name Morkos99
