@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<title>كل الاستراتيجيات — EGX</title>
+<style>
+:root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16243a 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:9;background:rgba(8,13,19,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{margin:0;font-size:19px}
+h1 span{color:var(--acc)}
+a.go{color:var(--txt);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--card);white-space:nowrap}
+a.go.on{border-color:var(--acc);background:rgba(59,130,246,.15)}
+main{padding:14px;max-width:1080px;margin:0 auto 40px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.k{color:var(--dim);font-size:12px}
+.v{font-size:21px;font-weight:800}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(31,44,59,.8);font-size:14px}
+.note{color:var(--dim);font-size:12.5px;margin:10px 0 0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right;color:var(--dim);font-weight:600;white-space:nowrap}
+td{padding:8px 7px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;white-space:nowrap;direction:ltr}
+td.t{text-align:right;direction:rtl}
+tbody tr:hover{background:#0f1a26}
+tr.g{cursor:pointer}
+input,button{font-family:inherit;font-size:14px}
+input{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+button{cursor:pointer;border-radius:11px;padding:9px 14px;border:1px solid var(--acc);background:linear-gradient(180deg,var(--acc),#2563eb);color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>كل <span>الاستراتيجيات</span></h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="go" href="index.html">الداشبورد</a>
+    <a class="go" href="signals.html">الإشارات</a>
+    <a class="go" href="portfolio.html">الورقية</a>
+    <a class="go" href="live.html">الحقيقية</a>
+    <a class="go on" href="allstrat.html">كل الاستراتيجيات</a>
+    <a class="go" href="mystrat.html">استراتيجيتي</a>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="k">احسب الأداء من تاريخ</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+      <input id="from" type="date" style="flex:1;min-width:160px">
+      <button id="go">احسب</button>
+      <a class="go" href="#" id="pick">استراتيجيتي</a>
+    </div>
+    <div class="note">الافتراضي تاريخ بداية التجربة (13 ديسمبر 2026). غيّره وتشوف أي فترة.</div>
+  </div>
+
+  <div class="card">
+    <div class="k">الأفضل في الفترة</div>
+    <div class="v up" id="best">—</div>
+    <div class="row"><span>الأضعف</span><span class="down" id="worst">—</span></div>
+    <div class="row"><span>متوسط الـ16 استراتيجية</span><span id="avg">—</span></div>
+    <div class="row"><span>الفترة</span><span id="span">—</span></div>
+  </div>
+
+  <div id="tbl"></div>
+  <div class="note">دوس على أي استراتيجية تشوف سجلها الكامل ومنحناها، أو اكتب ?g=G08 في اللينك.</div>
+</main>
+<script>
+var CUR=null, SEL=localStorage.getItem('egx-pick')||'';
+function money(v){return Math.round(v).toLocaleString('en-US')}
+function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
+var PK='egx-pick';
+
+fetch('curves.json').then(function(r){return r.json()}).then(function(c){
+  CUR=c;
+  var dates=c['G01'].map(function(p){return p[0]});
+  document.getElementById('from').value=localStorage.getItem('egx-from')||'2026-12-13';
+  render();
+});
+
+function valAt(arr,d){
+  var v=null;
+  for(var i=0;i<arr.length;i++){if(arr[i][0]<=d)v=arr[i][1];else break;}
+  return v===null?arr[0][1]:v;
+}
+function ddFrom(arr,d){
+  var peak=null,mdd=0;
+  for(var i=0;i<arr.length;i++){
+    if(arr[i][0]<d)continue;
+    if(peak===null||arr[i][1]>peak)peak=arr[i][1];
+    var dd=100*(1-arr[i][1]/peak);
+    if(dd>mdd)mdd=dd;
+  }
+  return mdd;
+}
+function render(){
+  var d=document.getElementById('from').value||'2026-12-13';
+  localStorage.setItem('egx-from',d);
+  var rows=[];
+  Object.keys(CUR).forEach(function(g){
+    var a=CUR[g];
+    var base=valAt(a,d), cur=a[a.length-1][1];
+    rows.push({g:g,ret:100*(cur/base-1),cur:cur,dd:ddFrom(a,d)});
+  });
+  rows.sort(function(x,y){return y.ret-x.ret});
+  var sum=rows.reduce(function(s,r){return s+r.ret},0)/rows.length;
+  document.getElementById('best').textContent=rows[0].g+'  '+pct(rows[0].ret);
+  document.getElementById('worst').textContent=rows[rows.length-1].g+'  '+pct(rows[rows.length-1].ret);
+  document.getElementById('avg').textContent=pct(sum);
+  document.getElementById('span').textContent=d+' → '+CUR['G01'][CUR['G01'].length-1][0];
+
+  var h='<div class="scroll"><table><thead><tr><th>#</th><th>الاستراتيجية</th><th>العائد</th><th>القيمة</th><th>أقصى تراجع</th><th>السجل</th></tr></thead><tbody>';
+  rows.forEach(function(r,i){
+    h+='<tr class="g" data-g="'+r.g+'"><td>'+(i+1)+'</td><td class="t"><b>'+r.g+(SEL===r.g?' ★':'')+'</b></td>'+
+      '<td class="'+(r.ret>=0?'up':'down')+'"><b>'+pct(r.ret)+'</b></td><td>'+money(r.cur)+'</td>'+
+      '<td class="down">-'+r.dd.toFixed(1)+'%</td><td class="t"><a style="color:#3b82f6" href="mystrat.html?g='+r.g+'">افتح</a></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  document.getElementById('tbl').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('tr.g'),function(tr){
+    tr.onclick=function(){location.href='mystrat.html?g='+tr.dataset.g};
+  });
+  document.getElementById('pick').href=SEL?'mystrat.html?g='+SEL:'mystrat.html';
+  document.getElementById('pick').textContent=SEL?('استراتيجيتي: '+SEL):'اختار استراتيجيتك';
+}
+document.getElementById('go').onclick=render;
+document.getElementById('from').onchange=render;
+</script>
+</body>
+</html>
