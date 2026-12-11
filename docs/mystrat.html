@@ -94,6 +94,14 @@ var Q=(location.search.match(/[?&]g=([A-Za-z0-9]+)/)||[])[1];
 var CURG=Q||localStorage.getItem('egx-pick')||'G01';
 var DATA=null;
 function money(v){return Math.round(v).toLocaleString('en-US')}
+function price(v){
+  if(v===null||v===undefined||v==='')return '—';
+  var x=+v;if(!isFinite(x))return '—';
+  var d=x>=2?2:3;
+  var t=x.toFixed(d);
+  if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');
+  return t;
+}
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
 var sel=document.getElementById('sel');
 G.forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g;sel.appendChild(o)});
@@ -176,7 +184,7 @@ function drawLog(sig,from){
     h+='<tr><td>'+x[0]+'</td><td><b>'+x[1]+'</b></td>'+
       '<td>'+(x[2]===1?'<span class="chip ok">منفذة</span>':'<span class="chip no">متجاهلة</span>')+'</td>'+
       '<td class="t">'+(x[2]===1?'':(why[x[3]]||x[3]))+'</td>'+
-      '<td>'+(x[4]==null?'—':x[4])+'</td>'+
+      '<td dir="ltr">'+price(x[4])+'</td>'+
       '<td class="'+((x[5]||0)>=0?'up':'down')+'">'+(x[5]==null?'—':pct(x[5]))+'</td>'+
       '<td>'+(x[6]||'—')+'</td></tr>';
   });

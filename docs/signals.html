@@ -94,6 +94,13 @@ tbody tr:hover{background:#0f1a26}
 var G=null,cur=null,CACHE={},DEC=JSON.parse(localStorage.getItem('egx-dec')||'{}'),ORD=JSON.parse(localStorage.getItem('egx-ord')||'{}');
 var GROUPS=['G01','G02','G03','G04','G05','G06','G07','G08','G09','G10','G11','G11b','G01k','G06k','G09k','G10k'];
 function money(v){return Number(v).toLocaleString('en-US');}
+function price(v){
+  if(v===null||v===undefined||v==='')return '—';
+  var x=+v;if(!isFinite(x))return '—';
+  var t=x.toFixed(x>=2?2:3);
+  if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');
+  return t;
+}
 function key(g,d,t){return g+'|'+d+'|'+t;}
 function save(){localStorage.setItem('egx-dec',JSON.stringify(DEC));localStorage.setItem('egx-ord',JSON.stringify(ORD));counts();}
 function counts(){document.getElementById('decCnt').textContent=Object.keys(DEC).length;}
@@ -259,7 +266,7 @@ function drawList(rows){
     h+='<tr><td>'+x[0]+'</td><td><b>'+x[1]+'</b></td>'+
       '<td>'+(x[2]===1?'<span class="chip ok">منفذة</span>':'<span class="chip no">متجاهلة</span>')+'</td>'+
       '<td class="dim">'+(x[2]===1?'':(G.why[x[3]]||x[3]))+'</td>'+
-      '<td class="num">'+(x[4]==null?'—':x[4])+'</td>'+
+      '<td class="num">'+(price(x[4]))+'</td>'+
       '<td class="num '+(x[5]==null?'dim':(x[5]>=0?'up':'down'))+'">'+(x[5]==null?'—':(x[5]>=0?'+':'')+x[5].toFixed(1)+'%')+'</td>'+
       '<td>'+(x[2]!==1?'<span class="chip no">تلقائي</span>':(dec==='buy'?'<span class="chip ok">اشتريت</span>':dec==='skip'?'<span class="chip no">تجاهلت</span>':'<span class="chip wait">—</span>'))+'</td></tr>';
   });
