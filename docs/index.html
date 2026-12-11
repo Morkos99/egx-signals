@@ -43,22 +43,27 @@ select{background:var(--card);color:var(--txt);border:1px solid var(--line);bord
 </header>
 <nav>
   <button data-tab="stats" class="on">الإحصائيات</button>
+  <button data-tab="yearly">سنوي</button>
   <button data-tab="groups">المجموعات</button>
   <button data-tab="trades">سجل الصفقات</button>
   <button data-tab="method">المنهجية</button>
 </nav>
 <main>
   <section id="stats"></section>
+  <section id="yearly" class="hide"></section>
   <section id="groups" class="hide"></section>
   <section id="trades" class="hide"></section>
   <section id="method"></section>
 </main>
 <script>
-var D=null;
+var D=null,Y=null;
 function pct(v){return (v>=0?'+':'')+Number(v).toFixed(1)+'%';}
 function cls(v){return v>=0?'up':'down';}
+function money(v){return Number(v).toLocaleString('en-US');}
 
-fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;drawStats();drawGroups();drawTrades();drawMethod();});
+fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;drawStats();drawGroups();drawTrades();});
+fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y;drawYearly();});
+drawMethod();
 
 function drawStats(){
   var h='<div class="scroll"><table><thead><tr><th>المجموعة</th><th>2017–18</th><th>2019–23</th><th>2024–26</th><th>أكبر تراجع</th><th>صفقات</th></tr></thead><tbody>';
@@ -76,7 +81,31 @@ function drawStats(){
   [].forEach.call(el.querySelectorAll('tr.g'),function(tr){tr.onclick=function(){go('groups',tr.dataset.go);};});
 }
 
-function drawGroups(focus){
+function drawYearly(){
+  if(!Y) return;
+  var h='<select id="ysel">'+Y.map(function(g){return '<option>'+g.n+'</option>';}).join('')+'</select>'+
+        '<div id="ybox"></div>';
+  document.getElementById('yearly').innerHTML=h;
+  var s=document.getElementById('ysel');
+  s.onchange=function(){renderYear(s.value);};
+  renderYear(Y[0].n);
+}
+function renderYear(name){
+  var g=null; Y.forEach(function(x){if(x.n===name) g=x;});
+  var last=g.y[g.y.length-1];
+  var h='<div class="card"><div class="k">رأس المال آخر '+last[0]+'</div><div class="v up">'+money(last[2])+' جنيه</div>'+
+    '<div class="row"><span>من 100,000 في بداية 2017</span><span class="up">'+pct((last[2]/100000-1)*100)+'</span></div></div>';
+  h+='<div class="scroll"><table><thead><tr><th>السنة</th><th>نتيجة السنة</th><th>رأس المال آخر السنة</th><th>صفقات</th><th>نسبة الربح</th><th>أكبر تراجع</th></tr></thead><tbody>';
+  g.y.forEach(function(r){
+    h+='<tr><td><b>'+r[0]+'</b></td><td class="'+cls(r[1])+'">'+pct(r[1])+'</td>'+
+      '<td>'+money(r[2])+'</td><td class="dim">'+r[3]+'</td><td>'+r[4].toFixed(1)+'%</td>'+
+      '<td class="down">'+pct(-r[5])+'</td></tr>';
+  });
+  h+='</tbody></table></div><p class="note">نتيجة السنة = (أخر السنة − أولها) ÷ أولها، على نفس الحساب المتصل. 2026 لآخر جلسة متاحة.</p>';
+  document.getElementById('ybox').innerHTML=h;
+}
+
+function drawGroups(){
   var h='';
   D.g.forEach(function(g){
     h+='<div class="card"><h3>'+g.n+'</h3><div class="k">'+g.r+'</div><div class="chips">'+
@@ -109,11 +138,10 @@ function renderTrades(name){
   var g=null; D.g.forEach(function(x){if(x.n===name) g=x;});
   var t=(g.t||[]).slice().reverse();
   document.getElementById('cnt').textContent=t.length+' صفقة — الأحدث الأول';
-  var h='<table><thead><tr><th>السهم</th><th>الدخول</th><th>الخروج</th><th>سعر الدخول</th><th>سعر الخروج</th><th>النتيجة</th><th>جلسات</th></tr></thead><tbody>';
+  var h='<table><thead><tr><th>السهم</th><th>الدخول</th><th>الخروج</th><th>سعر الدخول</th><th>النتيجة</th><th>جلسات</th></tr></thead><tbody>';
   t.forEach(function(x){
     h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[7]?'مفتوحة':x[2])+'</td>'+
-      '<td>'+x[3]+'</td><td>'+(x[7]?'—':x[4])+'</td>'+
-      '<td class="'+cls(x[5])+'">'+pct(x[5])+'</td><td class="dim">'+x[6]+'</td></tr>';
+      '<td>'+x[3]+'</td><td class="'+cls(x[5])+'">'+pct(x[5])+'</td><td class="dim">'+x[6]+'</td></tr>';
   });
   document.getElementById('tbox').innerHTML=h+'</tbody></table>';
 }
@@ -128,17 +156,18 @@ function drawMethod(){
   ['المصاريف','0.18% + 2 جنيه للأمر، وانزلاق 0.5% — من أول صفقة'],
   ['السيولة','حد أدنى 250 ألف جنيه متوسط تداول'],
   ['المراكز','10 مراكز كحد أقصى في نفس الوقت'],
-  ['رأس المال','100,000 جنيه لكل مجموعة']];
+  ['رأس المال','100,000 جنيه متصلة من 2017 — من غير إعادة سنوية']];
   var h='<div class="card"><h3>المنهجية</h3>';
   rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';});
-  h+='</div><p class="note">كل مجموعة بتشتغل لوحدها على نفس رأس المال. الأرقام من باك تست داخلي، والنتائج التاريخية مضمونة على المستقبل.</p>';
+  h+='</div><p class="note">كل مجموعة بتشتغل لوحدها على نفس رأس المال. الأرقام من باك تست داخلي، والنتائج التاريخية مش مضمونة على المستقبل.</p>';
   document.getElementById('method').innerHTML=h;
 }
 
-function go(tab,focus){
+function go(tab,focus,yfocus){
   [].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.tab===tab);});
-  ['stats','groups','trades','method'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==tab);});
-  if(focus){var s=document.getElementById('sel'); s.value=focus; renderTrades(focus);}
+  ['stats','yearly','groups','trades','method'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==tab);});
+  if(focus){var s=document.getElementById('sel'); if(s){s.value=focus; renderTrades(focus);}}
+  if(yfocus){var y=document.getElementById('ysel'); if(y){y.value=yfocus; renderYear(yfocus);}}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 [].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.tab);};});
