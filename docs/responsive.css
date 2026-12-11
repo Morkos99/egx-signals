@@ -26,7 +26,10 @@
   main>.card:has(table),
   main>.card:has(svg),
   main>.card:has(.scroll),
-  main>.card:has(.bars){grid-column:1/-1}
+  main>.card:has(.bars),
+  main>.card:has(.chips){grid-column:1/-1}
+  /* لو بطاقة صغيرة جت لوحدها قبل جدول، متسيبش فراغ */
+  main{align-items:start}
   header{position:sticky;top:0}
 }
 @media (min-width:1600px){
