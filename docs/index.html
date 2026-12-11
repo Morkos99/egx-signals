@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080d13">
 <title>محرك إشارات EGX</title>
 <style>
-:root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--acc2:#6366f1;--warn:#f59e0b}
+:root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16243a 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
 header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -38,6 +38,10 @@ select{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-r
 .hide{display:none}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding:8px 4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.bar{min-width:26px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar i{display:block;width:70%;border-radius:5px 5px 0 0}
+.bar span{font-size:10px;color:var(--dim);margin-top:4px}
 </style>
 </head>
 <body>
@@ -72,6 +76,7 @@ select{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-r
 </main>
 <script>
 var D=null,Y=null,CACHE={},CURTR=null;
+var EGX100={2017:57.2,2018:-10.6,2019:-10.0,2020:41.8,2021:5.1,2022:27.4,2023:90.1,2024:42.4,2025:55.3,2026:33.2};
 function pct(v){return '<span class="num">'+((v>=0?'+':'')+Number(v).toFixed(1)+'%')+'</span>';}
 function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
@@ -116,13 +121,24 @@ function drawYearly(){
 function renderYear(name){
   var g=null;Y.forEach(function(x){if(x.n===name)g=x;});
   var last=g.y[g.y.length-1];
+  var maxAbs=0;g.y.forEach(function(r){if(Math.abs(r[1])>maxAbs)maxAbs=Math.abs(r[1]);});
   var h='<div class="card"><div class="k">رأس المال آخر '+last[0]+'</div><div class="v up">'+money(last[2])+' جنيه</div>'+
     '<div class="row"><span>من 100,000 في بداية 2017</span><span class="up">'+pct((last[2]/100000-1)*100)+'</span></div></div>';
-  h+='<div class="scroll"><table><thead><tr><th>السنة</th><th>نتيجة السنة</th><th>رأس المال آخر السنة</th><th>صفقات</th><th>نسبة الربح</th><th>أكبر تراجع</th></tr></thead><tbody>';
+  h+='<div class="card"><div class="k">نسبة كل سنة</div><div class="bars">';
   g.y.forEach(function(r){
-    h+='<tr><td><b>'+r[0]+'</b></td><td class="'+cls(r[1])+'">'+pct(r[1])+'</td><td>'+money(r[2])+'</td><td class="dim">'+r[3]+'</td><td>'+r[4].toFixed(1)+'%</td><td class="down">'+pct(-r[5])+'</td></tr>';
+    var hh=Math.max(3,Math.round(100*Math.abs(r[1])/(maxAbs||1)));
+    h+='<div class="bar" title="'+r[0]+': '+r[1]+'%"><i style="height:'+hh+'%;background:'+(r[1]>=0?'linear-gradient(180deg,#34d399,#16a34a)':'linear-gradient(180deg,#f87171,#dc2626)')+'"></i><span>'+String(r[0]).slice(2)+'</span></div>';
   });
-  h+='</tbody></table></div><p class="note">نتيجة السنة = (آخر السنة − أولها) ÷ أولها، على نفس الحساب المتصل من 100 ألف. 2026 لآخر جلسة متاحة.</p>';
+  h+='</div></div>';
+  h+='<div class="scroll"><table><thead><tr><th>السنة</th><th>الاستراتيجية ٪</th><th>EGX100 ٪</th><th>الفرق</th><th>رأس المال آخر السنة</th><th>صفقات</th><th>نسبة الربح</th><th>أكبر تراجع</th></tr></thead><tbody>';
+  g.y.forEach(function(r){
+    var b=EGX100[r[0]],diff=(b==null?null:r[1]-b);
+    h+='<tr><td><b>'+r[0]+'</b></td><td class="'+cls(r[1])+'"><b>'+pct(r[1])+'</b></td>'+
+      '<td class="'+(b==null?'dim':cls(b))+'">'+(b==null?'—':pct(b))+'</td>'+
+      '<td class="'+(diff==null?'dim':cls(diff))+'">'+(diff==null?'—':(diff>=0?'+':'')+diff.toFixed(1)+'%')+'</td>'+
+      '<td>'+money(r[2])+'</td><td class="dim">'+r[3]+'</td><td>'+r[4].toFixed(1)+'%</td><td class="down">'+pct(-r[5])+'</td></tr>';
+  });
+  h+='</tbody></table></div><p class="note">نتيجة السنة = (آخر السنة − أولها) ÷ أولها، على نفس الحساب المتصل. EGX100 من البيانات الرسمية. 2026 لآخر جلسة متاحة.</p>';
   document.getElementById('ybox').innerHTML=h;
 }
 
