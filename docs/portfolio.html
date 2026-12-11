@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<title>المحفظة الورقية — EGX</title>
+<style>
+:root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16243a 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:9;background:rgba(8,13,19,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:18px}h1 span{color:var(--acc)}
+.links{display:flex;gap:6px}
+a.go{color:var(--txt);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--card)}
+a.go:hover{border-color:var(--acc)}
+main{padding:14px;max-width:1080px;margin:0 auto 40px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.k{color:var(--dim);font-size:12px}
+.v{font-size:19px;font-weight:800}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(31,44,59,.8);font-size:13.5px}
+.row:last-child{border:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;color:var(--dim);font-size:12px;white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;white-space:nowrap;direction:ltr}
+.note{color:var(--dim);font-size:12.5px;margin:8px 0 0}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-size:12px;background:#14202d;color:#b9cbe0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>المحفظة الورقية <span>EGX</span></h1>
+  <div class="links">
+    <a class="go" href="signals.html">الإشارات</a>
+    <a class="go" href="index.html">الداشبورد</a>
+  </div>
+</header>
+<main>
+  <div class="card" id="head"><div class="k">بيحمّل…</div></div>
+  <div class="card"><div class="k">الترتيب حسب العائد من بداية التجربة</div><div id="rank" style="margin-top:8px"></div></div>
+  <div class="grid3" id="cards"></div>
+</main>
+<script>
+var P=null;
+function money(v){return Number(v).toLocaleString('en-US',{maximumFractionDigits:0});}
+function pct(v){return (v>=0?'+':'')+Number(v).toFixed(2)+'%';}
+function cls(v){return v>=0?'up':'down';}
+
+fetch('portfolio.json').then(function(r){return r.json();}).then(function(p){P=p;draw();});
+
+function equityOf(g){
+  if(g.pos&&g.pos.length) return g.pos.reduce(function(s,x){return s+(x.lastPx||x.entryPx)*x.shares;},g.cash);
+  return g.cash;
+}
+
+function draw(){
+  var start=P.startCash||100000;
+  var tot=0,rows=P.groups.map(function(g){
+    var eq=equityOf(g), r=(eq/start-1)*100;
+    tot+=eq;
+    return {g:g,eq:eq,r:r};
+  });
+  var started=P.groups.some(function(g){return (g.pos&&g.pos.length)||(g.closed&&g.closed.length);});
+  document.getElementById('head').innerHTML=
+    '<div class="grid4">'+
+    '<div><div class="k">بداية التجربة</div><div class="v">'+P.start+'</div></div>'+
+    '<div><div class="k">عدد الاستراتيجيات</div><div class="v">'+P.groups.length+'</div></div>'+
+    '<div><div class="k">رأس مال كل واحدة</div><div class="v">'+money(start)+'</div></div>'+
+    '<div><div class="k">إجمالي المحافظ</div><div class="v">'+money(tot)+'</div></div></div>'+
+    '<p class="note">'+(started?'التجربة شغالة.':'التجربة لسه ما بدأتش — أول جلسة 13 ديسمبر 2026، وكل مجموعة بتبدأ بـ100 ألف.')+' القواعد زي الباك تست: شراء وبيع على الإغلاق، عمولة 0.18% + 2 جنيه، وانزلاق 0.5%، وحد أقصى 10 مراكز.</p>';
+
+  rows.sort(function(a,b){return b.r-a.r;});
+  var rk='<div class="grid4">';
+  rows.slice(0,5).forEach(function(x){
+    rk+='<div><div class="k">'+x.g.n+'</div><div class="v '+cls(x.r)+'">'+pct(x.r)+'</div><div class="k">'+money(x.eq)+' جنيه</div></div>';
+  });
+  document.getElementById('rank').innerHTML=rk+'</div>';
+
+  var h='';
+  rows.forEach(function(x){
+    var g=x.g, open=(g.pos||[]).length, done=(g.closed||[]).length;
+    h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+g.n+'</b><span class="chip '+cls(x.r)+'">'+pct(x.r)+'</span></div>'+
+      '<div class="row"><span>قيمة المحفظة</span><span>'+money(x.eq)+'</span></div>'+
+      '<div class="row"><span>نقد</span><span>'+money(g.cash)+'</span></div>'+
+      '<div class="row"><span>مراكز مفتوحة / صفقات مقفولة</span><span>'+open+' / '+done+'</span></div>';
+    if(open){
+      h+='<table style="margin-top:8px"><thead><tr><th>السهم</th><th>دخول</th><th>سعر</th><th>كمية</th><th>الحالي</th><th>%</th></tr></thead><tbody>';
+      g.pos.forEach(function(p){
+        var cur=p.lastPx||p.entryPx, r=(cur/p.entryPx-1)*100;
+        h+='<tr><td><b>'+p.ticker+'</b></td><td class="dim">'+p.entryDate+'</td><td>'+p.entryPx+'</td><td class="dim">'+money(p.shares)+'</td><td>'+cur+'</td><td class="'+cls(r)+'">'+pct(r)+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    }
+    if(done){
+      var last=(g.closed||[]).slice(-3).reverse();
+      h+='<table style="margin-top:8px"><thead><tr><th>آخر صفقات</th><th>خروج</th><th>ربح</th><th>%</th></tr></thead><tbody>';
+      last.forEach(function(c){h+='<tr><td><b>'+c.ticker+'</b></td><td class="dim">'+c.exitDate+'</td><td class="'+cls(c.pnl)+'">'+money(c.pnl)+'</td><td class="'+cls(c.pct)+'">'+pct(c.pct)+'</td></tr>';});
+      h+='</tbody></table>';
+    }
+    h+='</div>';
+  });
+  document.getElementById('cards').innerHTML=h;
+}
+</script>
+</body>
+</html>
