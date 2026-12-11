@@ -24,7 +24,7 @@ main{padding:16px;max-width:1100px;margin:0 auto}
 .row:last-child{border:0}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--dim);font-weight:600}
-td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;direction:ltr}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;direction:ltr}
 .num,.v{unicode-bidi:isolate;direction:ltr}
 tr.g{cursor:pointer}
 tr.g:hover{background:#182432}
@@ -32,9 +32,10 @@ tr.g:hover{background:#182432}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:#1b2735;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;color:#b9cbe0}
 .note{color:var(--dim);font-size:13px;margin:10px 0 0}
-select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:14px;margin-bottom:10px}
+select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:14px;margin:0 0 10px 6px}
 .hide{display:none}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.stats4{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -57,12 +58,12 @@ select{background:var(--card);color:var(--txt);border:1px solid var(--line);bord
   <section id="method"></section>
 </main>
 <script>
-var D=null,Y=null;
+var D=null,Y=null,CACHE={},CUR=null,CURTR=null;
 function pct(v){return '<span class="num">'+((v>=0?'+':'')+Number(v).toFixed(1)+'%')+'</span>';}
 function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
 
-fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;drawStats();drawGroups();drawTrades();});
+fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;drawStats();drawGroups();setupTrades();});
 fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y;drawYearly();});
 drawMethod();
 
@@ -127,24 +128,51 @@ function drawGroups(){
   document.getElementById('groups').innerHTML=h;
 }
 
-function drawTrades(){
+function setupTrades(){
   var h='<select id="sel">'+D.g.map(function(g){return '<option>'+g.n+'</option>';}).join('')+'</select>'+
-        '<div id="cnt" class="note" style="margin:0 0 8px"></div><div class="scroll"><div id="tbox"></div></div>';
+        '<select id="ysel2"><option value="all">كل السنوات</option>'+yearsList().map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('')+'</select>'+
+        '<div id="tbox"></div>';
   document.getElementById('trades').innerHTML=h;
   var sel=document.getElementById('sel');
-  sel.onchange=function(){renderTrades(sel.value);};
-  renderTrades(D.g[0].n);
+  sel.onchange=function(){loadTrades(sel.value);};
+  document.getElementById('ysel2').onchange=function(){renderJournal();};
+  loadTrades(D.g[0].n);
 }
-function renderTrades(name){
-  var g=null; D.g.forEach(function(x){if(x.n===name) g=x;});
-  var t=(g.t||[]).slice().reverse();
-  document.getElementById('cnt').textContent=t.length+' صفقة — الأحدث الأول';
-  var h='<table><thead><tr><th>السهم</th><th>الدخول</th><th>الخروج</th><th>سعر الدخول</th><th>النتيجة</th><th>جلسات</th></tr></thead><tbody>';
-  t.forEach(function(x){
-    h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[7]?'مفتوحة':x[2])+'</td>'+
-      '<td>'+x[3]+'</td><td class="'+cls(x[5])+'">'+pct(x[5])+'</td><td class="dim">'+x[6]+'</td></tr>';
+function yearsList(){var s=[];for(var y=2017;y<=2026;y++)s.push(y);return s;}
+
+function loadTrades(name){
+  CUR=name;
+  var box=document.getElementById('tbox');
+  if(CACHE[name]){CURTR=CACHE[name];renderJournal();return;}
+  box.innerHTML='<p class="note">بيحمّل…</p>';
+  fetch('tr/'+name+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;CURTR=j;renderJournal();})
+    .catch(function(){box.innerHTML='<p class="note">مش قادر يجيب الملف.</p>';});
+}
+
+function renderJournal(){
+  if(!CURTR) return;
+  var y=document.getElementById('ysel2').value;
+  var all=CURTR.t.slice().reverse();
+  var rows=y==='all'?all:all.filter(function(x){return String(x[1]).slice(0,4)===y || String(x[2]).slice(0,4)===y;});
+  var closed=rows.filter(function(x){return !x[11];});
+  var pnl=0,win=0,best=-1e9,worst=1e9;
+  closed.forEach(function(x){pnl+=x[8]||0;if((x[9]||0)>0)win++;if(x[9]>best)best=x[9];if(x[9]<worst)worst=x[9];});
+  var h='<div class="stats4">'+
+    '<div class="card" style="margin:0"><div class="k">صفقات</div><div class="v">'+rows.length+'</div></div>'+
+    '<div class="card" style="margin:0"><div class="k">صافي الربح المحقق</div><div class="v '+cls(pnl)+'">'+money(Math.round(pnl))+'</div></div>'+
+    '<div class="card" style="margin:0"><div class="k">نسبة الرابحة</div><div class="v">'+(closed.length?(100*win/closed.length).toFixed(1):'0')+'%</div></div>'+
+    '<div class="card" style="margin:0"><div class="k">أفضل / أسوأ صفقة</div><div class="v"><span class="up">'+pct(best=== -1e9?0:best)+'</span> <span class="down">'+pct(worst===1e9?0:worst)+'</span></div></div>'+
+    '</div>';
+  h+='<div class="scroll"><table><thead><tr><th>السهم</th><th>الشراء</th><th>البيع</th><th>سعر الشراء</th><th>سعر البيع</th><th>الكمية</th><th>التكلفة</th><th>البيع</th><th>الربح</th><th>%</th><th>جلسات</th></tr></thead><tbody>';
+  rows.forEach(function(x){
+    h+='<tr><td><b>'+x[0]+'</b></td><td class="dim">'+x[1]+'</td><td class="dim">'+(x[11]?'مفتوحة':x[2])+'</td>'+
+      '<td>'+x[3]+'</td><td>'+(x[11]?'—':x[4])+'</td><td class="dim">'+money(x[5])+'</td>'+
+      '<td class="dim">'+money(x[6])+'</td><td class="dim">'+(x[11]?'—':money(x[7]))+'</td>'+
+      '<td class="'+cls(x[8]||0)+'">'+(x[11]?'—':money(x[8]))+'</td>'+
+      '<td class="'+cls(x[9])+'">'+pct(x[9])+'</td><td class="dim">'+x[10]+'</td></tr>';
   });
-  document.getElementById('tbox').innerHTML=h+'</tbody></table>';
+  h+='</tbody></table></div><p class="note">الصفقات على إغلاق اليوم اللي بعد الإشارة، والمصاريف والانزلاق داخلين في السعر. «مفتوحة» = لسه شغالة آخر جلسة.</p>';
+  document.getElementById('tbox').innerHTML=h;
 }
 
 function drawMethod(){
@@ -157,6 +185,7 @@ function drawMethod(){
   ['المصاريف','0.18% + 2 جنيه للأمر، وانزلاق 0.5% — من أول صفقة'],
   ['السيولة','حد أدنى 250 ألف جنيه متوسط تداول'],
   ['المراكز','10 مراكز كحد أقصى في نفس الوقت'],
+  ['حجم المركز','عُشر رأس المال وقت الدخول، وأسهم كاملة فقط'],
   ['رأس المال','100,000 جنيه متصلة من 2017 — من غير إعادة سنوية']];
   var h='<div class="card"><h3>المنهجية</h3>';
   rows.forEach(function(r){h+='<div class="row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';});
@@ -164,11 +193,10 @@ function drawMethod(){
   document.getElementById('method').innerHTML=h;
 }
 
-function go(tab,focus,yfocus){
+function go(tab,focus){
   [].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.tab===tab);});
   ['stats','yearly','groups','trades','method'].forEach(function(t){document.getElementById(t).classList.toggle('hide',t!==tab);});
-  if(focus){var s=document.getElementById('sel'); if(s){s.value=focus; renderTrades(focus);}}
-  if(yfocus){var y=document.getElementById('ysel'); if(y){y.value=yfocus; renderYear(yfocus);}}
+  if(focus){var s=document.getElementById('sel'); if(s){s.value=focus; loadTrades(focus);}}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 [].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.tab);};});
