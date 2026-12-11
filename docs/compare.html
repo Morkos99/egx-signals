@@ -47,8 +47,8 @@ svg.chart{width:100%;height:300px;display:block;touch-action:pan-y}
 .hm td.best{outline:2px solid rgba(34,197,94,.5);border-radius:6px}
 .legend-note{color:var(--dim);font-size:12px;margin-top:8px}
 </style>
-<link rel="stylesheet" href="charts.css?v=4">
-<script src="charts.js?v=4"></script>
+<link rel="stylesheet" href="charts.css?v=6">
+<script src="charts.js?v=6"></script>
 <link rel="stylesheet" href="responsive.css?v=3">
 </head>
 <body>
@@ -257,7 +257,7 @@ function drawChart(lines){
   var box=document.getElementById('chart');
   if(!lines.length){box.innerHTML='<div class="note">اختار استراتيجية من فوق الأول.</div>';return;}
   var ser=lines.map(function(l){return {name:l.n,color:l.c,pts:l.pts,dash:l.dash,dots:l.dots}});
-  IXLine(box,{series:ser,height:300,base100:true,zoomable:true,
+  IXLine(box,{series:ser,height:300,base100:true,zoomable:true,wheelZoom:true,capital:100000,indexName:'EGX100 (يومي)',
     yFmt:function(v){return v.toFixed(0)},
     onRange:function(a,b){document.getElementById('info').textContent='زووم: '+a+' → '+b;}});
 }

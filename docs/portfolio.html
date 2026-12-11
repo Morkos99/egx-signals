@@ -30,8 +30,8 @@ td{padding:7px 6px;border-bottom:1px solid rgba(31,44,59,.6);text-align:right;wh
 .chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-size:12px;background:#14202d;color:#b9cbe0}
 .hide{display:none}
 </style>
-<link rel="stylesheet" href="charts.css?v=4">
-<script src="charts.js?v=4"></script>
+<link rel="stylesheet" href="charts.css?v=6">
+<script src="charts.js?v=6"></script>
 <link rel="stylesheet" href="responsive.css?v=3">
 </head>
 <body>
@@ -123,7 +123,7 @@ function draw(){
   [].forEach.call(document.querySelectorAll('.eqchart'),function(box){
     var g=P.groups.filter(function(x){return x.n===box.dataset.g})[0];
     if(!g||!g.eq||g.eq.length<2) return;
-    IXLine(box,{series:[{name:g.n,color:'#3b82f6',pts:g.eq}],height:180,
+    IXLine(box,{capital:100000,wheelZoom:true,series:[{name:g.n,color:'#3b82f6',pts:g.eq}],height:180,
       yFmt:function(v){return (Math.round(v/1000)).toLocaleString('en-US')+'k'}});
   });
 }

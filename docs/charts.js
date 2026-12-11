@@ -1,4 +1,9 @@
-/* IXLine — interactive line chart (SVG): crosshair + tooltip, drag to zoom, legend toggle */
+/* IXLine — interactive line chart (SVG)
+   - crosshair + tooltip
+   - drag to zoom (when not zoomed) / drag to pan (when zoomed)
+   - pinch + wheel zoom, buttons: + - arrows undo all
+   - tooltip value modes: money / profit % / value / vs index
+*/
 (function (global) {
   function fmtNum(v) {
     if (v === null || v === undefined || !isFinite(v)) return '—';
@@ -7,6 +12,24 @@
     if (Math.abs(v) >= 10) return v.toFixed(1);
     return v.toFixed(2);
   }
+  function fmtMoney(v) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    return Math.round(v).toLocaleString('en-US') + ' ج';
+  }
+  function fmtPct(v) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+  }
+
+  var MODES = {
+    value: { label: 'القيمة', fmt: fmtNum },
+    money: { label: 'رأس المال بالجنيه', fmt: fmtMoney },
+    profit: { label: 'الربح % من بداية الرسم', fmt: fmtPct },
+    vsidx: { label: 'الفرق عن المؤشر', fmt: function (v) {
+      if (v === null || !isFinite(v)) return '—';
+      return (v >= 0 ? '+' : '') + v.toFixed(1) + ' نقطة%';
+    } }
+  };
 
   function IXLine(el, opts) {
     opts = opts || {};
@@ -21,9 +44,32 @@
     var xFmt = opts.xFmt || function (d) { return d; };
     var dates = series[0].pts.map(function (p) { return p[0]; });
     var i0 = 0, i1 = dates.length - 1;
+    var stack = [];
+
+    series.forEach(function (s) {
+      var b = null;
+      for (var i = 0; i < s.pts.length; i++) {
+        if (s.pts[i] && s.pts[i][1] !== null && s.pts[i][1] !== undefined) { b = s.pts[i][1]; break; }
+      }
+      s.base = (opts.base100 ? 100 : (b || 1));
+      if (!s.base) s.base = 1;
+    });
+    var idxName = opts.indexName || (series.filter(function (s) { return /EGX/i.test(s.name); })[0] || {}).name;
+
+    var modes = ['value'];
+    if (opts.money !== false) modes = ['money', 'profit', 'value'];
+    if (idxName) modes.push('vsidx');
+    var mode = opts.mode || modes[0];
+    try {
+      var savedMode = localStorage.getItem('ixl-mode');
+      if (savedMode && modes.indexOf(savedMode) >= 0) mode = savedMode;
+    } catch (e) {}
 
     el.innerHTML = '';
     el.classList.add('ixl');
+
+    var bar = document.createElement('div');
+    bar.className = 'ixl-bar';
     var legend = document.createElement('div');
     legend.className = 'ixl-legend';
     var wrap = document.createElement('div');
@@ -32,17 +78,34 @@
     tip.className = 'ixl-tip';
     tip.style.display = 'none';
     wrap.appendChild(tip);
-    var reset = document.createElement('button');
-    reset.className = 'ixl-reset';
-    reset.textContent = 'إظهار كل الفترة';
-    reset.style.display = 'none';
     var foot = document.createElement('div');
     foot.className = 'ixl-foot';
 
+    bar.innerHTML =
+      '<label class="ixl-pick">الصندوق يعرض: <select class="ixl-sel">' +
+      modes.map(function (m) { return '<option value="' + m + '"' + (m === mode ? ' selected' : '') + '>' + MODES[m].label + '</option>'; }).join('') +
+      '</select></label>' +
+      (opts.zoomable === false ? '' :
+        '<div class="ixl-ctl">' +
+        '<button type="button" class="ixl-btn" data-a="zin" title="زووم +">+</button>' +
+        '<button type="button" class="ixl-btn" data-a="zout" title="زووم -">-</button>' +
+        '<button type="button" class="ixl-btn" data-a="left" title="حرّك شمال">&lt;</button>' +
+        '<button type="button" class="ixl-btn" data-a="right" title="حرّك يمين">&gt;</button>' +
+        '<button type="button" class="ixl-btn" data-a="undo" title="رجوع">رجوع</button>' +
+        '<button type="button" class="ixl-btn ixl-reset" data-a="all" title="كل الفترة">كل الفترة</button>' +
+        '</div>');
+
+    el.appendChild(bar);
     el.appendChild(legend);
     el.appendChild(wrap);
     el.appendChild(foot);
-    if (opts.zoomable !== false) el.appendChild(reset);
+
+    var sel = bar.querySelector('.ixl-sel');
+    sel.onchange = function () {
+      mode = sel.value;
+      try { localStorage.setItem('ixl-mode', mode); } catch (e) {}
+      draw();
+    };
 
     legend.onclick = function (e) {
       var t = e.target.closest ? e.target.closest('[data-i]') : null;
@@ -60,10 +123,76 @@
     }
 
     function visible() { return series.filter(function (s) { return !s.hidden; }); }
+    function isZoomed() { return i0 > 0 || i1 < dates.length - 1; }
+
+    function valueAt(s, i) {
+      var p = s.pts[i];
+      return (p && p[1] !== null && p[1] !== undefined) ? p[1] : null;
+    }
+    function shownValue(s, i) {
+      var v = valueAt(s, i);
+      if (v === null) return null;
+      if (mode === 'money') return v / s.base * (opts.capital || 100000);
+      if (mode === 'profit') return 100 * (v / s.base - 1);
+      if (mode === 'vsidx') {
+        var ix = series.filter(function (x) { return x.name === idxName; })[0];
+        if (!ix) return null;
+        var a = valueAt(s, i), b = valueAt(ix, i);
+        if (a === null || b === null) return null;
+        return 100 * (a / s.base - b / ix.base);
+      }
+      return v;
+    }
+    function fmtByMode(v) { return MODES[mode].fmt(v); }
+
+    function setRange(a, b, push) {
+      a = Math.max(0, Math.min(dates.length - 1, a));
+      b = Math.max(0, Math.min(dates.length - 1, b));
+      if (b - a < 3) b = Math.min(dates.length - 1, a + 3);
+      if (b === i1 && a === i0) return;
+      if (push !== false) stack.push([i0, i1]);
+      i0 = a; i1 = b;
+      draw();
+      if (opts.onRange) opts.onRange(dates[i0], dates[i1]);
+    }
+    function zoomAt(factor) {
+      var span = i1 - i0;
+      var mid = (i0 + i1) / 2;
+      var ns = Math.max(6, Math.round(span * factor));
+      ns = Math.min(dates.length - 1, ns);
+      var a = Math.round(mid - ns / 2), b = a + ns;
+      if (a < 0) { b -= a; a = 0; }
+      if (b > dates.length - 1) { a -= (b - (dates.length - 1)); b = dates.length - 1; }
+      setRange(Math.max(0, a), b);
+    }
+    function pan(direction) {
+      if (!isZoomed()) return;
+      var span = i1 - i0;
+      var step = Math.max(1, Math.round(span * 0.25)) * direction;
+      var a = i0 + step, b = i1 + step;
+      if (a < 0) { b -= a; a = 0; }
+      if (b > dates.length - 1) { a -= (b - (dates.length - 1)); b = dates.length - 1; }
+      setRange(a, b);
+    }
+
+    bar.querySelector('.ixl-ctl').onclick = function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var a = b.dataset.a;
+      if (a === 'zin') zoomAt(0.6);
+      else if (a === 'zout') zoomAt(1.6);
+      else if (a === 'left') pan(1);
+      else if (a === 'right') pan(-1);
+      else if (a === 'undo') {
+        if (stack.length) { var r = stack.pop(); i0 = r[0]; i1 = r[1]; draw(); if (opts.onRange) opts.onRange(dates[i0], dates[i1]); }
+      } else if (a === 'all') { stack.push([i0, i1]); i0 = 0; i1 = dates.length - 1; draw(); if (opts.onRange) opts.onRange(dates[0], dates[dates.length - 1]); }
+    };
 
     function draw() {
       var vis = visible();
       var shown = vis.length ? vis : series;
+      var zoomed = isZoomed();
+      wrap.style.touchAction = zoomed ? 'none' : 'pan-y';
       var y0 = Infinity, y1 = -Infinity;
       shown.forEach(function (s) {
         for (var i = i0; i <= i1; i++) {
@@ -136,68 +265,111 @@
         return i0 + Math.round(f * n);
       }
 
-      function showTip(clientX, clientY) {
+      function showTip(clientX) {
         var i = idxAt(clientX);
         cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', '1');
-        var rows = shown.filter(function (s) { return s.pts[i] && s.pts[i][1] !== null && s.pts[i][1] !== undefined; }).map(function (s) {
-          return '<div class="ixl-r"><i style="background:' + s.color + '"></i><span>' + s.name + '</span><b>' + yFmt(s.pts[i][1]) + '</b></div>';
+        var rows = shown.filter(function (s) { return valueAt(s, i) !== null; }).map(function (s) {
+          var shownVal = shownValue(s, i);
+          return '<div class="ixl-r"><i style="background:' + s.color + '"></i><span>' + s.name +
+            '</span><b>' + fmtByMode(shownVal) + '</b></div>';
         }).join('');
-        tip.innerHTML = '<div class="ixl-d">' + xFmt(dates[i]) + '</div>' + rows;
+        tip.innerHTML = '<div class="ixl-d">' + xFmt(dates[i]) + '</div>' +
+          '<div class="ixl-m">' + MODES[mode].label + '</div>' + rows;
         tip.style.display = 'block';
         var r = wrap.getBoundingClientRect();
         var tx = clientX - r.left + 12;
-        if (tx + 170 > r.width) tx = clientX - r.left - 182;
+        if (tx + 190 > r.width) tx = clientX - r.left - 202;
         tip.style.left = Math.max(4, tx) + 'px';
         tip.style.top = '8px';
-        tip.style.display = 'block';
       }
       function hideTip() {
         tip.style.display = 'none';
         if (cross) cross.setAttribute('opacity', '0');
       }
 
-      var dragging = false, startX = null, startIdx = null;
+      var drag = null, pointers = {}, pinchStart = null;
+
       wrap.onpointerdown = function (e) {
-        dragging = true; startX = e.clientX; startIdx = idxAt(e.clientX);
-        showTip(e.clientX, e.clientY);
+        pointers[e.pointerId] = e.clientX;
+        if (Object.keys(pointers).length === 2) { drag = null; pinchStart = null; return; }
+        drag = { x: e.clientX, mode: isZoomed() ? 'pan' : 'select', a: i0, b: i1, moved: 0, idx: idxAt(e.clientX) };
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
         if (e.pointerType !== 'mouse') e.preventDefault();
+        showTip(e.clientX);
       };
+
       wrap.onpointermove = function (e) {
-        showTip(e.clientX, e.clientY);
-      };
-      wrap.onpointerup = function (e) {
-        var moved = startX === null ? 0 : Math.abs(e.clientX - startX);
-        if (dragging && moved > 24) {
-          var a = Math.min(startIdx, idxAt(e.clientX)), b = Math.max(startIdx, idxAt(e.clientX));
-          if (b - a >= 2) {
-            i0 = a; i1 = b;
-            reset.style.display = 'inline-block';
-            var keep = tip.innerHTML;
-            draw();
-            if (opts.onRange) opts.onRange(dates[i0], dates[i1]);
-            dragging = false; startX = null;
-            return;
-          }
+        var keys = Object.keys(pointers);
+        if (keys.length === 2) {
+          pointers[e.pointerId] = e.clientX;
+          var xs = keys.map(function (k) { return pointers[k]; });
+          var dist = Math.abs(xs[0] - xs[1]);
+          if (!pinchStart) { pinchStart = { dist: dist, a: i0, b: i1 }; return; }
+          var ratio = pinchStart.dist / Math.max(20, dist);
+          var span = Math.max(6, Math.round((pinchStart.b - pinchStart.a) * ratio));
+          span = Math.min(dates.length - 1, span);
+          var mid = (pinchStart.a + pinchStart.b) / 2;
+          var a2 = Math.round(mid - span / 2), b2 = a2 + span;
+          if (a2 < 0) { b2 -= a2; a2 = 0; }
+          if (b2 > dates.length - 1) { a2 -= (b2 - (dates.length - 1)); b2 = dates.length - 1; }
+          i0 = Math.max(0, a2); i1 = b2; draw();
+          return;
         }
-        dragging = false; startX = null;
-        showTip(e.clientX, e.clientY);   // اللمسة تسيب الصندوق ظاهر
+        if (!drag) { pointers[e.pointerId] = e.clientX; showTip(e.clientX); return; }
+        pointers[e.pointerId] = e.clientX;
+        var dx = e.clientX - drag.x;
+        drag.moved = Math.abs(dx);
+        if (drag.mode === 'pan') {
+          var r = wrap.getBoundingClientRect();
+          var perPx = (drag.b - drag.a) / Math.max(40, r.width);
+          var shift = Math.round(-dx * perPx);
+          var a = drag.a + shift, b = drag.b + shift;
+          if (a < 0) { b -= a; a = 0; }
+          if (b > dates.length - 1) { a -= (b - (dates.length - 1)); b = dates.length - 1; }
+          i0 = Math.max(0, a); i1 = b; draw();
+          return;
+        }
+        showTip(e.clientX);
       };
+
+      wrap.onpointerup = function (e) {
+        delete pointers[e.pointerId];
+        if (pinchStart && !Object.keys(pointers).length) {
+          pinchStart = null; drag = null;
+          if (opts.onRange) opts.onRange(dates[i0], dates[i1]);
+          return;
+        }
+        if (drag && drag.mode === 'select' && drag.moved > 24) {
+          var a = Math.min(drag.idx, idxAt(e.clientX)), b = Math.max(drag.idx, idxAt(e.clientX));
+          drag = null;
+          if (b - a >= 2) { stack.push([i0, i1]); i0 = a; i1 = b; draw(); if (opts.onRange) opts.onRange(dates[i0], dates[i1]); return; }
+        }
+        drag = null;
+        showTip(e.clientX);
+      };
+      wrap.onpointercancel = function () { drag = null; pointers = {}; pinchStart = null; };
       wrap.onpointerleave = function (e) {
-        dragging = false; startX = null;
+        drag = null; delete pointers[e.pointerId];
         if (e.pointerType === 'mouse') hideTip();
       };
-      wrap.onpointercancel = function () { dragging = false; startX = null; };
-      // لمسة على حتة تانية في الصفحة تخفي الصندوق
+      wrap.onwheel = function (e) {
+        if (!opts.wheelZoom) return;
+        if (Math.abs(e.deltaY) < 4) return;
+        e.preventDefault();
+        zoomAt(e.deltaY > 0 ? 1.25 : 0.8);
+      };
       document.addEventListener('pointerdown', function (ev) {
         if (!wrap.contains(ev.target)) hideTip();
       }, true);
 
-      var last = shown.map(function (s) { return (s.pts[i1] && s.pts[i1][1] !== null) ? s.name + ' ' + yFmt(s.pts[i1][1]) : null; }).filter(Boolean).join(' · ');
-      foot.textContent = last + '  ·  مرّر إصبعك على الرسم تشوف القيم، واسحب أفقي تعمل زووم';
-      reset.onclick = function () {
-        i0 = 0; i1 = dates.length - 1; reset.style.display = 'none'; draw();
-        if (opts.onRange) opts.onRange(dates[0], dates[dates.length - 1]);
-      };
+      var lastRow = shown.map(function (s) {
+        var v = shownValue(s, i1);
+        return v === null ? null : s.name + ' ' + fmtByMode(v);
+      }).filter(Boolean).join(' · ');
+      var hint = isZoomed()
+        ? 'بتشوف ' + xFmt(dates[i0]) + ' → ' + xFmt(dates[i1]) + '  ·  اسحب بإصبعك تحرّك يمين وشمال'
+        : 'مرّر إصبعك على الرسم تشوف القيم، واسحب أفقي تعمل زووم، أو استخدم + و -';
+      foot.innerHTML = '<div class="ixl-now">' + lastRow + '</div><div class="ixl-hint">' + hint + '</div>';
     }
 
     paintLegend();

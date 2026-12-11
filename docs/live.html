@@ -38,8 +38,8 @@ button.ghost{background:var(--card);color:var(--txt);border-color:var(--line);fo
 .lbl{font-size:11.5px;color:var(--dim);margin-bottom:3px}
 svg.chart{width:100%;height:220px;display:block}
 </style>
-<link rel="stylesheet" href="charts.css?v=4">
-<script src="charts.js?v=4"></script>
+<link rel="stylesheet" href="charts.css?v=6">
+<script src="charts.js?v=6"></script>
 <link rel="stylesheet" href="responsive.css?v=3">
 </head>
 <body>
@@ -351,7 +351,7 @@ function drawChart(c){
   });
   var box=document.getElementById('chart');
   if(pts.length<2){box.innerHTML='<div class="note">المنحنى بيظهر بعد أول صفقة مقفولة.</div>';return;}
-  IXLine(box,{series:[{name:'المحفظة',color:'#3b82f6',pts:pts},
+  IXLine(box,{capital:100000,wheelZoom:true,series:[{name:'المحفظة',color:'#3b82f6',pts:pts},
                       {name:'رأس المال',color:'#5b6b7d',pts:pts.map(function(p){return [p[0],D.capital]}),dash:true}],
     height:230,yFmt:function(v){return (Math.round(v/1000)).toLocaleString('en-US')+'k'}});
 }
