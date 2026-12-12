@@ -1,0 +1,55 @@
+name: daily engine
+on:
+  schedule:
+    # الأحد–الخميس 17:45 بتوقيت القاهرة = 14:45 UTC (زي ما المستخدم حدّد)
+    - cron: '45 14 * * 0-4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-engine
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: link absolute paths
+        run: sudo sh engine/setup_paths.sh
+
+      - name: preflight
+        run: sh engine/preflight.sh
+
+      - name: daily pipeline
+        env:
+          TZ: Africa/Cairo
+        run: sh engine/egx-instinct/run_daily.sh
+
+      - name: verify published data
+        run: python3 engine/verify_docs.py
+
+      - name: publish = commit docs
+        run: |
+          git config user.name 'Morkos99'
+          git config user.email 'morkos.trading@gmail.com'
+          git add -A docs
+          git add engine/egx-instinct/prices-eaa362b7.csv.gz engine/egx-instinct/elig3.csv.gz
+          if git diff --cached --quiet; then
+            echo 'no change'
+          else
+            git commit -m "data: daily run $(date -u +%F)"
+            git push
+          fi
