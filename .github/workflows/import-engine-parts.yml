@@ -1,0 +1,50 @@
+name: import engine parts (once)
+# مرة واحدة: يستورد الأجزاء اللي كانت ناقصة — live/ وports/ وbackup/ وregistry_95 وbars_cache.
+# المسار اليومي مش بيستعمل الرابط ده.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'رابط tgz فيه live وports وbackup وregistry_95 وbars_cache'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download and extract
+        run: |
+          set -e
+          curl -sSL -o /tmp/parts.tgz "${{ inputs.url }}"
+          ls -l /tmp/parts.tgz
+          mkdir -p /tmp/y
+          tar xzf /tmp/parts.tgz -C /tmp/y
+          find /tmp/y -maxdepth 2 -type d
+
+      - name: put in place
+        run: |
+          set -e
+          E=engine/egx-instinct
+          P=$E/packtest/pk/src
+          mkdir -p $E/live $P/ports $P/backup $P/combo
+          cp -a /tmp/y/live/. $E/live/
+          cp -a /tmp/y/packtest/pk/src/ports/. $P/ports/
+          cp -a /tmp/y/packtest/pk/src/backup/. $P/backup/
+          cp -a /tmp/y/packtest/pk/src/combo/registry_95.json $P/combo/
+          cp -a /tmp/y/packtest/pk/src/combo/bars_cache.json $P/combo/
+          cp -a /tmp/y/packtest/pk/src/combo/bars_cache.bin $P/combo/
+          echo "ports: $(ls $P/ports | wc -l) files"
+          ls -l $P/combo/bars_cache.* $P/backup/bench
+          test -f $E/live/fetch_day.mjs
+
+      - name: commit
+        run: |
+          git config user.name 'Morkos99'
+          git config user.email 'morkos.trading@gmail.com'
+          git add -A engine
+          if git diff --cached --quiet; then echo 'no change'; else git commit -m 'engine: import ports, index series, cache and live fetcher'; git push; fi
