@@ -1,9 +1,19 @@
 name: daily engine
 on:
   schedule:
-    # 17:45 القاهرة طول السنة: الصيف UTC+3 → 14:45 UTC، الشتا UTC+2 → 15:45 UTC
+    # كل cron معناها بالقاهرة بتفرق بين الصيف (UTC+3) والشتا (UTC+2):
+    #   45 14 UTC → 17:45 صيف | 16:45 شتا (الشصر بيتخطى)
+    #   45 15 UTC → 18:45 صيف | 17:45 شتا
+    #   45 16 UTC → 19:45 صيف | 18:45 شتا
+    #   45 17 UTC → 20:45 صيف | 19:45 شتا
+    #   45 18 UTC → 21:45 صيف (بيتخطى) | 20:45 شتا
+    # النتيجة: 17:45 و18:45 و19:45 و20:45 بالقاهرة في الصيف وفي الشتا.
+    # التشغيل بعد الأول بيدخل على نفس البيانات: الدمج بيتجاهل المكرر، فمفيش صفوف زيادة.
     - cron: '45 14 * * 0-4'
     - cron: '45 15 * * 0-4'
+    - cron: '45 16 * * 0-4'
+    - cron: '45 17 * * 0-4'
+    - cron: '45 18 * * 0-4'
   workflow_dispatch:
     inputs:
       force:
@@ -28,16 +38,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: cairo 17h guard
+      - name: cairo 17-20h guard
         id: guard
         run: |
           echo "now: $(TZ=Africa/Cairo date '+%F %H:%M %Z')"
           echo "event: ${{ github.event_name }}"
           H=$(TZ=Africa/Cairo date +%H)
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$H" = "17" ]; then
+          case "$H" in
+            17|18|19|20) IN=yes ;;
+            *) IN=no ;;
+          esac
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$IN" = "yes" ]; then
             echo "go=yes" >> "$GITHUB_OUTPUT"
           else
-            echo "الساعة في القاهرة $H مش 17 — خروج من غير شغل"
+            echo "الساعة في القاهرة $H مش بين 17 و20 — خروج من غير شغل"
             echo "go=no" >> "$GITHUB_OUTPUT"
           fi
 
