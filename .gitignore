@@ -1,0 +1,13 @@
+# البيانات السائبة وقت التشغيل (الريبو يخزّن gz فقط)
+engine/egx-instinct/prices-eaa362b7.csv
+engine/egx-instinct/elig3.csv
+
+# مخرجات تتولد كل تشغيل
+engine/egx-instinct/report/
+engine/egx-instinct/live/days/
+!engine/egx-instinct/live/days/.gitkeep
+engine/egx-instinct/live/skipped_*.txt
+engine/egx-instinct/packtest/pk/src/combo/state_cache/*.bin
+engine/egx-instinct/packtest/pk/src/combo/state_cache/lnl*.bin
+engine/egx-instinct/packtest/pk/src/combo/.tmp/
+engine/**/__pycache__/
