@@ -94,7 +94,7 @@ tbody tr:hover{background:#0f1a26}
 </main>
 <script>
 var G=null,cur=null,CACHE={},DEC=JSON.parse(localStorage.getItem('egx-dec')||'{}'),ORD=JSON.parse(localStorage.getItem('egx-ord')||'{}');
-var GROUPS=['G01','G02','G03','G04','G05','G06','G07','G08','G09','G10','G11','G11b','G01k','G06k','G09k','G10k'];
+var GROUPS=["G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G09", "G10", "G11", "G11b", "G01k", "G06k", "G09k", "G10k", "G01 حماية", "G02 حماية", "G03 حماية", "G04 حماية", "G05 حماية", "G06 حماية", "G07 حماية", "G08 حماية", "G09 حماية", "G10 حماية", "G11 حماية", "G11b حماية", "G01k حماية", "G06k حماية", "G09k حماية", "G10k حماية", "G01 ترتيب", "G02 ترتيب", "G03 ترتيب", "G04 ترتيب", "G05 ترتيب", "G06 ترتيب", "G07 ترتيب", "G08 ترتيب", "G09 ترتيب", "G10 ترتيب", "G11 ترتيب", "G11b ترتيب", "G01k ترتيب", "G06k ترتيب", "G09k ترتيب", "G10k ترتيب"];
 function money(v){return Number(v).toLocaleString('en-US');}
 function price(v){
   if(v===null||v===undefined||v==='')return '—';
@@ -128,7 +128,7 @@ function load(name){
   cur=name;
   if(CACHE[name]){G=CACHE[name];head();render();return;}
   document.getElementById('list').innerHTML='<p class="note">بيحمّل…</p>';
-  fetch('live/g/'+name+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;G=j;head();render();});
+  fetch('live/g/'+encodeURIComponent(name)+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;G=j;head();render();});
 }
 
 function head(){
