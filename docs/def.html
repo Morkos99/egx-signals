@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<title>تعريف الاستراتيجيات الـ48 — EGX</title>
+<style>
+:root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16243a 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6;min-height:100vh}
+header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:9;background:rgba(8,13,19,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:18px}h1 span{color:var(--acc)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+a.go{color:var(--txt);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--card)}
+a.go:hover{border-color:var(--acc)}
+main{padding:14px;max-width:1100px;margin:0 auto 40px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.k{color:var(--dim);font-size:12px}
+.v{font-size:19px;font-weight:800}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-size:12px;background:#14202d;color:#b9cbe0;margin:2px 2px 2px 0}
+.pill.i{background:#132a22;border-color:#1f4b3a;color:#9fe3c3}
+.pro li{color:#9fe3c3}
+.con li{color:#f0b3b3}
+ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+.filters button.on{border-color:var(--acc);background:#132033}
+h3{margin:0 0 4px;font-size:15px}
+.row2{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-bottom:1px dashed rgba(31,44,59,.8);padding:5px 0}
+.row2:last-child{border:0}
+</style>
+<link rel="stylesheet" href="responsive.css?v=3">
+</head>
+<body>
+<header>
+  <h1>تعريف الـ48 <span>EGX</span></h1>
+  <div class="links">
+    <a class="go" href="index.html">الداشبورد</a>
+    <a class="go" href="compare.html">مقارنة</a>
+    <a class="go" href="allstrat.html">كل الاستراتيجيات</a>
+    <a class="go" href="portfolio.html">الورقية</a>
+    <a class="go" href="signals.html">الإشارات</a>
+    <a class="go" href="live.html">الحقيقية</a>
+    <a class="go" href="mystrat.html">استراتيجيتي</a>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="k">إيه الصفحة دي</div>
+    <p style="margin:6px 0 0;font-size:13.5px">كل استراتيجية بتتكون من 2–4 مؤشرات. الصفقة بتتفتح لما <b>كل</b> المفاتيح تدّي شراء، وبتتقفل لما أي مفتاح يخرج من الشراء، أو لما السعر ينزل 25% من أعلى قمة (وقف متحرك). الشرا والبيع على إغلاق اليوم، عمولة 0.18% + 2 جنيه، انزلاق 0.5%، وحد أقصى 10 مراكز.</p>
+    <p style="margin:6px 0 0;font-size:13.5px" class="dim">الفروق بين الـ48: (١) المؤشرات نفسها — أصلي / حماية / ترتيب. (٢) حماية = نفس المؤشرات + وقف دخول لما EGX100 يبقى تحت متوسطه 200 لمدة 5 جلسات. (٣) ترتيب = نفس المؤشرات + ترتيب الصفقات بالمكسب المتوقع و12 مكان بدل 10.</p>
+  </div>
+  <div class="filters">
+    <button data-f="all" class="on">الكل (48)</button>
+    <button data-f="base">الأصلي (16)</button>
+    <button data-f="h">حماية (16)</button>
+    <button data-f="p">ترتيب (16)</button>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+var IND={
+ dcmid:['Donchian Channels — قنوات دونشيان','اختراق السعر لأعلى نطاق 20 جلسة'],
+ emax_50_200:['EMA 50/200','السعر فوق متوسطين أسّيين طويلين (اتجاه صاعد)'],
+ radarS:['EGX Radar — مسار الهيكل','مسار هيكلي بيقيس قوة الاتجاه من 2022'],
+ radarT:['EGX Radar — مسار الاتجاه','مسار اتجاهي بيدخل فوق 65 ويخرج تحت 35'],
+ rtx:['%R Trend Exhaustion','مؤشر تشبّع مبني على Williams %R بمتوسطات'],
+ blackflag:['Blackflag FTS','اتجاه بمتوسط ATR (28 جلسة × 5)'],
+ obvfc:['Orderblocks Volumized (FluxCharts)','بلوكات أوامر مدعومة بالحجم'],
+ volob:['Volume Order Blocks (BigBeluga)','مناطق أوامر من الحجم'],
+ bayes_int:['Bayesian Trend (Bayes)','احتمال اتجاه بالبييزيان'],
+ smctl:['SMC + Trendline','هيكل سوق وخطوط اتجاه (30 جلسة)'],
+ trendmagic:['Trend Magic','اتجاه بمتوسط مبني على ATR'],
+ btm:['BTM','استراتيجية اتجاه/زخم مقتبسة'],
+ scalp:['Scalping PullBack R1.1','دخول على ارتداد داخل اتجاه'],
+ ema73050200:['EMA 7/30/50/200','ترتيب أربع متوسطات أسّية'],
+ ats:['Advanced Trading System','مؤشر مركّب: RSI + ADX + MACD + ATR + EMA'],
+ pac:['Price Action Concepts (LuxAlgo)','هيكل سوق 1.8 نقطة لكل إشارة'],
+ apex:['Apex Trend & Liquidity Master','اتجاه + سيولة'],
+ frama:['FRAMA Channel','قناة بمتوسط تكيفي (26، مسافة 1.5)'],
+ lnl:['LNL Trend System','نظام اتجاه k1=1.2 / k2=1'],
+ lnl80:['LNL Trend System (k=0.8)','نفس LNL بإعداد أسرع'],
+ mso:['Market Structure Oscillator','أوسيلاتور هيكل السوق']
+};
+function money(v){return Number(v).toLocaleString('en-US',{maximumFractionDigits:0});}
+function pct(v){return (v>=0?'+':'')+Number(v).toFixed(0)+'%';}
+var D=null,MODE='all';
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){D=d;render();});
+document.querySelectorAll('.filters button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('.filters button').forEach(function(x){x.classList.remove('on');});
+  b.classList.add('on');MODE=b.dataset.f;render();};});
+function armOf(n){return n.indexOf(' حماية')>0?'h':n.indexOf(' ترتيب')>0?'p':'base';}
+function baseName(n){return n.replace(' حماية','').replace(' ترتيب','');}
+function render(){
+  var by={};D.g.forEach(function(g){by[g.n]=g;});
+  var h='';
+  D.g.forEach(function(g){
+    var arm=armOf(g.n); if(MODE!=='all'&&MODE!==arm) return;
+    var proc=''; if(arm!=='base'){var b=by[baseName(g.n)];if(b&&b.p&&b.p['2017-2026']){var d=g.p['2017-2026'].cum-b.p['2017-2026'].cum;proc=(d>=0?'+':'')+d.toFixed(0)+'% عن الأصلي';}}
+    var armName=arm==='h'?'حماية':arm==='p'?'ترتيب':'أصلي';
+    var q=g.p['2017-2026'];
+    var keys=(g.k||[]).map(function(k){var x=IND[k];return '<span class="pill i">'+(x?x[0]:k)+'</span>';}).join('');
+    var pro=[],con=[];
+    if(arm!=='base'){var b0=by[baseName(g.n)]; if(b0){var q0=b0.p['2017-2026'];
+      if(q.dd<=q0.dd-5)pro.push('نزول أقل: '+q.dd.toFixed(0)+'% بدل '+q0.dd.toFixed(0)+'%');
+      else if(q.dd>q0.dd+3)con.push('نزول أعلى: '+q.dd.toFixed(0)+'% بدل '+q0.dd.toFixed(0)+'%');
+      if(q.winRate>=q0.winRate+2)pro.push('نسبة كسب أعلى: '+q.winRate.toFixed(0)+'% بدل '+q0.winRate.toFixed(0)+'%');
+      if(q.cum>=q0.cum)pro.push('عائد أعلى من الأصلي بـ'+(q.cum-q0.cum).toFixed(0)+'%');
+      else con.push('عائد أقل من الأصلي بـ'+(q0.cum-q.cum).toFixed(0)+'%');
+      if(q.trades<q0.trades*0.85)con.push('صفقات أقل: '+q.trades+' بدل '+q0.trades+' — فرص أقل');
+    }}
+    var dep=(q.cum-q.cumWithoutTop3)/Math.max(1,q.cum);
+    if(dep>0.7)con.push('متركز: '+Math.round(dep*100)+'% من الربح من 3 صفقات');
+    if(dep<0.35)pro.push('مش معتمد على صفقات قليلة: '+Math.round((1-dep)*100)+'% من الربح بدون أكبر 3');
+    if(q.winRate<35)con.push('نسبة الكسب ضعيفة ('+q.winRate.toFixed(0)+'%) — بيعتمد على صفقات كبيرة');
+    if(q.dd>=50)con.push('أقصى نزول '+q.dd.toFixed(0)+'% — صعب تتحمله نفسيًا');
+    h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h3>'+g.n+'</h3><span class="pill">'+armName+' '+proc+'</span></div>'+
+       '<div style="margin:6px 0">'+keys+'</div>'+
+       '<div class="row2"><span class="dim">العائد 2017–2026</span><span class="'+(q.cum>=0?'up':'down')+'"><b>'+pct(q.cum)+'</b></span></div>'+
+       '<div class="row2"><span class="dim">أقصى نزول</span><span>'+q.dd.toFixed(0)+'%</span></div>'+
+       '<div class="row2"><span class="dim">نسبة الكسب</span><span>'+q.winRate.toFixed(0)+'%</span></div>'+
+       '<div class="row2"><span class="dim">عدد الصفقات</span><span>'+q.trades+'</span></div>'+
+       '<div class="row2"><span class="dim">العائد بدون أكبر 3 صفقات</span><span>'+pct(q.cumWithoutTop3)+'</span></div>'+
+       (pro.length?'<ul class="pro">'+pro.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'')+
+       (con.length?'<ul class="con">'+con.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'')+
+       '</div>';
+  });
+  document.getElementById('list').innerHTML=h;
+}
+</script>
+</body>
+</html>
