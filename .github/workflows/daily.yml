@@ -67,7 +67,7 @@ jobs:
         run: |
           if [ "$RAW_FORCE" = "yes" ]; then export EGX_FORCE=1; else export EGX_FORCE=0; fi
           echo "EGX_FORCE=[$EGX_FORCE]"
-          sh engine/egx-instinct/run_daily.sh
+          sh engine/run_daily.sh
           if [ ! -f engine/egx-instinct/report/trades_all.json ]; then
             echo 'NO RECOMPUTE: report/trades_all.json مش موجود — المحرك خرج قبل الحسابات'
             exit 1
