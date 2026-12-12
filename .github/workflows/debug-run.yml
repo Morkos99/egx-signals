@@ -21,7 +21,7 @@ jobs:
       - name: pipeline with log
         run: |
           set +e
-          EGX_FORCE=1 sh engine/egx-instinct/run_daily.sh > engine/run_debug.log 2>&1
+          EGX_FORCE=1 sh engine/run_daily.sh > engine/run_debug.log 2>&1
           echo "EXIT=$?" >> engine/run_debug.log
           echo '--- tail ---'
           tail -40 engine/run_debug.log
