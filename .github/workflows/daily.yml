@@ -5,6 +5,11 @@ on:
     - cron: '45 14 * * 0-4'
     - cron: '45 15 * * 0-4'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'أعد الحساب حتى لو مفيش جلسة جديدة'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -54,6 +59,7 @@ jobs:
         if: steps.guard.outputs.go == 'yes'
         env:
           TZ: Africa/Cairo
+          EGX_FORCE: ${{ inputs.force == true && '1' || '0' }}
         run: sh engine/egx-instinct/run_daily.sh
 
       - name: verify published data
