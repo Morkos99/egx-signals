@@ -128,7 +128,7 @@ function load(name){
   cur=name;
   if(CACHE[name]){G=CACHE[name];head();render();return;}
   document.getElementById('list').innerHTML='<p class="note">بيحمّل…</p>';
-  fetch('live/g/'+encodeURIComponent(name)+'.json').then(function(r){return r.json();}).then(function(j){CACHE[name]=j;G=j;head();render();});
+  fetch('live/g/'+encodeURIComponent(name)+'.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){CACHE[name]=j;G=j;head();render();});
 }
 
 function head(){
