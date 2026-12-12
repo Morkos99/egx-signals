@@ -1,0 +1,57 @@
+name: bootstrap engine (once)
+# مرة واحدة بس: بينزّل الكود والبيانات من الملف المضغوط، يخزّن الأسعار والأهلية gz، ويعمل commit.
+# المسار اليومي (daily.yml) مش بيستعمل الرابط ده خالص.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'رابط ملف tgz فيه egx-instinct وegx-dashboard'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download and extract
+        run: |
+          set -e
+          curl -sSL -o /tmp/engine.tgz "${{ inputs.url }}"
+          ls -l /tmp/engine.tgz
+          mkdir -p /tmp/x
+          tar xzf /tmp/engine.tgz -C /tmp/x
+          ls /tmp/x
+
+      - name: code into engine/
+        run: |
+          set -e
+          mkdir -p engine/egx-instinct engine/egx-dashboard
+          cp -a /tmp/x/egx-instinct/*.mjs /tmp/x/egx-instinct/*.py /tmp/x/egx-instinct/*.sh engine/egx-instinct/
+          cp -a /tmp/x/egx-instinct/packtest engine/egx-instinct/
+          cp -a /tmp/x/egx-dashboard/*.py engine/egx-dashboard/
+          if [ -f /tmp/x/egx-instinct/live/fetch_day.mjs ]; then cp -a /tmp/x/egx-instinct/live/. engine/egx-instinct/live/; else echo 'WARN: live/fetch_day.mjs مش موجود في الملف المضغوط'; fi
+          if [ -d /tmp/x/egx-instinct/packtest/pk/src/ports ]; then cp -a /tmp/x/egx-instinct/packtest/pk/src/ports engine/egx-instinct/packtest/pk/src/; else echo 'WARN: packtest/pk/src/ports مش موجود'; fi
+          cp engine/run_daily.sh engine/egx-instinct/run_daily.sh
+          chmod +x engine/egx-instinct/run_daily.sh
+          find engine -name '*.mjs' | wc -l
+
+      - name: pack data (gz only)
+        run: |
+          set -e
+          for f in prices-eaa362b7 elig3; do
+            src=/tmp/x/egx-instinct/$f.csv
+            test -f "$src"
+            gzip -9 -c "$src" > engine/egx-instinct/$f.csv.gz
+            echo "$f rows: $(gzip -dc engine/egx-instinct/$f.csv.gz | wc -l)"
+          done
+
+      - name: commit
+        run: |
+          git config user.name 'Morkos99'
+          git config user.email 'morkos.trading@gmail.com'
+          git add -A engine
+          if git diff --cached --quiet; then echo 'no change'; else git commit -m 'engine: import code and pack price history'; git push; fi
