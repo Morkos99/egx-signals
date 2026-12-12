@@ -128,7 +128,7 @@ function money(v){return Math.round(v).toLocaleString('en-US')}
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
 function valAt(a,d){var v=null;for(var i=0;i<a.length;i++){if(a[i][0]<=d)v=a[i][1];else break;}return v===null?a[0][1]:v;}
 
-Promise.all([fetch('curves.json').then(function(r){return r.json()}),fetch('summary.json').then(function(r){return r.json()}),fetch('yearly.json').then(function(r){return r.json()}),fetch('egx100.json').then(function(r){return r.json()}).catch(function(){return []})]).then(function(res){
+Promise.all([fetch('curves.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),fetch('summary.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),fetch('yearly.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),fetch('egx100.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return []})]).then(function(res){
   CUR=res[0];SUM=res[1];YEARLY=res[2];I100=res[3]||[];
   var saved=localStorage.getItem('egx-cmp');
   SEL=saved?JSON.parse(saved):['G01','G06','G08'];
@@ -376,5 +376,6 @@ function drawTable(from,to){
   document.getElementById('tbl').innerHTML=h;
 }
 </script>
+<script src="stamp.js?v=1"></script>
 </body>
 </html>

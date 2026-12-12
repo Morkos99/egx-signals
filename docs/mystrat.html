@@ -111,7 +111,7 @@ var sel=document.getElementById('sel');
 G.forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g;sel.appendChild(o)});
 sel.value=CURG;
 
-fetch('curves.json').then(function(r){return r.json()}).then(function(c){window.CURVES=c;ready()});
+fetch('curves.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){window.CURVES=c;ready()});
 function ready(){
   document.getElementById('from').value=localStorage.getItem('egx-from')||'2026-12-13';
   document.getElementById('to').value=localStorage.getItem('egx-to')||'';
@@ -197,5 +197,6 @@ document.getElementById('pick').onclick=function(){
   this.textContent='اتحفظت ✓ '+sel.value;
 };
 </script>
+<script src="stamp.js?v=1"></script>
 </body>
 </html>

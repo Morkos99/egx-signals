@@ -125,8 +125,8 @@ function save(){localStorage.setItem(K,JSON.stringify(D));render();}
 function today(){return new Date().toISOString().slice(0,10)}
 function isClosed(t){return !!(t.dx&&t.px>0)}
 
-fetch('portfolio.json').then(function(r){return r.json()}).then(function(j){PAPER=j;render();}).catch(function(){});
-fetch('curves.json').then(function(r){return r.json()}).then(function(j){window.CURVES=j;render();}).catch(function(){});
+fetch('portfolio.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){PAPER=j;render();}).catch(function(){});
+fetch('curves.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){window.CURVES=j;render();}).catch(function(){});
 function loadEngine(g){
   if(!g||g===ENGINEG)return;
   ENGINEG=g;
@@ -358,5 +358,6 @@ function drawChart(c){
 }
 init();
 </script>
+<script src="stamp.js?v=1"></script>
 </body>
 </html>

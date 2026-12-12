@@ -97,8 +97,8 @@ function price(v){
   return t;
 }
 
-fetch('data.json').then(function(r){return r.json();}).then(function(d){D=d;meta();drawStats();drawGroups();setupTrades();});
-fetch('yearly.json').then(function(r){return r.json();}).then(function(y){Y=y.map(function(g){return {n:g.n,y:(g.years||[]).map(function(r){return [r.y,r.ret,r.eq,r.n,r.win,r.dd];})};});meta();drawYearly();});
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){D=d;meta();drawStats();drawGroups();setupTrades();});
+fetch('yearly.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(y){Y=y.map(function(g){return {n:g.n,y:(g.years||[]).map(function(r){return [r.y,r.ret,r.eq,r.n,r.win,r.dd];})};});meta();drawYearly();});
 drawMethod();
 
 function meta(){
@@ -225,5 +225,6 @@ function go(tab,focus){
 }
 [].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.tab);};});
 </script>
+<script src="stamp.js?v=1"></script>
 </body>
 </html>

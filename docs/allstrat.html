@@ -84,7 +84,7 @@ function money(v){return Math.round(v).toLocaleString('en-US')}
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
 var PK='egx-pick';
 
-fetch('curves.json').then(function(r){return r.json()}).then(function(c){
+fetch('curves.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
   CUR=c;
   var dates=c['G01'].map(function(p){return p[0]});
   document.getElementById('from').value=localStorage.getItem('egx-from')||'2026-12-13';
@@ -161,5 +161,6 @@ function dstr(dt){return dt.toISOString().slice(0,10)}
   };
 });
 </script>
+<script src="stamp.js?v=1"></script>
 </body>
 </html>
