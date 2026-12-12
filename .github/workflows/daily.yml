@@ -53,7 +53,9 @@ jobs:
 
       - name: link absolute paths
         if: steps.guard.outputs.go == 'yes'
-        run: sudo sh engine/setup_paths.sh
+        run: |
+          sudo sh engine/setup_paths.sh
+          sudo chown -R "$(id -u):$(id -g)" engine docs
 
       - name: preflight
         if: steps.guard.outputs.go == 'yes'
