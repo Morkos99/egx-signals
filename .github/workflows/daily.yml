@@ -1,8 +1,9 @@
 name: daily engine
 on:
   schedule:
-    # الأحد–الخميس 17:45 بتوقيت القاهرة = 14:45 UTC (زي ما المستخدم حدّد)
+    # 17:45 القاهرة طول السنة: الصيف UTC+3 → 14:45 UTC، الشتا UTC+2 → 15:45 UTC
     - cron: '45 14 * * 0-4'
+    - cron: '45 15 * * 0-4'
   workflow_dispatch:
 
 permissions:
@@ -19,34 +20,53 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: cairo 17h guard
+        id: guard
+        run: |
+          echo "now: $(TZ=Africa/Cairo date '+%F %H:%M %Z')"
+          H=$(TZ=Africa/Cairo date +%H)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$H" = "17" ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "الساعة في القاهرة $H مش 17 — خروج من غير شغل"
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.guard.outputs.go == 'yes'
         with:
           node-version: '22'
 
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.go == 'yes'
         with:
           python-version: '3.12'
 
       - name: link absolute paths
+        if: steps.guard.outputs.go == 'yes'
         run: sudo sh engine/setup_paths.sh
 
       - name: preflight
+        if: steps.guard.outputs.go == 'yes'
         run: sh engine/preflight.sh
 
       - name: daily pipeline
+        if: steps.guard.outputs.go == 'yes'
         env:
           TZ: Africa/Cairo
         run: sh engine/egx-instinct/run_daily.sh
 
       - name: verify published data
+        if: steps.guard.outputs.go == 'yes'
         run: python3 engine/verify_docs.py
 
       - name: publish = commit docs
+        if: steps.guard.outputs.go == 'yes'
         run: |
           git config user.name 'Morkos99'
           git config user.email 'morkos.trading@gmail.com'
           git add -A docs
-          git add engine/egx-instinct/prices-eaa362b7.csv.gz engine/egx-instinct/elig3.csv.gz
+          git add engine/egx-instinct/prices-eaa362b7.csv.gz engine/egx-instinct/elig3.csv.gz engine/egx-instinct/packtest/pk/src/combo/bars_cache.json engine/egx-instinct/packtest/pk/src/combo/bars_cache.bin
           if git diff --cached --quiet; then
             echo 'no change'
           else
