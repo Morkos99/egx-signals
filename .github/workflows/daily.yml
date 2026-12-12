@@ -8,8 +8,11 @@ on:
     inputs:
       force:
         description: 'أعد الحساب حتى لو مفيش جلسة جديدة'
-        type: boolean
-        default: false
+        type: choice
+        options:
+          - 'no'
+          - 'yes'
+        default: 'no'
 
 permissions:
   contents: write
@@ -29,6 +32,7 @@ jobs:
         id: guard
         run: |
           echo "now: $(TZ=Africa/Cairo date '+%F %H:%M %Z')"
+          echo "event: ${{ github.event_name }}"
           H=$(TZ=Africa/Cairo date +%H)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$H" = "17" ]; then
             echo "go=yes" >> "$GITHUB_OUTPUT"
@@ -59,8 +63,10 @@ jobs:
         if: steps.guard.outputs.go == 'yes'
         env:
           TZ: Africa/Cairo
-          EGX_FORCE: ${{ inputs.force == true && '1' || '0' }}
-        run: sh engine/egx-instinct/run_daily.sh
+          EGX_FORCE: ${{ inputs.force == 'yes' && '1' || '0' }}
+        run: |
+          echo "EGX_FORCE=[$EGX_FORCE]"
+          sh engine/egx-instinct/run_daily.sh
 
       - name: verify published data
         if: steps.guard.outputs.go == 'yes'
