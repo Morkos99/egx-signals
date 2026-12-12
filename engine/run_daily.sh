@@ -2,6 +2,7 @@
 # خط التشغيل اليومي بالترتيب: أسعار أراب فاينانس ← الدمج في التاريخ ← المؤشرات
 # ← كل الحسابات ← ملفات docs/ (النشر = commit، مفيش pomf هنا).
 # المسارات المطلقة تحت /mnt/archil/buffy/work — شوف engine/setup_paths.sh.
+# EGX_FORCE=1: يعيد الحساب على نفس البيانات لو مفيش جلسة جديدة (للتحقق بس، مش بيضيف صفوف).
 set -e
 W=${EGX_WORK:-/mnt/archil/buffy/work}
 E=$W/egx-instinct
@@ -21,7 +22,11 @@ cd $E/live
 OUT=$(node fetch_day.mjs 2>&1 | tee /dev/stderr | tail -20)
 echo "$OUT"
 DAY=$(echo "$OUT" | sed -n 's/^session \([0-9-]*\):.*/\1/p' | head -1)
-if [ -z "$DAY" ]; then echo "مفيش جلسة جديدة النهاردة"; exit 0; fi
+
+if [ -z "$DAY" ]; then
+  if [ "${EGX_FORCE:-0}" != "1" ]; then echo "مفيش جلسة جديدة النهاردة"; exit 0; fi
+  echo "FORCE: إعادة حساب على نفس البيانات من غير جلسة جديدة"
+else
 FILE=$E/live/days/$DAY.csv
 [ -f "$FILE" ] || { echo "مفيش ملف $FILE"; exit 1; }
 
@@ -77,6 +82,7 @@ open(C+'/bars_cache.bin','wb').write(bytes(out))
 m['meta']['lastBar']=max(t['dates'][-1] for t in m['tickers'])
 print('cache +',added,'bars, last',m['meta']['lastBar'])
 PY
+fi
 
 cd $C
 node build_states.mjs --max 200
@@ -155,4 +161,4 @@ cd $W/egx-dashboard && python3 paper_update.py
 # 4) إعادة ضغط البيانات — الريبو بيخزّن gz بس
 gzip -9 -c "$E/prices-eaa362b7.csv" > "$E/prices-eaa362b7.csv.gz"
 gzip -9 -c "$E/elig3.csv" > "$E/elig3.csv.gz"
-echo "READY $DAY — prices rows: $(wc -l < "$E/prices-eaa362b7.csv")"
+echo "READY ${DAY:-force} — prices rows: $(wc -l < "$E/prices-eaa362b7.csv")"
