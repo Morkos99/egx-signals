@@ -19,17 +19,29 @@ if [ ! -f "$E/elig3.csv" ]; then
   echo "elig3 unpacked: $(wc -l < "$E/elig3.csv") rows"
 fi
 
-# 1) جلب اليوم — ولو فشل أو ملقاش صف جديد، فولباك من manual-prices/
+# 1) جلب اليوم — 3 محاولات بفاصل 120 ثانية. لو كلهم فشلوا: فولباك من manual-prices/
 cd $E/live
-OUT=$(node fetch_day.mjs 2>&1 | tee /dev/stderr | tail -20) || true
-echo "$OUT"
-DAY=$(echo "$OUT" | sed -n 's/^session \([0-9-]*\):.*/\1/p' | head -1)
+DAY=""
 NEWFILE=""
-if [ -n "$DAY" ] && [ -f "$E/live/days/$DAY.csv" ]; then
-  NEWFILE=$E/live/days/$DAY.csv
-  echo "session file: $NEWFILE"
-fi
+i=1
+while [ "$i" -le 3 ]; do
+  OUT=$(node fetch_day.mjs 2>&1 | tee /dev/stderr | tail -20) || true
+  echo "$OUT"
+  DAY=$(echo "$OUT" | sed -n 's/^session \([0-9-]*\):.*/\1/p' | head -1)
+  if [ -n "$DAY" ] && [ -f "$E/live/days/$DAY.csv" ]; then
+    NEWFILE=$E/live/days/$DAY.csv
+    echo "session file: $NEWFILE (attempt $i/3)"
+    break
+  fi
+  if [ "$i" -lt 3 ]; then
+    echo "FETCH RETRY: محاولة $i من 3 مجابتش جلسة جديدة — انتظار 120 ثانية"
+    sleep 120
+  fi
+  i=$((i+1))
+done
 
+# الفولباك بيشتغل بس لو مفيش جلسة جديدة. لو فيه جلسة، ملفات manual-prices/
+# بتتساب زي ما هي (مش بتتدمج) — والصفوف المكررة في الجلسة بتتجاهل في الدمج.
 MANUAL=""
 if [ -z "$NEWFILE" ]; then
   MANUAL=$(ls -1 "$R"/manual-prices/*.csv 2>/dev/null | sort || true)
