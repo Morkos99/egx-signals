@@ -1,0 +1,167 @@
+[
+ {
+  "year": 2012,
+  "bars": 245,
+  "first_date": "2012-01-02",
+  "first_close": 996.01,
+  "last_date": "2012-12-31",
+  "last_close": 1305.45,
+  "ret_pct": 31.07,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2013,
+  "bars": 243,
+  "first_date": "2013-01-02",
+  "first_close": 1343.6,
+  "last_date": "2013-12-31",
+  "last_close": 1565.73,
+  "ret_pct": 19.94,
+  "ret_pct_old_basis": 16.53,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2014,
+  "bars": 244,
+  "first_date": "2014-01-02",
+  "first_close": 1596.87,
+  "last_date": "2014-12-31",
+  "last_close": 1848.34,
+  "ret_pct": 18.05,
+  "ret_pct_old_basis": 15.75,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2015,
+  "bars": 244,
+  "first_date": "2015-01-04",
+  "first_close": 1864.2,
+  "last_date": "2015-12-31",
+  "last_close": 1292.03,
+  "ret_pct": -30.1,
+  "ret_pct_old_basis": -30.69,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2016,
+  "bars": 245,
+  "first_date": "2016-01-03",
+  "first_close": 1309.01,
+  "last_date": "2016-12-29",
+  "last_close": 1727.31,
+  "ret_pct": 33.69,
+  "ret_pct_old_basis": 31.96,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2017,
+  "bars": 244,
+  "first_date": "2017-01-02",
+  "first_close": 1737.12,
+  "last_date": "2017-12-31",
+  "last_close": 2715.95,
+  "ret_pct": 57.24,
+  "ret_pct_old_basis": 56.35,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2018,
+  "bars": 243,
+  "first_date": "2018-01-02",
+  "first_close": 2748.12,
+  "last_date": "2018-12-31",
+  "last_close": 2426.87,
+  "ret_pct": -10.64,
+  "ret_pct_old_basis": -11.69,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2019,
+  "bars": 243,
+  "first_date": "2019-01-02",
+  "first_close": 2455.02,
+  "last_date": "2019-12-31",
+  "last_close": 2184.56,
+  "ret_pct": -9.98,
+  "ret_pct_old_basis": -11.02,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2020,
+  "bars": 243,
+  "first_date": "2020-01-02",
+  "first_close": 2191.7,
+  "last_date": "2020-12-31",
+  "last_close": 3097.82,
+  "ret_pct": 41.81,
+  "ret_pct_old_basis": 41.34,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2021,
+  "bars": 244,
+  "first_date": "2021-01-03",
+  "first_close": 3118.58,
+  "last_date": "2021-12-30",
+  "last_close": 3255.21,
+  "ret_pct": 5.08,
+  "ret_pct_old_basis": 4.38,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2022,
+  "bars": 244,
+  "first_date": "2022-01-02",
+  "first_close": 3288.16,
+  "last_date": "2022-12-29",
+  "last_close": 4145.5,
+  "ret_pct": 27.35,
+  "ret_pct_old_basis": 26.07,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2023,
+  "bars": 242,
+  "first_date": "2023-01-02",
+  "first_close": 4259.19,
+  "last_date": "2023-12-31",
+  "last_close": 7880.35,
+  "ret_pct": 90.09,
+  "ret_pct_old_basis": 85.02,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2024,
+  "bars": 242,
+  "first_date": "2024-01-02",
+  "first_close": 8111.12,
+  "last_date": "2024-12-31",
+  "last_close": 11217.62,
+  "ret_pct": 42.35,
+  "ret_pct_old_basis": 38.3,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2025,
+  "bars": 243,
+  "first_date": "2025-01-02",
+  "first_close": 11418.11,
+  "last_date": "2025-12-31",
+  "last_close": 17425.88,
+  "ret_pct": 55.34,
+  "ret_pct_old_basis": 52.62,
+  "basis": "prev_year_last_close"
+ },
+ {
+  "year": 2026,
+  "bars": 225,
+  "first_date": "2026-01-04",
+  "first_close": 17343.7,
+  "last_date": "2026-12-07",
+  "last_close": 23216.85,
+  "ret_pct": 33.23,
+  "ret_pct_old_basis": 33.86,
+  "basis": "prev_year_last_close",
+  "note": "YTD to the last research session 2026-12-07 (matches the stock calendar end)."
+ }
+]

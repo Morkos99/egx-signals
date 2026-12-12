@@ -1,0 +1,64 @@
+// Daily EGX price pull with cross-check.
+// Primary: Arab Finance marketwatch API. Cross-check: TradingView, then Mubasher for conflicts.
+import fs from 'fs';
+import { execFileSync } from 'child_process';
+
+const UNIV = '/mnt/archil/buffy/work/egx-instinct/prices-eaa362b7.csv';
+const OUTDIR = '/mnt/archil/buffy/work/egx-instinct/live/days';
+fs.mkdirSync(OUTDIR, { recursive: true });
+
+const universe = new Set();
+for (const line of fs.readFileSync(UNIV, 'utf8').trim().split('\n').slice(1)) {
+  const t = line.split(',')[1]; if (t) universe.add(t.trim().toUpperCase());
+}
+
+const curl = (args) => execFileSync('curl', ['-s', '--max-time', '45', '-H', 'User-Agent: Mozilla/5.0', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+
+// 1) Arab Finance: full market in one call
+const afRaw = JSON.parse(curl(['-H', 'Accept: application/json', 'https://www.arabfinance.com/api/Feed/marketwatch']));
+const af = new Map();
+for (const r of afRaw) {
+  const t = (r.Reuters || '').split('.')[0].trim().toUpperCase();
+  if (!t || !universe.has(t)) continue;
+  if (r.CLOSE_PRICE == null) continue;
+  af.set(t, { open: r.OPEN_PRICE, high: r.HIGH_PRICE, low: r.LOW_PRICE, close: r.CLOSE_PRICE, vol: r.TOTAL_VOLUME ?? null, val: r.TOTAL_VALUE ?? null, prev: r.PREVIOUS_CLOSE ?? null, raw: r });
+}
+
+// 2) TradingView snapshot for the same tickers
+let tv = new Map();
+try {
+  const body = JSON.stringify({ symbols: { tickers: [...af.keys()].map(t => 'EGX:' + t), query: { types: [] } }, columns: ['open', 'high', 'low', 'close', 'volume'] });
+  const out = JSON.parse(execFileSync('curl', ['-s', '--max-time', '60', '-X', 'POST', 'https://scanner.tradingview.com/egypt/scan', '-H', 'Content-Type: application/json', '-H', 'User-Agent: Mozilla/5.0', '-d', body], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+  for (const row of out.data) tv.set(row.s.split(':')[1], { open: row.d[0], high: row.d[1], low: row.d[2], close: row.d[3], vol: row.d[4] });
+} catch (e) { console.error('tv failed', e.message); }
+
+// 3) Resolve conflicts with Mubasher (only the conflicting tickers, capped)
+const conflict = [];
+for (const [t, a] of af) { const b = tv.get(t); if (b && b.close != null && Math.abs(b.close - a.close) > 0.011) conflict.push(t); }
+const mub = new Map();
+for (const t of conflict.slice(0, 60)) {
+  try {
+    const h = curl([`https://english.mubasher.info/markets/EGX/stocks/${t}`]);
+    const m = h.match(/"date":"(\d{4}-\d{2}-\d{2})","close":([0-9.]+)/);
+    if (m) mub.set(t, { date: m[1], close: +m[2] });
+  } catch {}
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const rows = [];
+for (const [t, a] of [...af].sort()) {
+  let status = 'ok', src = 'af';
+  const b = tv.get(t);
+  if (b && b.close != null && Math.abs(b.close - a.close) > 0.011) {
+    const m = mub.get(t);
+    if (m && Math.abs(m.close - a.close) <= 0.011) status = 'ok-tv-wrong';
+    else if (m && Math.abs(m.close - b.close) <= 0.011) { status = 'FLAG-mubasher'; src = 'mubasher'; }
+    else status = m ? 'FLAG-3way' : 'FLAG-tv';
+  }
+  rows.push([today, t, a.open, a.high, a.low, a.close, a.vol ?? '', a.val ?? '', src, status].join(','));
+}
+const file = `${OUTDIR}/${today}.csv`;
+fs.writeFileSync(file, 'date,ticker,open,high,low,close,volume,value,source,status\n' + rows.join('\n') + '\n');
+const flagged = rows.filter(r => r.includes('FLAG'));
+console.log(`date ${today} | af ${af.size} | tv ${tv.size} | conflicts ${conflict.length} | flagged ${flagged.length} | file ${file}`);
+if (flagged.length) console.log(flagged.join('\n'));

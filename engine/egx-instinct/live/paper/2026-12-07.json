@@ -1,0 +1,982 @@
+{
+ "asOf": "2026-12-07",
+ "engine": "signal OR 25% trail; k-suffixed groups exit on keys alone, 10 slots, 0.18% + 2 EGP, whole shares, 5% ADV; G11b = G11 with LNL k1=0.8",
+ "rows": [
+  {
+   "group": "G01",
+   "equity": 1571667,
+   "open": [
+    {
+     "ticker": "AFDI",
+     "entry": "2026-12-01",
+     "px": 52.05,
+     "outlay": 162344
+    },
+    {
+     "ticker": "KABO",
+     "entry": "2026-11-25",
+     "px": 7.79,
+     "outlay": 155948
+    },
+    {
+     "ticker": "MPCI",
+     "entry": "2026-11-10",
+     "px": 342.76,
+     "outlay": 160412
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-09",
+     "px": 386.92,
+     "outlay": 159411
+    },
+    {
+     "ticker": "EFID",
+     "entry": "2026-11-05",
+     "px": 18.9,
+     "outlay": 153336
+    },
+    {
+     "ticker": "EFIH",
+     "entry": "2026-11-02",
+     "px": 23.12,
+     "outlay": 150719
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-02",
+     "px": 30.15,
+     "outlay": 150810
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 154223
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-07",
+     "px": 197.14,
+     "outlay": 184326
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G02",
+   "equity": 3253039,
+   "open": [
+    {
+     "ticker": "AFDI",
+     "entry": "2026-12-02",
+     "px": 50.42,
+     "outlay": 327377
+    },
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-11",
+     "px": 98.56,
+     "outlay": 326431
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-10",
+     "px": 32.66,
+     "outlay": 319676
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-09",
+     "px": 386.92,
+     "outlay": 317661
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 305661
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-06",
+     "px": 198.43,
+     "outlay": 347253
+    },
+    {
+     "ticker": "ADRI",
+     "entry": "2026-08-10",
+     "px": 9.42,
+     "outlay": 209708
+    },
+    {
+     "ticker": "SDTI",
+     "entry": "2025-11-03",
+     "px": 20.25,
+     "outlay": 162142
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G03",
+   "equity": 2057524,
+   "open": [
+    {
+     "ticker": "MIPH",
+     "entry": "2026-11-05",
+     "px": 797.28,
+     "outlay": 176199
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-02",
+     "px": 30.15,
+     "outlay": 184880
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 186658
+    },
+    {
+     "ticker": "EFIH",
+     "entry": "2026-10-06",
+     "px": 24.91,
+     "outlay": 201198
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-06",
+     "px": 198.43,
+     "outlay": 201208
+    },
+    {
+     "ticker": "ADRI",
+     "entry": "2026-07-01",
+     "px": 7.43,
+     "outlay": 150450
+    },
+    {
+     "ticker": "SDTI",
+     "entry": "2025-11-03",
+     "px": 20.25,
+     "outlay": 128162
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G04",
+   "equity": 1228273,
+   "open": [
+    {
+     "ticker": "MENA",
+     "entry": "2026-11-30",
+     "px": 6.71,
+     "outlay": 125893
+    },
+    {
+     "ticker": "MOSC",
+     "entry": "2026-11-22",
+     "px": 269.69,
+     "outlay": 118394
+    },
+    {
+     "ticker": "CSAG",
+     "entry": "2026-11-17",
+     "px": 36.25,
+     "outlay": 122235
+    },
+    {
+     "ticker": "ETRS",
+     "entry": "2026-11-09",
+     "px": 10.95,
+     "outlay": 125071
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-09",
+     "px": 386.92,
+     "outlay": 124975
+    },
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-08",
+     "px": 94.9,
+     "outlay": 124319
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-11-01",
+     "px": 35.85,
+     "outlay": 119882
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-01",
+     "px": 31.91,
+     "outlay": 119950
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-11",
+     "px": 200.55,
+     "outlay": 129154
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G05",
+   "equity": 1217166,
+   "open": [
+    {
+     "ticker": "UBEE",
+     "entry": "2026-12-06",
+     "px": 15.83,
+     "outlay": 122793
+    },
+    {
+     "ticker": "CIRA",
+     "entry": "2026-12-02",
+     "px": 38.89,
+     "outlay": 122504
+    },
+    {
+     "ticker": "MICH",
+     "entry": "2026-11-29",
+     "px": 46.78,
+     "outlay": 124248
+    },
+    {
+     "ticker": "ZEOT",
+     "entry": "2026-11-22",
+     "px": 12.56,
+     "outlay": 119546
+    },
+    {
+     "ticker": "MOSC",
+     "entry": "2026-11-22",
+     "px": 269.69,
+     "outlay": 119473
+    },
+    {
+     "ticker": "ETRS",
+     "entry": "2026-11-08",
+     "px": 10.93,
+     "outlay": 122001
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-01",
+     "px": 31.91,
+     "outlay": 119918
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 120725
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-29",
+     "px": 207.04,
+     "outlay": 120704
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G06",
+   "equity": 908176,
+   "open": [
+    {
+     "ticker": "EMFD",
+     "entry": "2026-12-01",
+     "px": 13.06,
+     "outlay": 93444
+    },
+    {
+     "ticker": "DTPP",
+     "entry": "2026-11-30",
+     "px": 59.52,
+     "outlay": 91601
+    },
+    {
+     "ticker": "KABO",
+     "entry": "2026-11-26",
+     "px": 7.54,
+     "outlay": 90978
+    },
+    {
+     "ticker": "ADRI",
+     "entry": "2026-11-25",
+     "px": 12.99,
+     "outlay": 91177
+    },
+    {
+     "ticker": "SDTI",
+     "entry": "2026-11-24",
+     "px": 85.44,
+     "outlay": 91848
+    },
+    {
+     "ticker": "ETRS",
+     "entry": "2026-11-09",
+     "px": 10.95,
+     "outlay": 94619
+    },
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-05",
+     "px": 94.97,
+     "outlay": 94305
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-01",
+     "px": 31.91,
+     "outlay": 94039
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 94447
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G07",
+   "equity": 1535928,
+   "open": [
+    {
+     "ticker": "WCDF",
+     "entry": "2026-11-12",
+     "px": 551.32,
+     "outlay": 77736
+    },
+    {
+     "ticker": "BONY",
+     "entry": "2026-11-04",
+     "px": 4.4,
+     "outlay": 154581
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-04",
+     "px": 311.58,
+     "outlay": 154544
+    },
+    {
+     "ticker": "ADIB",
+     "entry": "2026-11-04",
+     "px": 49.75,
+     "outlay": 154772
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-01",
+     "px": 31.91,
+     "outlay": 153966
+    },
+    {
+     "ticker": "EFIH",
+     "entry": "2026-10-05",
+     "px": 24.34,
+     "outlay": 170842
+    },
+    {
+     "ticker": "ADRI",
+     "entry": "2026-07-01",
+     "px": 7.43,
+     "outlay": 142351
+    },
+    {
+     "ticker": "CPCI",
+     "entry": "2026-04-05",
+     "px": 266.4,
+     "outlay": 78055
+    },
+    {
+     "ticker": "SNFC",
+     "entry": "2025-12-01",
+     "px": 9.4,
+     "outlay": 95419
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G08",
+   "equity": 2882957,
+   "open": [
+    {
+     "ticker": "OCDI",
+     "entry": "2026-12-03",
+     "px": 25.94,
+     "outlay": 292785
+    },
+    {
+     "ticker": "ISMA",
+     "entry": "2026-12-02",
+     "px": 21.21,
+     "outlay": 294055
+    },
+    {
+     "ticker": "COPR",
+     "entry": "2026-12-02",
+     "px": 0.512,
+     "outlay": 294300
+    },
+    {
+     "ticker": "ASCM",
+     "entry": "2026-12-02",
+     "px": 54.07,
+     "outlay": 294465
+    },
+    {
+     "ticker": "MENA",
+     "entry": "2026-11-30",
+     "px": 6.71,
+     "outlay": 296810
+    },
+    {
+     "ticker": "KABO",
+     "entry": "2026-11-26",
+     "px": 7.54,
+     "outlay": 288842
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-05",
+     "px": 317.51,
+     "outlay": 278774
+    },
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-04",
+     "px": 92.46,
+     "outlay": 275993
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-11",
+     "px": 200.55,
+     "outlay": 308646
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G09",
+   "equity": 1068288,
+   "open": [
+    {
+     "ticker": "ETEL",
+     "entry": "2026-11-18",
+     "px": 142.66,
+     "outlay": 107708
+    },
+    {
+     "ticker": "GIHD",
+     "entry": "2026-11-10",
+     "px": 54.84,
+     "outlay": 110393
+    },
+    {
+     "ticker": "SMFR",
+     "entry": "2026-11-09",
+     "px": 222.64,
+     "outlay": 109094
+    },
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-08",
+     "px": 94.9,
+     "outlay": 108850
+    },
+    {
+     "ticker": "SDTI",
+     "entry": "2026-11-05",
+     "px": 88.11,
+     "outlay": 106261
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-05",
+     "px": 317.51,
+     "outlay": 106366
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-01",
+     "px": 31.91,
+     "outlay": 106643
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 107604
+    },
+    {
+     "ticker": "AIHC",
+     "entry": "2026-10-05",
+     "px": 0.814,
+     "outlay": 121500
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G10",
+   "equity": 1436192,
+   "open": [
+    {
+     "ticker": "DOMT",
+     "entry": "2026-11-25",
+     "px": 24.89,
+     "outlay": 139135
+    },
+    {
+     "ticker": "EFID",
+     "entry": "2026-11-11",
+     "px": 19.95,
+     "outlay": 144857
+    },
+    {
+     "ticker": "CIRA",
+     "entry": "2026-11-11",
+     "px": 39.59,
+     "outlay": 144939
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-10",
+     "px": 32.66,
+     "outlay": 141222
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-09",
+     "px": 386.92,
+     "outlay": 140065
+    },
+    {
+     "ticker": "SDTI",
+     "entry": "2026-11-05",
+     "px": 88.11,
+     "outlay": 137011
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-11-01",
+     "px": 35.85,
+     "outlay": 134832
+    },
+    {
+     "ticker": "AIHC",
+     "entry": "2026-10-12",
+     "px": 0.844,
+     "outlay": 153616
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-07",
+     "px": 197.14,
+     "outlay": 157712
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G11",
+   "equity": 872072,
+   "open": [
+    {
+     "ticker": "KABO",
+     "entry": "2026-11-25",
+     "px": 7.79,
+     "outlay": 86103
+    },
+    {
+     "ticker": "MOSC",
+     "entry": "2026-11-24",
+     "px": 286.42,
+     "outlay": 86212
+    },
+    {
+     "ticker": "HRHO",
+     "entry": "2026-11-23",
+     "px": 25.81,
+     "outlay": 85715
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2026-11-09",
+     "px": 386.92,
+     "outlay": 85896
+    },
+    {
+     "ticker": "ETRS",
+     "entry": "2026-11-08",
+     "px": 10.93,
+     "outlay": 85341
+    },
+    {
+     "ticker": "EFID",
+     "entry": "2026-11-08",
+     "px": 19.6,
+     "outlay": 85397
+    },
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-05",
+     "px": 94.97,
+     "outlay": 83574
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-11-01",
+     "px": 35.85,
+     "outlay": 82670
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-06",
+     "px": 198.43,
+     "outlay": 94056
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G11b",
+   "equity": 893552,
+   "open": [
+    {
+     "ticker": "UBEE",
+     "entry": "2026-11-26",
+     "px": 16.65,
+     "outlay": 88728
+    },
+    {
+     "ticker": "KABO",
+     "entry": "2026-11-25",
+     "px": 7.79,
+     "outlay": 88572
+    },
+    {
+     "ticker": "MOSC",
+     "entry": "2026-11-24",
+     "px": 286.42,
+     "outlay": 88504
+    },
+    {
+     "ticker": "HRHO",
+     "entry": "2026-11-23",
+     "px": 25.81,
+     "outlay": 87702
+    },
+    {
+     "ticker": "EFID",
+     "entry": "2026-11-08",
+     "px": 19.6,
+     "outlay": 87886
+    },
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-05",
+     "px": 94.97,
+     "outlay": 85948
+    },
+    {
+     "ticker": "CANA",
+     "entry": "2026-11-01",
+     "px": 31.91,
+     "outlay": 86476
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 86861
+    },
+    {
+     "ticker": "AJWA",
+     "entry": "2026-10-06",
+     "px": 198.43,
+     "outlay": 97628
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G01k",
+   "equity": 1017583,
+   "open": [
+    {
+     "ticker": "EFID",
+     "entry": "2026-11-05",
+     "px": 18.9,
+     "outlay": 100907
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 91662
+    },
+    {
+     "ticker": "FNAR",
+     "entry": "2026-09-02",
+     "px": 14.41,
+     "outlay": 97585
+    },
+    {
+     "ticker": "CAED",
+     "entry": "2025-06-19",
+     "px": 31.67,
+     "outlay": 24671
+    },
+    {
+     "ticker": "TANM",
+     "entry": "2024-07-17",
+     "px": 2.5,
+     "outlay": 21165
+    },
+    {
+     "ticker": "CPCI",
+     "entry": "2024-07-10",
+     "px": 70.21,
+     "outlay": 16008
+    },
+    {
+     "ticker": "SMFR",
+     "entry": "2023-06-06",
+     "px": 19.01,
+     "outlay": 14486
+    },
+    {
+     "ticker": "SMFR",
+     "entry": "2022-10-19",
+     "px": 12.94,
+     "outlay": 13173
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G06k",
+   "equity": 1209875,
+   "open": [
+    {
+     "ticker": "GTWL",
+     "entry": "2025-10-06",
+     "px": 13.24,
+     "outlay": 44235
+    },
+    {
+     "ticker": "OCDI",
+     "entry": "2026-12-06",
+     "px": 25.36,
+     "outlay": 121348
+    },
+    {
+     "ticker": "AMOC",
+     "entry": "2026-11-01",
+     "px": 14.38,
+     "outlay": 115817
+    },
+    {
+     "ticker": "LCSW",
+     "entry": "2026-10-29",
+     "px": 36.65,
+     "outlay": 115814
+    },
+    {
+     "ticker": "ALCN",
+     "entry": "2026-10-22",
+     "px": 32.93,
+     "outlay": 117889
+    },
+    {
+     "ticker": "MICH",
+     "entry": "2026-09-27",
+     "px": 45.34,
+     "outlay": 145813
+    },
+    {
+     "ticker": "WCDF",
+     "entry": "2025-04-15",
+     "px": 321.57,
+     "outlay": 12863
+    },
+    {
+     "ticker": "CPCI",
+     "entry": "2025-02-17",
+     "px": 108.32,
+     "outlay": 22964
+    },
+    {
+     "ticker": "NARE",
+     "entry": "2024-05-15",
+     "px": 4.13,
+     "outlay": 40272
+    },
+    {
+     "ticker": "TALM",
+     "entry": "2024-05-08",
+     "px": 7.4,
+     "outlay": 42380
+    },
+    {
+     "ticker": "NARE",
+     "entry": "2024-05-08",
+     "px": 4.13,
+     "outlay": 40268
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G09k",
+   "equity": 1362828,
+   "open": [
+    {
+     "ticker": "SCEM",
+     "entry": "2026-11-08",
+     "px": 94.9,
+     "outlay": 137605
+    },
+    {
+     "ticker": "RUBX",
+     "entry": "2025-11-23",
+     "px": 9.85,
+     "outlay": 107798
+    },
+    {
+     "ticker": "OBRI",
+     "entry": "2025-11-20",
+     "px": 20.59,
+     "outlay": 106944
+    },
+    {
+     "ticker": "HELI",
+     "entry": "2025-11-18",
+     "px": 3.57,
+     "outlay": 106793
+    },
+    {
+     "ticker": "WCDF",
+     "entry": "2025-04-03",
+     "px": 324.16,
+     "outlay": 12642
+    },
+    {
+     "ticker": "SMFR",
+     "entry": "2023-03-13",
+     "px": 16.29,
+     "outlay": 17528
+    },
+    {
+     "ticker": "MBEG",
+     "entry": "2022-06-09",
+     "px": 0.824,
+     "outlay": 15803
+    },
+    {
+     "ticker": "MIPH",
+     "entry": "2022-06-01",
+     "px": 150.51,
+     "outlay": 17911
+    },
+    {
+     "ticker": "EPCO",
+     "entry": "2022-02-16",
+     "px": 3.87,
+     "outlay": 23390
+    },
+    {
+     "ticker": "RUBX",
+     "entry": "2021-10-10",
+     "px": 5.13,
+     "outlay": 14554
+    }
+   ],
+   "entries": []
+  },
+  {
+   "group": "G10k",
+   "equity": 777041,
+   "open": [
+    {
+     "ticker": "CPCI",
+     "entry": "2025-06-30",
+     "px": 180.07,
+     "outlay": 26290
+    },
+    {
+     "ticker": "GSSC",
+     "entry": "2025-06-25",
+     "px": 316.06,
+     "outlay": 29394
+    },
+    {
+     "ticker": "BIOC",
+     "entry": "2024-12-12",
+     "px": 40.53,
+     "outlay": 29384
+    },
+    {
+     "ticker": "DTPP",
+     "entry": "2024-07-04",
+     "px": 8.9,
+     "outlay": 19028
+    },
+    {
+     "ticker": "EMFD",
+     "entry": "2024-06-24",
+     "px": 6.14,
+     "outlay": 21840
+    },
+    {
+     "ticker": "ETRS",
+     "entry": "2024-06-10",
+     "px": 4.07,
+     "outlay": 20928
+    },
+    {
+     "ticker": "CIRA",
+     "entry": "2024-05-08",
+     "px": 13.83,
+     "outlay": 22169
+    },
+    {
+     "ticker": "EGAS",
+     "entry": "2023-01-19",
+     "px": 26.16,
+     "outlay": 17763
+    },
+    {
+     "ticker": "EPCO",
+     "entry": "2023-01-18",
+     "px": 3.33,
+     "outlay": 17676
+    },
+    {
+     "ticker": "MPCO",
+     "entry": "2022-03-02",
+     "px": 0.64,
+     "outlay": 14886
+    }
+   ],
+   "entries": []
+  }
+ ]
+}

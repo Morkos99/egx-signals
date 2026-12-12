@@ -1,0 +1,62 @@
+// Daily EGX price pull with cross-check.
+// Primary: Arab Finance marketwatch API. Cross-check: Mubasher only. TradingView is excluded.
+import fs from 'fs';
+import { execFileSync } from 'child_process';
+
+const UNIV = '/mnt/archil/buffy/work/egx-instinct/prices-eaa362b7.csv';
+const OUTDIR = '/mnt/archil/buffy/work/egx-instinct/live/days';
+fs.mkdirSync(OUTDIR, { recursive: true });
+
+const universe = new Set();
+for (const line of fs.readFileSync(UNIV, 'utf8').trim().split('\n').slice(1)) {
+  const t = line.split(',')[1]; if (t) universe.add(t.trim().toUpperCase());
+}
+
+const curl = (args) => execFileSync('curl', ['-s', '--max-time', '45', '-H', 'User-Agent: Mozilla/5.0', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+
+// 1) Arab Finance: full market in one call
+const afRaw = JSON.parse(curl(['-H', 'Accept: application/json', 'https://www.arabfinance.com/api/Feed/marketwatch']));
+const af = new Map();
+for (const r of afRaw) {
+  const t = (r.Reuters || '').split('.')[0].trim().toUpperCase();
+  if (!t || !universe.has(t)) continue;
+  if (r.CLOSE_PRICE == null) continue;
+  af.set(t, { open: r.OPEN_PRICE, high: r.HIGH_PRICE, low: r.LOW_PRICE, close: r.CLOSE_PRICE, vol: r.TOTAL_VOLUME ?? null, val: r.TOTAL_VALUE ?? null, prev: r.PREVIOUS_CLOSE ?? null, raw: r });
+}
+
+// 2) TradingView is NOT used. Its EGX prices are pre-auction and do not match the official close
+//    (owner's rule, 11 Dec 2026). It stays out of the pipeline entirely.
+//    Cross-check instead: Mubasher, on the rows that fail a sanity test.
+const suspicious = [];
+for (const [t, a] of af) {
+  const c = a.close, hi = a.high, lo = a.low, prev = a.prev;
+  if (!(c > 0)) { suspicious.push(t); continue; }
+  if (Number.isFinite(hi) && Number.isFinite(lo) && (c > hi * 1.001 || c < lo * 0.999)) { suspicious.push(t); continue; }
+  if (Number.isFinite(prev) && prev > 0 && Math.abs(c / prev - 1) > 0.15) suspicious.push(t);
+}
+const mub = new Map();
+for (const t of suspicious.slice(0, 60)) {
+  try {
+    const h = curl([`https://english.mubasher.info/markets/EGX/stocks/${t}`]);
+    const m = h.match(/"date":"(\d{4}-\d{2}-\d{2})","close":([0-9.]+)/);
+    if (m) mub.set(t, { date: m[1], close: +m[2] });
+  } catch {}
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const rows = [];
+for (const [t, a] of [...af].sort()) {
+  let status = 'ok', src = 'af';
+  if (suspicious.includes(t)) {
+    const m = mub.get(t);
+    if (m && Math.abs(m.close - a.close) <= 0.011) { status = 'ok-mubasher'; }
+    else if (m) { status = 'FLAG-mubasher'; }
+    else { status = 'FLAG-nosanity'; }
+  }
+  rows.push([today, t, a.open, a.high, a.low, a.close, a.vol ?? '', a.val ?? '', src, status].join(','));
+}
+const file = `${OUTDIR}/${today}.csv`;
+fs.writeFileSync(file, 'date,ticker,open,high,low,close,volume,value,source,status\n' + rows.join('\n') + '\n');
+const flagged = rows.filter(r => r.includes('FLAG'));
+console.log(`date ${today} | af ${af.size} | suspicious ${suspicious.length} | flagged ${flagged.length} | file ${file}`);
+if (flagged.length) console.log(flagged.join('\n'));

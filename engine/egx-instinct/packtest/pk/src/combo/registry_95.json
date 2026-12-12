@@ -1,0 +1,2543 @@
+{
+ "generated": "2026-12-06T23:38:37.566Z",
+ "counted_keys": 95,
+ "with_port": 140,
+ "without_port": 0,
+ "composition": {
+  "counted_81": 81,
+  "bbpt_ami": 2,
+  "tv18": 14
+ },
+ "note": "Settings = the defaults compiled into each port (his file defaults), or for unported keys the numeric input defaults of the Pine source. Boolean/colour/string inputs are not listed.",
+ "entries": [
+  {
+   "n": 1,
+   "key": "adst",
+   "name": "Adaptive Decycler Supertrend",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/52.txt",
+   "port": "src/ports/p_adst.mjs",
+   "settings": {
+    "effLen": 10,
+    "rmsLen": 20,
+    "upMult": 2,
+    "dnMult": 2.6
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 61.3,
+    "avgFlips": 17.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 2,
+   "key": "adxdi",
+   "name": "ADX+DI",
+   "family": "momentum",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/69.txt",
+   "port": "src/ports/p_adxdi.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 35.6,
+    "avgFlips": 40,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 3,
+   "key": "amts",
+   "name": "AMTS Pro",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/63.txt",
+   "port": "src/ports/p_amts.mjs",
+   "settings": {
+    "buy": 30,
+    "sell": -30,
+    "stDailyPeriod": 10,
+    "stDailyMult": 3,
+    "st4HPeriod": 7,
+    "st4HMult": 3,
+    "st1HPeriod": 7,
+    "st1HMult": 3,
+    "rfPeriod": 100,
+    "rfMult": 3,
+    "conv": 9,
+    "base": 26,
+    "andeanPeriod": 50,
+    "andeanSignal": 9,
+    "rsiLen": 14,
+    "macdFast": 12,
+    "macdSlow": 26,
+    "macdSig": 9,
+    "stochLen": 14,
+    "stochK": 3,
+    "stochD": 3,
+    "cciLen": 20,
+    "mfiLen": 14,
+    "obvLen": 20,
+    "cmfLen": 20,
+    "vwapLen": 20,
+    "emaFast": 20,
+    "emaMid": 50,
+    "emaSlow": 200,
+    "hmaLen": 21,
+    "sma1": 10,
+    "sma2": 20,
+    "sma3": 50,
+    "fastEMA1": 3,
+    "fastEMA2": 5,
+    "diLen": 14,
+    "trixLen": 18,
+    "aroonLen": 14,
+    "psarStart": 0.02,
+    "psarInc": 0.02,
+    "psarMax": 0.2,
+    "bbLen": 20,
+    "bbMult": 2,
+    "keltLen": 20,
+    "keltMult": 2,
+    "donLen": 20,
+    "atrLen": 14,
+    "volLen": 20,
+    "rsiOB": 70,
+    "rsiOS": 30,
+    "adxTh": 25
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 4,
+   "key": "andean",
+   "name": "Andean Oscillator",
+   "family": "momentum",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/66.txt",
+   "port": "src/ports/p_andean.mjs",
+   "settings": {
+    "len": 50
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.1,
+    "avgFlips": 23.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 5,
+   "key": "ao",
+   "name": "Awesome Oscillator flip",
+   "family": "momentum",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/65.txt",
+   "port": "src/ports/p_ao.mjs",
+   "settings": {
+    "fast": 5,
+    "slow": 34
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 55.6,
+    "avgFlips": 30.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 6,
+   "key": "arrsi",
+   "name": "Advanced RSI Strategy",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/57.txt",
+   "port": "src/ports/p_arrsi.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 58,
+    "avgFlips": 39.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 7,
+   "key": "asrz",
+   "name": "Adaptive S/R Zones",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/14.txt",
+   "port": "src/ports/p_asrz.mjs",
+   "settings": {
+    "len": 5,
+    "ttl": 300
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.1,
+    "avgFlips": 16.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 8,
+   "key": "atf",
+   "name": "Adaptive Trend Flow (QuantAlgo)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/39.txt",
+   "port": "src/ports/p_atf.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.9,
+    "avgFlips": 19.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 9,
+   "key": "atrch",
+   "name": "ATR Trend Channel",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/53.txt",
+   "port": "src/ports/p_atrch.mjs",
+   "settings": {
+    "len": 100,
+    "mult": 2.5
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 53.4,
+    "avgFlips": 19.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 10,
+   "key": "atrzl",
+   "name": "ATR ZLEMA (QuantAlgo)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/18.txt",
+   "port": "src/ports/p_atrzl.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.3,
+    "avgFlips": 12.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 11,
+   "key": "bayes",
+   "name": "Bayesian Trend (ChartPrime)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/49.txt",
+   "port": "src/ports/p_bayes.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 66.2,
+    "avgFlips": 26.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 12,
+   "key": "blackflag",
+   "name": "Blackflag FTS",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/51.txt",
+   "port": "src/ports/p_blackflag.mjs",
+   "settings": {
+    "atrPeriod": 28,
+    "atrFactor": 5
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 55.2,
+    "avgFlips": 10.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 13,
+   "key": "brk",
+   "name": "Breakout Strategy (Buy & Exit Only)",
+   "family": "breakout",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/44.txt",
+   "port": "src/ports/p_brk.mjs",
+   "settings": {
+    "L": 20,
+    "buf": 0.1,
+    "atrP": 14
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 56,
+    "avgFlips": 17.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 14,
+   "key": "cdst",
+   "name": "Concept Dual SuperTrend",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/23.txt",
+   "port": "src/ports/p_cdst.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 55.4,
+    "avgFlips": 19.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 15,
+   "key": "cmbtf",
+   "name": "Combo + TrendFilter",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/42.txt",
+   "port": "src/ports/p_cmbtf.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 56.7,
+    "avgFlips": 30.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 16,
+   "key": "ctiv3",
+   "name": "Comprehensive Trading Indicator V3",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/6.txt",
+   "port": "src/ports/p_ctiv3.mjs",
+   "settings": {
+    "per": 100,
+    "mult": 4
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 54.7,
+    "avgFlips": 16.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 17,
+   "key": "cts",
+   "name": "CTS V4",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/64.txt",
+   "port": "src/ports/p_cts.mjs",
+   "settings": {
+    "stDailyPeriod": 10,
+    "stDailyMult": 3,
+    "st4HPeriod": 7,
+    "st4HMult": 3,
+    "st1HPeriod": 7,
+    "st1HMult": 3,
+    "st15MPeriod": 7,
+    "st15MMult": 3,
+    "rsiLength": 14,
+    "emaFast": 20,
+    "emaMid": 50,
+    "entryThreshold": 35,
+    "exitThreshold": -15,
+    "choppyADX": 20,
+    "volMultiplier": 2,
+    "minTrendAlign": 2
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 18,
+   "key": "cts3",
+   "name": "CTS V3",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/62.txt",
+   "port": "src/ports/p_cts3.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 19,
+   "key": "dcmid",
+   "name": "Donchian channels",
+   "family": "breakout",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/17.txt",
+   "port": "src/ports/p_dcmid.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 56.7,
+    "avgFlips": 18.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 20,
+   "key": "dgt",
+   "name": "Technical Analyst by DGT",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/4.txt",
+   "port": "src/ports/p_dgt.mjs",
+   "settings": {
+    "fast": 20,
+    "slow": 200,
+    "diLen": 14,
+    "adxLen": 14,
+    "strongTrend": 25,
+    "weakTrend": 17,
+    "disp": 26,
+    "stMult1": 2,
+    "stLen1": 14,
+    "stMult2": 3,
+    "stLen2": 14,
+    "rsiLen": 14,
+    "rsiOB": 70,
+    "rsiOS": 30,
+    "stochK": 14,
+    "stochSmooth": 3,
+    "stochD": 3,
+    "stochOB": 80,
+    "stochOS": 20,
+    "macdFast": 12,
+    "macdSlow": 26,
+    "macdSig": 9,
+    "bbpLen": 13
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 21,
+   "key": "diyrf",
+   "name": "DIY Custom Strategy Builder (Range Filter)",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/29.txt",
+   "port": "src/ports/p_diyrf.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 52.4,
+    "avgFlips": 27.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 22,
+   "key": "drz",
+   "name": "Delta Reaction Zones",
+   "family": "volume",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/22.txt",
+   "port": "src/ports/p_drz.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 59.3,
+    "avgFlips": 10.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 23,
+   "key": "frama",
+   "name": "FRAMA Channel Strategy",
+   "family": "ma",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/12.txt",
+   "port": "src/ports/p_frama.mjs",
+   "settings": {
+    "len": 26,
+    "distance": 1.5
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 51.9,
+    "avgFlips": 15.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 24,
+   "key": "freealgo",
+   "name": "FREE ALGOs AI Signals",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/21.txt",
+   "port": "src/ports/p_freealgo.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.3,
+    "avgFlips": 11,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 25,
+   "key": "fvgob",
+   "name": "FVG OrderBlocks (BigBeluga)",
+   "family": "structure",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_fvgob.mjs",
+   "settings": {
+    "filter": 0.5,
+    "atr": 200
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 76.4,
+    "avgFlips": 23,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 26,
+   "key": "fvgvp",
+   "name": "FVG Volume Profile (ChartPrime)",
+   "family": "volume",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/15.txt",
+   "port": "src/ports/p_fvgvp.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 42.5,
+    "avgFlips": 33,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 27,
+   "key": "ivt",
+   "name": "Institutional Volume Trend",
+   "family": "volume",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/36.txt",
+   "port": "src/ports/p_ivt.mjs",
+   "settings": {
+    "len": 14,
+    "mult": 2
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 54.7,
+    "avgFlips": 33.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 28,
+   "key": "kama",
+   "name": "Q KAMA Clarity Trend",
+   "family": "ma",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/26.txt",
+   "port": "src/ports/p_kama.mjs",
+   "settings": {
+    "gLen": 4,
+    "sigma": 2,
+    "kamaLen": 45,
+    "atrLen": 14,
+    "mult": 1.5
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 55.1,
+    "avgFlips": 16.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 29,
+   "key": "lnl",
+   "name": "LNL Trend System",
+   "family": "trend",
+   "origin": "engine port",
+   "source": null,
+   "port": "src/ports/p_lnl.mjs",
+   "settings": {
+    "k1": 1.2,
+    "k2": 1
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 30,
+   "key": "loken",
+   "name": "LOKEN BULLISH MCDX v2.2",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/68.txt",
+   "port": "src/ports/p_loken.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 63.5,
+    "avgFlips": 2.2,
+    "flag": "LOW-FLIP"
+   }
+  },
+  {
+   "n": 31,
+   "key": "ltm",
+   "name": "Liquidity Trail Matrix",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/50.txt",
+   "port": "src/ports/p_ltm.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 60.4,
+    "avgFlips": 7,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 32,
+   "key": "macd4c",
+   "name": "MACD 4C",
+   "family": "momentum",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_macd4c.mjs",
+   "settings": {
+    "f": 12,
+    "s": 26
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.1,
+    "avgFlips": 24.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 33,
+   "key": "mas15",
+   "name": "15 MAs fan alignment",
+   "family": "ma",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/28.txt",
+   "port": "src/ports/p_mas15.mjs",
+   "settings": {
+    "lens": [
+     10,
+     20,
+     30,
+     50,
+     100
+    ]
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 24.2,
+    "avgFlips": 25.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 34,
+   "key": "mast",
+   "name": "MAST Trend (supertrend 3,10)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/19.txt",
+   "port": "src/ports/p_mast.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 55.2,
+    "avgFlips": 19.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 35,
+   "key": "mgsig",
+   "name": "MG signal",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/31.txt",
+   "port": "src/ports/p_mgsig.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 56.3,
+    "avgFlips": 45.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 36,
+   "key": "morkst",
+   "name": "the owner System + RSI SuperTrend",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/5.txt",
+   "port": "src/ports/p_morkst.mjs",
+   "settings": {
+    "rfPer": 100,
+    "rfMult": 4
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 29.1,
+    "avgFlips": 18.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 37,
+   "key": "morksys",
+   "name": "Updated the owner System",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/7.txt",
+   "port": "src/ports/p_morksys.mjs",
+   "settings": {
+    "rfPer": 100,
+    "rfMult": 4
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 30.6,
+    "avgFlips": 18.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 38,
+   "key": "mso",
+   "name": "Market Structure Oscillator (LuxAlgo)",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/54.txt",
+   "port": "src/ports/p_mso.mjs",
+   "settings": {
+    "weights": [
+     1,
+     3,
+     2
+    ],
+    "smooth": 4
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.6,
+    "avgFlips": 33.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 39,
+   "key": "mts",
+   "name": "Madrid Trend Squeeze",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/67.txt",
+   "port": "src/ports/p_mts.mjs",
+   "settings": {
+    "len": 34
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.8,
+    "avgFlips": 64.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 40,
+   "key": "obbrk",
+   "name": "Breaker Blocks (LuxAlgo)",
+   "family": "structure",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_obbrk.mjs",
+   "settings": {
+    "len": 10
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 75.1,
+    "avgFlips": 14,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 41,
+   "key": "obsonar",
+   "name": "OrderBlocks Sonarlab",
+   "family": "structure",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_obsonar.mjs",
+   "settings": {
+    "sens": 0.28
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 62.5,
+    "avgFlips": 56.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 42,
+   "key": "obvd",
+   "name": "OB Volume Delta 3D",
+   "family": "volume",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/24.txt",
+   "port": "src/ports/p_obvd.mjs",
+   "settings": {
+    "swingLen": 5
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 55.8,
+    "avgFlips": 16.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 43,
+   "key": "obvfc",
+   "name": "Orderblocks Volumized (FluxCharts)",
+   "family": "structure",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_obvfc.mjs",
+   "settings": {
+    "len": 10
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 74.6,
+    "avgFlips": 14.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 44,
+   "key": "pac",
+   "name": "Price Action Concepts (LuxAlgo)",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/2.txt",
+   "port": "src/ports/p_pac.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 61.9,
+    "avgFlips": 1.8,
+    "flag": "LOW-FLIP"
+   }
+  },
+  {
+   "n": 45,
+   "key": "pactv",
+   "name": "Price Action Concepts (TV defaults)",
+   "family": "structure",
+   "origin": "byte-identical to pac",
+   "source": null,
+   "port": "src/ports/p_pactv.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 61.9,
+    "avgFlips": 1.8,
+    "flag": "LOW-FLIP"
+   }
+  },
+  {
+   "n": 46,
+   "key": "psar",
+   "name": "Parabolic SAR",
+   "family": "trend",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_psar.mjs",
+   "settings": {
+    "af": 0.02,
+    "mx": 0.2
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 53.7,
+    "avgFlips": 60.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 47,
+   "key": "radar60",
+   "name": "EGX Radar composite (60)",
+   "family": "radar",
+   "origin": "Instinct-built, from radar cache",
+   "source": null,
+   "port": "src/ports/p_radar60.mjs",
+   "settings": {
+    "from": "2022-01-01"
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 48,
+   "key": "radarM",
+   "name": "EGX Radar — momentum lane",
+   "family": "radar",
+   "origin": "Instinct-built radar lane",
+   "source": null,
+   "port": "src/ports/p_radarM.mjs",
+   "settings": {
+    "from": "2022-01-01",
+    "enter": 60,
+    "exit": 40
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 49,
+   "key": "radarS",
+   "name": "EGX Radar — structure lane",
+   "family": "radar",
+   "origin": "Instinct-built radar lane",
+   "source": null,
+   "port": "src/ports/p_radarS.mjs",
+   "settings": {
+    "from": "2022-01-01",
+    "enter": 65,
+    "exit": 35
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 50,
+   "key": "radarT",
+   "name": "EGX Radar — trend lane",
+   "family": "radar",
+   "origin": "Instinct-built radar lane",
+   "source": null,
+   "port": "src/ports/p_radarT.mjs",
+   "settings": {
+    "from": "2022-01-01",
+    "enter": 65,
+    "exit": 35
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 51,
+   "key": "radarVl",
+   "name": "EGX Radar — volatility lane",
+   "family": "radar",
+   "origin": "Instinct-built radar lane",
+   "source": null,
+   "port": "src/ports/p_radarVl.mjs",
+   "settings": {
+    "from": "2022-01-01",
+    "enter": 65,
+    "exit": 35
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 52,
+   "key": "rar",
+   "name": "Rainbow Adaptive RSI",
+   "family": "momentum",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/61.txt",
+   "port": "src/ports/p_rar.mjs",
+   "settings": {
+    "len": 15,
+    "power": 1
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 58.7,
+    "avgFlips": 19.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 53,
+   "key": "rf",
+   "name": "Range Filter",
+   "family": "trend",
+   "origin": "engine port",
+   "source": null,
+   "port": "src/ports/p_rf.mjs",
+   "settings": {
+    "per": 100,
+    "mult": 4
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 54,
+   "key": "robz",
+   "name": "Ranked Order Block Zones",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/45.txt",
+   "port": "src/ports/p_robz.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 31.6,
+    "avgFlips": 21.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 55,
+   "key": "rti",
+   "name": "Relative Trend Index (Zeiierman)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/58.txt",
+   "port": "src/ports/p_rti.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 58.6,
+    "avgFlips": 38,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 56,
+   "key": "rtx",
+   "name": "%R Trend Exhaustion",
+   "family": "momentum",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/55.txt",
+   "port": "src/ports/p_rtx.mjs",
+   "settings": {
+    "fastLen": 21,
+    "fastSmooth": 7,
+    "slowLen": 112,
+    "slowSmooth": 3,
+    "threshold": 20
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 61.8,
+    "avgFlips": 2.6,
+    "flag": "LOW-FLIP"
+   }
+  },
+  {
+   "n": 57,
+   "key": "scalp",
+   "name": "Scalping PullBack Tool R1.1",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/34.txt",
+   "port": "src/ports/p_scalp.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 25.5,
+    "avgFlips": 19.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 58,
+   "key": "scm",
+   "name": "Step Channel Momentum (ChartPrime)",
+   "family": "momentum",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/38.txt",
+   "port": "src/ports/p_scm.mjs",
+   "settings": {
+    "len": 3,
+    "mult": 0.6,
+    "atrLen": 200
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 51.9,
+    "avgFlips": 43.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 59,
+   "key": "sma150",
+   "name": "SMA 150",
+   "family": "ma",
+   "origin": "Instinct-built (DESIGN A)",
+   "source": null,
+   "port": "src/ports/p_sma150.mjs",
+   "settings": {
+    "len": 150
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 59.1,
+    "avgFlips": 29.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 60,
+   "key": "smc",
+   "name": "Smart Money Concepts (LuxAlgo)",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/41.txt",
+   "port": "src/ports/p_smc.mjs",
+   "settings": {
+    "len": 50
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 61.9,
+    "avgFlips": 1.8,
+    "flag": "LOW-FLIP"
+   }
+  },
+  {
+   "n": 61,
+   "key": "smctl",
+   "name": "SMC AND TRENDLINE",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/20.txt",
+   "port": "src/ports/p_smctl.mjs",
+   "settings": {
+    "len": 30
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 62.3,
+    "avgFlips": 3,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 62,
+   "key": "smsg",
+   "name": "Smart Money Structure GainzAlgo",
+   "family": "structure",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/37.txt",
+   "port": "src/ports/p_smsg.mjs",
+   "settings": {
+    "pivotLength": 5,
+    "minSignalDistance": 5,
+    "momThresholdBase": 0.01,
+    "volLong": 50,
+    "volShort": 5,
+    "breakout": 5,
+    "higherTf": "t5",
+    "lowerTf": "t5",
+    "restrictTf": "t5"
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 85.2,
+    "avgFlips": 0,
+    "flag": "LOW-FLIP"
+   }
+  },
+  {
+   "n": 63,
+   "key": "stai",
+   "name": "SuperTrend AI clustering (LuxAlgo)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/63.txt",
+   "port": "src/ports/p_stai.mjs",
+   "settings": {
+    "atrLen": 10,
+    "minMult": 1,
+    "maxMult": 5,
+    "step": 0.5,
+    "perfAlpha": 10,
+    "maxIter": 100
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 57.5,
+    "avgFlips": 41,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 64,
+   "key": "stc",
+   "name": "Schaff Trend Cycle",
+   "family": "momentum",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/60.txt",
+   "port": "src/ports/p_stc.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 48.8,
+    "avgFlips": 22.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 65,
+   "key": "trendmagic",
+   "name": "Trend Magic",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/46.txt",
+   "port": "src/ports/p_trendmagic.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 56.9,
+    "avgFlips": 20,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 66,
+   "key": "triple",
+   "name": "The Triple Strategy",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/10.txt",
+   "port": "src/ports/p_triple.mjs",
+   "settings": {
+    "aaLen": 50,
+    "aaMult": "1.1 }",
+    "cpLen": 15
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 55,
+    "avgFlips": 22.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 67,
+   "key": "tsc",
+   "name": "Trend Step Channel (BigBeluga)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/33.txt",
+   "port": "src/ports/p_tsc.mjs",
+   "settings": {
+    "width": 2,
+    "warmup": 300
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 51,
+    "avgFlips": 29.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 68,
+   "key": "ultmork",
+   "name": "RF+MA/ICH/RSI+Fib/Gann Ultimate",
+   "family": "strategy",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/8.txt",
+   "port": "src/ports/p_ultmork.mjs",
+   "settings": {
+    "rfPer": 100,
+    "rfMult": 4
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 28.8,
+    "avgFlips": 19.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 69,
+   "key": "utlr",
+   "name": "UT Bot + LinReg",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/25.txt",
+   "port": "src/ports/p_utlr.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 53.8,
+    "avgFlips": 48.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 70,
+   "key": "vcf",
+   "name": "Volume Channel Flow",
+   "family": "volume",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/30.txt",
+   "port": "src/ports/p_vcf.mjs",
+   "settings": {
+    "atrLen": 200,
+    "width": 3,
+    "seed": 201
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 52.4,
+    "avgFlips": 18.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 71,
+   "key": "vdpm",
+   "name": "VDPM Volume Delta Pivot Map",
+   "family": "volume",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/3.txt",
+   "port": "src/ports/p_vdpm.mjs",
+   "settings": {
+    "len": 5
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 56.4,
+    "avgFlips": 17.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 72,
+   "key": "vfi",
+   "name": "Volume Flow (LazyBear)",
+   "family": "volume",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_vfi.mjs",
+   "settings": {
+    "len": 130,
+    "coef": 0.2,
+    "vcoef": 2.5,
+    "sl": 5
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 47.8,
+    "avgFlips": 98.6,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 73,
+   "key": "vfvg",
+   "name": "Volumatic FVG (BigBeluga)",
+   "family": "volume",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/16.txt",
+   "port": "src/ports/p_vfvg.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 44.9,
+    "avgFlips": 73,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 74,
+   "key": "volob",
+   "name": "Volume Order Blocks (BigBeluga)",
+   "family": "volume",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_volob.mjs",
+   "settings": {
+    "len1": 5,
+    "len2": 18
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 79.6,
+    "avgFlips": 10,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 75,
+   "key": "wae",
+   "name": "Waddah Attar Explosion V3 (NHK)",
+   "family": "volume",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_wae.mjs",
+   "settings": {
+    "sens": 150,
+    "f": 20,
+    "s": 40,
+    "bl": 20,
+    "mult": 2
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 31.7,
+    "avgFlips": 104.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 76,
+   "key": "zlatr",
+   "name": "Zero-Lag ATR Trend (BackQuant)",
+   "family": "trend",
+   "origin": "TradingView pull",
+   "source": null,
+   "port": "src/ports/p_zlatr.mjs",
+   "settings": {
+    "len": 7,
+    "atr": 14,
+    "fac": 1.7
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 58.5,
+    "avgFlips": 25.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 77,
+   "key": "zlema",
+   "name": "ZLEMA14",
+   "family": "ma",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/40.txt",
+   "port": "src/ports/p_zlema.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 51.4,
+    "avgFlips": 148.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 78,
+   "key": "zlts",
+   "name": "Zero Lag Trend Signals",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/27.txt",
+   "port": "src/ports/p_zlts.mjs",
+   "settings": {
+    "len": 70,
+    "mult": 1.2
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 47.4,
+    "avgFlips": 19.2,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 79,
+   "key": "ztp",
+   "name": "Trend Pressure (Zeiierman)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/56.txt",
+   "port": "src/ports/p_ztp.mjs",
+   "settings": {
+    "fl": 21,
+    "pl": 9,
+    "ps": 7,
+    "sl": 55,
+    "ml": 120,
+    "ts": 5,
+    "db": 9,
+    "rm": 16,
+    "gw": 0.65,
+    "zn": 20,
+    "sn": 7
+   },
+   "settings_source": "port defaults",
+   "sanity": {
+    "avgLong": 59.1,
+    "avgFlips": 20.8,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 80,
+   "key": "bbpt",
+   "name": "Bull Bear Power Trend (Dreadblitz)",
+   "family": "momentum",
+   "origin": "TradingView pull (his copy)",
+   "source": "src/pine_sources/BBPT__Bull_Bear_Power_Trend__Dreadblitz-e80f17d5.txt",
+   "port": "src/ports/p_bbpt.mjs",
+   "settings": {
+    "len": 50,
+    "atr": 5
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 81,
+   "key": "ami",
+   "name": "Absolute Momentum Intensity v1.2 (ALifeToMake)",
+   "family": "momentum",
+   "origin": "TradingView pull (his copy)",
+   "source": "src/pine_sources/AMI__Absolute_Momentum_Intensity_v1.2__ALifeToMake-06ec29a5.txt",
+   "port": "src/ports/p_ami.mjs",
+   "settings": {
+    "contrast": 100,
+    "ma": 5
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 82,
+   "key": "pieki",
+   "name": "[Pieki Algo] Signals And Overlays | [V.2.0]",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/[Pieki Algo] Signals And Overlays | [V.2.0]__saved-copy-c80b1b61.txt",
+   "port": "src/ports/p_pieki.mjs",
+   "settings": {
+    "sigsensiviti": 4.238,
+    "trendtracersens": 2,
+    "revzonessens": 50,
+    "cloudsens": 1,
+    "trendlinesens": 14,
+    "smarttrailsens": 8,
+    "levelssr": 7,
+    "prd": 10,
+    "slrisk": 1,
+    "tp1risk": 1,
+    "tp2risk": 2,
+    "tp3risk": 3,
+    "volSen": 1.5,
+    "atrLen": 14,
+    "atrRisk": 2,
+    "volBandsSen": 5,
+    "barsLR": 35,
+    "lvlDistance": 1,
+    "lvlDecimals": 2,
+    "atrRisk1": 1,
+    "atrLen1": 14,
+    "MSTuner": 5
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 83,
+   "key": "ats",
+   "name": "Advanced Trading System",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Advanced Trading System__saved-copy-968230a5.txt",
+   "port": "src/ports/p_ats.mjs",
+   "settings": {
+    "riskPercent": 1.5,
+    "rewardRatio": 2.5,
+    "trailATRMult": 2.5,
+    "breakEvenATR": 1.5,
+    "minConfluence": 7,
+    "minVolumeMultiple": 1.5,
+    "vpResolution": 15,
+    "fvgMinGap": 0.5,
+    "maxFVGDisplay": 10,
+    "obMinBodyPercent": 60,
+    "obVolumeMultiple": 1.8,
+    "maxOBDisplay": 10,
+    "rsiLength": 14,
+    "adxLength": 14,
+    "macdFast": 12,
+    "macdSlow": 26,
+    "macdSignal": 9,
+    "atrLength": 14,
+    "atrStopMult": 2,
+    "emaFast": 21,
+    "emaSlow": 55,
+    "emaTrend": 200
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 84,
+   "key": "apex",
+   "name": "Apex Trend & Liquidity Master",
+   "family": "trend",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_sources/Apex_Trend_and_Liquidity_Master_v2.1__DarkPoolCrypto-8e609f69.txt",
+   "port": "src/ports/p_apex.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 85,
+   "key": "btm",
+   "name": "BTM",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/BTM__saved-copy-f5b16e96.txt",
+   "port": "src/ports/p_btm.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 86,
+   "key": "elte",
+   "name": "ELTE SMART",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/ELTE SMART__saved-copy-31438004.txt",
+   "port": "src/ports/p_elte.mjs",
+   "settings": {
+    "percTrailingSL": 1,
+    "periodSwings": 10,
+    "multTP1": 1,
+    "multTP2": 2,
+    "multTP3": 3,
+    "fastTrendCloudLen": 55,
+    "lenTrendChannel": 200,
+    "lineSrWidth": 2,
+    "lbPeriod": 10,
+    "lenCons": 5,
+    "box_test_delay": 3,
+    "box_fill_delay": 3,
+    "offset": 2,
+    "lookback": 100,
+    "levelNum": 100,
+    "levelWidth": 50
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 87,
+   "key": "gainz",
+   "name": "GainzAlgo V2 [Alpha]",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/GainzAlgo V2 [Alpha]__GainzAlgo-5dda470f.txt",
+   "port": "src/ports/p_gainz.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 88,
+   "key": "profitm",
+   "name": "Indicator [Profit Machine + Buy Sell]",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Indicator [Profit Machine + Buy Sell]__saved-copy-3efef542.txt",
+   "port": "src/ports/p_profitm.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 89,
+   "key": "infinity",
+   "name": "Infinity and Sniper by Leo",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Infinity and Sniper by Leo__saved-copy-3806bbd7.txt",
+   "port": "src/ports/p_infinity.mjs",
+   "settings": {
+    "sensitivity": 2,
+    "sensitivity1": 3,
+    "percentStop": 1,
+    "offsetSignal": 5,
+    "smooth1": 5,
+    "smooth2": 8,
+    "lineWidth": 1,
+    "lenEma1": 7,
+    "lenEma2": 21,
+    "lenEma3": 144,
+    "prdSwing": 10,
+    "lenRevBands": 30,
+    "i_pivothigh_len": 21,
+    "i_pivothigh_n": 7,
+    "i_pivotlow_len": 21,
+    "i_pivotlow_n": 7,
+    "i_htrend_width": 2,
+    "i_ltrend_width": 2,
+    "i_trend_extlen": 5,
+    "i_minrsi_len": 2,
+    "i_maxrsi_len": 22,
+    "i_grid_x": 100,
+    "i_fibline_widths": 1,
+    "i_alerts_high_trend_trigger_pct": 0.15,
+    "i_alerts_low_trend_trigger_pct": 0.15
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 90,
+   "key": "joker",
+   "name": "Joker [LuxAlgo]",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Joker [LuxAlgo]__saved-copy-4c4f99fe.txt",
+   "port": "src/ports/p_joker.mjs",
+   "settings": {
+    "sensitivity": 3.1,
+    "STuner": 25,
+    "MSTuner": 5,
+    "percTrailingSL": 1,
+    "multTP1": 1,
+    "multTP2": 2,
+    "multTP3": 3,
+    "periodSwings": 10
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 91,
+   "key": "sigch",
+   "name": "Signal Channel",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Signal Channel__saved-copy-74bb051d.txt",
+   "port": "src/ports/p_sigch.mjs",
+   "settings": {
+    "factor": 2.8,
+    "kel": 10
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 92,
+   "key": "supersu",
+   "name": "Super Setup v1.5",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Super Setup v1.5__saved-copy-7f6a540f.txt",
+   "port": "src/ports/p_supersu.mjs",
+   "settings": {
+    "atr_length": 14,
+    "atr_multiplier": 2.5
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 93,
+   "key": "utsv2",
+   "name": "Ultimate Trading System V2 (Fastest)",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Ultimate Trading System V2 (Fastest)__saved-copy-45a9966f.txt",
+   "port": "src/ports/p_utsv2.mjs",
+   "settings": {},
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 94,
+   "key": "ultra",
+   "name": "Ultra Algo",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Ultra Algo__saved-copy-0d7e9a9f.txt",
+   "port": "src/ports/p_ultra.mjs",
+   "settings": {
+    "p": 180,
+    "atrP": 155,
+    "mult": 2.1
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 95,
+   "key": "xpert",
+   "name": "Xpert Algo (v4.0)",
+   "family": "strategy",
+   "origin": "his 39 saved TV scripts (item 81)",
+   "source": "src/pine_saved/Xpert Algo (v4.0)__saved-copy-ce362641.txt",
+   "port": "src/ports/p_xpert.mjs",
+   "settings": {
+    "sensitivity": 2.4,
+    "STuner": 10,
+    "MSTuner": 8,
+    "percTrailingSL": 1,
+    "multTP1": 1,
+    "multTP2": 2,
+    "multTP3": 3,
+    "periodSwings": 10,
+    "zigzag_len": 9,
+    "fib_factor": 0.33,
+    "lenTrendChannel": 50
+   },
+   "settings_source": "port defaults",
+   "sanity": null
+  },
+  {
+   "n": 96,
+   "key": "emax_5_13",
+   "name": "EMA 5/13 cross",
+   "family": "trend",
+   "origin": "his decision 1:10 PM 2026-12-07",
+   "source": "src/backup/ind70/5.txt s519-520 (buy_cond3 ma1>ma2), 7.txt s442-443, 8.txt s380-381",
+   "port": "src/ports/p_emax_5_13.mjs",
+   "settings": {
+    "fast": 5,
+    "slow": 13
+   },
+   "settings_source": "his decision 1:10 PM",
+   "sanity": null
+  },
+  {
+   "n": 97,
+   "key": "emax_9_25",
+   "name": "EMA 9/25 cross",
+   "family": "trend",
+   "origin": "his decision 1:10 PM 2026-12-07",
+   "source": "src/backup/ind70/5.txt s519-520 (buy_cond3 ma1>ma2), 7.txt s442-443, 8.txt s380-381",
+   "port": "src/ports/p_emax_9_25.mjs",
+   "settings": {
+    "fast": 9,
+    "slow": 25
+   },
+   "settings_source": "his decision 1:10 PM",
+   "sanity": null
+  },
+  {
+   "n": 98,
+   "key": "emax_20_50",
+   "name": "EMA 20/50 cross",
+   "family": "trend",
+   "origin": "his decision 1:10 PM 2026-12-07",
+   "source": "src/backup/ind70/5.txt s519-520 (buy_cond3 ma1>ma2), 7.txt s442-443, 8.txt s380-381",
+   "port": "src/ports/p_emax_20_50.mjs",
+   "settings": {
+    "fast": 20,
+    "slow": 50
+   },
+   "settings_source": "his decision 1:10 PM",
+   "sanity": null
+  },
+  {
+   "n": 99,
+   "key": "emax_9_21",
+   "name": "EMA 9/21 cross",
+   "family": "trend",
+   "origin": "his decision 1:10 PM 2026-12-07",
+   "source": "src/backup/ind70/5.txt s519-520 (buy_cond3 ma1>ma2), 7.txt s442-443, 8.txt s380-381",
+   "port": "src/ports/p_emax_9_21.mjs",
+   "settings": {
+    "fast": 9,
+    "slow": 21
+   },
+   "settings_source": "his decision 1:10 PM",
+   "sanity": null
+  },
+  {
+   "n": 100,
+   "key": "emax_50_200",
+   "name": "EMA 50/200 cross",
+   "family": "trend",
+   "origin": "his decision 1:10 PM 2026-12-07",
+   "source": "src/backup/ind70/5.txt s519-520 (buy_cond3 ma1>ma2), 7.txt s442-443, 8.txt s380-381",
+   "port": "src/ports/p_emax_50_200.mjs",
+   "settings": {
+    "fast": 50,
+    "slow": 200
+   },
+   "settings_source": "his decision 1:10 PM",
+   "sanity": null
+  },
+  {
+   "n": 101,
+   "key": "emax_12_26",
+   "name": "EMA 12/26 cross",
+   "family": "trend",
+   "origin": "his decision 1:10 PM 2026-12-07",
+   "source": "src/backup/ind70/5.txt s519-520 (buy_cond3 ma1>ma2), 7.txt s442-443, 8.txt s380-381",
+   "port": "src/ports/p_emax_12_26.mjs",
+   "settings": {
+    "fast": 12,
+    "slow": 26
+   },
+   "settings_source": "his decision 1:10 PM",
+   "sanity": null
+  },
+  {
+   "n": 102,
+   "key": "rsi5070",
+   "name": "RSI 14 in 50-70",
+   "family": "momentum",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s137 (rsiBull = rsiVal > 50 and rsiVal < 70)",
+   "port": "src/ports/p_rsi5070.mjs",
+   "settings": {
+    "length": 14,
+    "lo": 50,
+    "hi": 70
+   },
+   "settings_source": "src/backup/ind70/64.txt s60 (rsiLength 14)",
+   "sanity": null
+  },
+  {
+   "n": 103,
+   "key": "macd12269",
+   "name": "MACD 12/26/9 above signal and histogram positive",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s142 (macdBull)",
+   "port": "src/ports/p_macd12269.mjs",
+   "settings": {
+    "fast": 12,
+    "slow": 26,
+    "signal": 9
+   },
+   "settings_source": "src/backup/ind70/64.txt s61-63 (12/26/9)",
+   "sanity": null
+  },
+  {
+   "n": 104,
+   "key": "stoch8020",
+   "name": "Stochastic 14/3/3, K above D under 80",
+   "family": "momentum",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s148 (stochBull)",
+   "port": "src/ports/p_stoch8020.mjs",
+   "settings": {
+    "length": 14,
+    "k": 3,
+    "d": 3,
+    "hi": 80
+   },
+   "settings_source": "src/backup/ind70/64.txt s64 (stochLength 14)",
+   "sanity": null
+  },
+  {
+   "n": 105,
+   "key": "mfi",
+   "name": "MFI 14 between 20 and 80 and rising",
+   "family": "volume",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s158 (mfiBull)",
+   "port": "src/ports/p_mfi.mjs",
+   "settings": {
+    "length": 14,
+    "lo": 20,
+    "hi": 80
+   },
+   "settings_source": "src/backup/ind70/64.txt s66 (mfiLength 14)",
+   "sanity": null
+  },
+  {
+   "n": 106,
+   "key": "willr",
+   "name": "Williams %R 14 above -80 and under -20",
+   "family": "momentum",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s163 (williamsBull)",
+   "port": "src/ports/p_willr.mjs",
+   "settings": {
+    "length": 14,
+    "lo": -80,
+    "hi": -20
+   },
+   "settings_source": "src/backup/ind70/64.txt s67 (williamsLength 14)",
+   "sanity": null
+  },
+  {
+   "n": 107,
+   "key": "fastema",
+   "name": "close above EMA 20",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s170 (emaFastBull)",
+   "port": "src/ports/p_fastema.mjs",
+   "settings": {
+    "length": 20
+   },
+   "settings_source": "src/backup/ind70/64.txt s70 (emaFast 20)",
+   "sanity": null
+  },
+  {
+   "n": 108,
+   "key": "hma21",
+   "name": "close above HMA 21 and HMA rising",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s177 (hmaBull); utsv2 s252 (hmaBullish)",
+   "port": "src/ports/p_hma21.mjs",
+   "settings": {
+    "length": 21
+   },
+   "settings_source": "src/backup/ind70/64.txt s73 (hmaLength 21)",
+   "sanity": null
+  },
+  {
+   "n": 109,
+   "key": "roc12",
+   "name": "ROC 12 positive and rising",
+   "family": "momentum",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved/Ultimate Trading System V2 s255 (rocBullish)",
+   "port": "src/ports/p_roc12.mjs",
+   "settings": {
+    "length": 12
+   },
+   "settings_source": "utsv2 s90 (rocLength 12)",
+   "sanity": null
+  },
+  {
+   "n": 110,
+   "key": "cmo14",
+   "name": "CMO 14 between 0 and 50",
+   "family": "momentum",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved/Ultimate Trading System V2 s262 (cmoBullish)",
+   "port": "src/ports/p_cmo14.mjs",
+   "settings": {
+    "length": 14,
+    "lo": 0,
+    "hi": 50
+   },
+   "settings_source": "utsv2 s91 (cmoLength 14)",
+   "sanity": null
+  },
+  {
+   "n": 111,
+   "key": "aroon14",
+   "name": "Aroon up above down and above 70",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved/Ultimate Trading System V2 s268 (aroonBullish)",
+   "port": "src/ports/p_aroon14.mjs",
+   "settings": {
+    "length": 14,
+    "hi": 70
+   },
+   "settings_source": "utsv2 s92 (aroonLength 14)",
+   "sanity": null
+  },
+  {
+   "n": 112,
+   "key": "rsi7070",
+   "name": "RSI 14 under 70",
+   "family": "momentum",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/5.txt s521 (buy_cond8 = rsi < rsi_overbought)",
+   "port": "src/ports/p_rsi7070.mjs",
+   "settings": {
+    "length": 14,
+    "hi": 70
+   },
+   "settings_source": "5.txt s51-52 (rsi_length 14, overbought 70)",
+   "sanity": null
+  },
+  {
+   "n": 113,
+   "key": "stoch_kd",
+   "name": "Stochastic 14/3/3, K above D",
+   "family": "momentum",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/4.txt s603-610 (stochK/stochD, bull on cross)",
+   "port": "src/ports/p_stoch_kd.mjs",
+   "settings": {
+    "k": 14,
+    "smooth": 3,
+    "d": 3
+   },
+   "settings_source": "4.txt s299-307 (14/3/3)",
+   "sanity": null
+  },
+  {
+   "n": 114,
+   "key": "dmiax",
+   "name": "DMI 14, DI+ >= DI- and ADX >= 25",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/4.txt s507 (dmiBull)",
+   "port": "src/ports/p_dmiax.mjs",
+   "settings": {
+    "length": 14,
+    "adxMin": 25
+   },
+   "settings_source": "4.txt s184/189/179 (diLength 14, strongTrend 25, smoothing 14)",
+   "sanity": null
+  },
+  {
+   "n": 115,
+   "key": "bbpb",
+   "name": "Bollinger 20/2, close above middle and under upper",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/62.txt s246 (bbBull)",
+   "port": "src/ports/p_bbpb.mjs",
+   "settings": {
+    "length": 20,
+    "mult": 2
+   },
+   "settings_source": "62.txt s86-87 (bbLength 20, bbMult 2)",
+   "sanity": null
+  },
+  {
+   "n": 116,
+   "key": "vwap20",
+   "name": "close above a rolling 20-bar VWAP",
+   "family": "volume",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/63.txt s566 (vwapBull)",
+   "port": "src/ports/p_vwap20.mjs",
+   "settings": {
+    "length": 20
+   },
+   "settings_source": "rolling 20 bars, same approximation as the amts port (item 66)",
+   "sanity": null
+  },
+  {
+   "n": 117,
+   "key": "keltner_st",
+   "name": "close above the Keltner basis (EMA 10)",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved/Ultimate Trading System V2 s213 (keltnerBullish)",
+   "port": "src/ports/p_keltner_st.mjs",
+   "settings": {
+    "length": 10,
+    "mult": 2
+   },
+   "settings_source": "key name: Keltner 10/2",
+   "sanity": null
+  },
+  {
+   "n": 118,
+   "key": "dgt_ma20_200",
+   "name": "SMA 20 above SMA 200 on close",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/4.txt s500-502 (golden/death cross alarm)",
+   "port": "src/ports/p_dgt_ma20_200.mjs",
+   "settings": {
+    "fast": 20,
+    "slow": 200
+   },
+   "settings_source": "4.txt s143-155 (maType SMA, fast 20, slow 200)",
+   "sanity": null
+  },
+  {
+   "n": 119,
+   "key": "mcginley",
+   "name": "close above the McGinley dynamic, 14",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/29.txt s1641-1647 (md_long = close > mg)",
+   "port": "src/ports/p_mcginley.mjs",
+   "settings": {
+    "length": 14
+   },
+   "settings_source": "29.txt s1641 (md_length 14)",
+   "sanity": null
+  },
+  {
+   "n": 120,
+   "key": "ema73050200",
+   "name": "EMA 7 above EMA 30 and EMA 50 above EMA 200",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/5.txt s519-520 (buy_cond3, buy_cond4)",
+   "port": "src/ports/p_ema73050200.mjs",
+   "settings": {
+    "l": [
+     7,
+     30,
+     50,
+     200
+    ]
+   },
+   "settings_source": "5.txt s39-44 (EMA, 7/30/50/200)",
+   "sanity": null
+  },
+  {
+   "n": 121,
+   "key": "vol_co_sma20",
+   "name": "volume above 1.5x its 20-bar average and the bar closed up",
+   "family": "volume",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s222-224 (volBull)",
+   "port": "src/ports/p_vol_co_sma20.mjs",
+   "settings": {
+    "length": 20,
+    "mult": 1.5
+   },
+   "settings_source": "64.txt s222-224 (sma 20, x1.5)",
+   "sanity": null
+  },
+  {
+   "n": 122,
+   "key": "st_10_3",
+   "name": "SuperTrend 10/3 bullish",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s135 (currentST = SuperTrend(10,3.0))",
+   "port": "src/ports/p_st_10_3.mjs",
+   "settings": {
+    "length": 10,
+    "mult": 3
+   },
+   "settings_source": "64.txt s56-57 (daily 10 / 3.0)",
+   "sanity": null
+  },
+  {
+   "n": 123,
+   "key": "st_7_3",
+   "name": "SuperTrend 7/3 bullish (4H line on daily bars, declared approximation)",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/64.txt s134 (fourHourST = SuperTrend(7,3.0,\"240\"))",
+   "port": "src/ports/p_st_7_3.mjs",
+   "settings": {
+    "length": 7,
+    "mult": 3,
+    "approx": "4H rebuilt on daily"
+   },
+   "settings_source": "64.txt s54-55 (7 / 3.0)",
+   "sanity": null
+  },
+  {
+   "n": 124,
+   "key": "dgt_st14_2_3",
+   "name": "Dual SuperTrend 14, price above both the 2x and the 3x line",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/4.txt s565-572 (bullST)",
+   "port": "src/ports/p_dgt_st14_2_3.mjs",
+   "settings": {
+    "length": 14,
+    "mults": [
+     2,
+     3
+    ]
+   },
+   "settings_source": "4.txt s238-255 (mult 2 and 3, length 14)",
+   "sanity": null
+  },
+  {
+   "n": 125,
+   "key": "triple_zlema",
+   "name": "ZLEMA 50 with a 1.1 ATR band, trend flag up on a cross above the band",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/10.txt s131-147 (aaZLEMA, aaBand, trend1)",
+   "port": "src/ports/p_triple_zlema.mjs",
+   "settings": {
+    "length": 50,
+    "mult": 1.1
+   },
+   "settings_source": "10.txt s132-133 (len 50, mult 1.1)",
+   "sanity": null
+  },
+  {
+   "n": 126,
+   "key": "triple_zlma",
+   "name": "Zero-Lag MA 15 crossing above its EMA 15, trend flag",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/10.txt s156-168 (cpEMA, cpZLMA, trend2)",
+   "port": "src/ports/p_triple_zlma.mjs",
+   "settings": {
+    "length": 15
+   },
+   "settings_source": "10.txt s159 (len 15)",
+   "sanity": null
+  },
+  {
+   "n": 127,
+   "key": "ats_ema2155200",
+   "name": "EMA 21 above 55 above 200 and price above all three (ats trend filter)",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved ats (Advanced Trading System) bullTrend, same code path as p_ats.mjs; item 207",
+   "port": "src/ports/p_ats_ema2155200.mjs",
+   "settings": {
+    "ema": [
+     21,
+     55,
+     200
+    ]
+   },
+   "settings_source": "ats defaults 21/55/200",
+   "sanity": null
+  },
+  {
+   "n": 128,
+   "key": "ats_volrise",
+   "name": "volume above the previous bar and that above the bar before it",
+   "family": "volume",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved ats vInc, same code path as p_ats.mjs; item 207",
+   "port": "src/ports/p_ats_volrise.mjs",
+   "settings": {
+    "bars": 3
+   },
+   "settings_source": "ats 3 rising bars",
+   "sanity": null
+  },
+  {
+   "n": 129,
+   "key": "ats_fvg",
+   "name": "price inside a live bullish FVG (gap > 0.5 stdev200, high volume), the script's sticky flag",
+   "family": "structure",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved ats nearBF, same code path as p_ats.mjs; item 207",
+   "port": "src/ports/p_ats_fvg.mjs",
+   "settings": {
+    "gap": 0.5,
+    "vol": 1.5
+   },
+   "settings_source": "ats fvgMinGap 0.5, minVolMult 1.5",
+   "sanity": null
+  },
+  {
+   "n": 130,
+   "key": "ats_ob",
+   "name": "price inside a live bullish order block (body > 60%, volume > 1.8x SMA20, reversal bar), sticky flag",
+   "family": "structure",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved ats nearBO, same code path as p_ats.mjs; item 207",
+   "port": "src/ports/p_ats_ob.mjs",
+   "settings": {
+    "body": 60,
+    "vol": 1.8
+   },
+   "settings_source": "ats obMinBody 60, obVolMult 1.8",
+   "sanity": null
+  },
+  {
+   "n": 131,
+   "key": "rf100_4",
+   "name": "Range Filter 100/4 direction",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/6.txt s145-156 (rf_longCond, rf_CondIni); 5.txt/7.txt/8.txt buy_cond1",
+   "port": "src/ports/p_rf100_4.mjs",
+   "settings": {
+    "per": 100,
+    "mult": 4
+   },
+   "settings_source": "6.txt Range Filter 100/4",
+   "sanity": null
+  },
+  {
+   "n": 132,
+   "key": "rf100_3",
+   "name": "Range Filter 100/3 direction",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/29.txt s1085-1089 (uprf := rfupward)",
+   "port": "src/ports/p_rf100_3.mjs",
+   "settings": {
+    "per": 100,
+    "mult": 3
+   },
+   "settings_source": "29.txt Range Filter 100/3.0",
+   "sanity": null
+  },
+  {
+   "n": 133,
+   "key": "ichitenkan",
+   "name": "Ichimoku Tenkan/Kijun",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/5.txt s521 (buy_cond5 = tenkan > kijun), s325-327 (middle(9)/middle(26)); 63.txt s504 first clause",
+   "port": "src/ports/p_ichitenkan.mjs",
+   "settings": {
+    "tenkan": 9,
+    "kijun": 26
+   },
+   "settings_source": "5.txt s60-61 (Tenkan 9, Kijun 26)",
+   "sanity": null
+  },
+  {
+   "n": 134,
+   "key": "ichicloud",
+   "name": "Ichimoku Cloud",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/5.txt s523 (buy_cond7 = close > cloud_top), s328-334 (senkou_a/senkou_b/cloud_top), s63 (displacement 26)",
+   "port": "src/ports/p_ichicloud.mjs",
+   "settings": {
+    "tenkan": 9,
+    "kijun": 26,
+    "senkou_b": 52,
+    "displacement": 26
+   },
+   "settings_source": "5.txt s60-63 (9/26/52, displacement 26)",
+   "sanity": null
+  },
+  {
+   "n": 135,
+   "key": "st_3_1_25",
+   "name": "SuperTrend 3.1/25",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved/Joker [LuxAlgo] s332 supertrend(close, sensitivity, STuner), s231-246 the function",
+   "port": "src/ports/p_st_3_1_25.mjs",
+   "settings": {
+    "length": 25,
+    "mult": 3.1
+   },
+   "settings_source": "Joker s25-26 (sensitivity 3.1, STuner 25)",
+   "sanity": null
+  },
+  {
+   "n": 136,
+   "key": "st_2_4_10",
+   "name": "SuperTrend 2.4/10",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "pine_saved/Xpert Algo (v4.0) s324 supertrend(close, sensitivity, STuner), s224-239 the function",
+   "port": "src/ports/p_st_2_4_10.mjs",
+   "settings": {
+    "length": 10,
+    "mult": 2.4
+   },
+   "settings_source": "Xpert s44-45 (sensitivity 2.4, STuner 10)",
+   "sanity": null
+  },
+  {
+   "n": 137,
+   "key": "bayes_int",
+   "name": "Bayesian Trend",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/6.txt s159-215 (prior/likelihood/posterior), s365-366 (crossover of posterior against 0.5)",
+   "port": "src/ports/p_bayes_int.mjs",
+   "settings": {
+    "source": "hlc3",
+    "length": 60,
+    "gap_length": 20,
+    "gap": 10
+   },
+   "settings_source": "6.txt s31-34",
+   "sanity": null
+  },
+  {
+   "n": 138,
+   "key": "rsist_2_20_14",
+   "name": "RSI-Adjusted Supertrend 2/20/14",
+   "family": "trend",
+   "origin": "internal key (section 4 of the universe table)",
+   "source": "src/backup/ind70/6.txt s224-267 (rst_rsiAdjustedSupertrend), s338 (bullish when rst_dir2 < 0)",
+   "port": "src/ports/p_rsist_2_20_14.mjs",
+   "settings": {
+    "factor": 2,
+    "atr": 20,
+    "rsi": 14,
+    "toggle": 100
+   },
+   "settings_source": "6.txt s52-55",
+   "sanity": null
+  },
+  {
+   "n": 139,
+   "key": "dotdyn",
+   "name": "Dot Dynamics (Ichimoku T/K + clouds + ZLEMA99/200)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/70.txt",
+   "port": "src/ports/p_dotdyn.mjs",
+   "settings": {
+    "donchian": [
+     9,
+     26,
+     52
+    ],
+    "zlema": [
+     99,
+     200
+    ],
+    "longRule": "4 of 6 bullish"
+   },
+   "settings_source": "port defaults (approximation: 6 dots, long when >=4 of 6 bullish)",
+   "sanity": {
+    "avgLong": 52.3,
+    "avgFlips": 101.4,
+    "flag": "ok"
+   }
+  },
+  {
+   "n": 140,
+   "key": "hyt",
+   "name": "HyperTrend [LuxAlgo] (core trend only)",
+   "family": "trend",
+   "origin": "his 70 files",
+   "source": "src/backup/ind70/9.txt",
+   "port": "src/ports/p_hyt.mjs",
+   "settings": {
+    "sensitivity": 3.1,
+    "stuner": 25
+   },
+   "settings_source": "port defaults (approximation: daily supertrend only, MTF filters dropped - item 66)",
+   "sanity": {
+    "avgLong": 50.2,
+    "avgFlips": 46.3,
+    "flag": "ok"
+   }
+  }
+ ],
+ "registry_total": 140,
+ "note_140": "2026-12-07 3:24 PM: dotdyn (#139) and hyt (#140) added as full entries - they were used by 994-row strategies but lived outside the registry. They have ports (p_dotdyn.mjs, p_hyt.mjs) and are computed in-script; they have no state_cache .bin, so scripts that enumerate registry keys with a port must compute them or skip them. No result number was changed."
+}

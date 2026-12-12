@@ -1,0 +1,40 @@
+key,src_file,src_lines,written_at,passed_sanity,note
+ao,65,8,12:27:44,12:28:39,approx rule (AO>0)
+mts,67,22,12:27:44,12:28:39,approx rule (close>EMA34)
+rar,61,46,12:27:44,12:28:39,faithful
+andean,66,46,12:27:44,12:28:39,faithful
+scm,38,67,12:27:44,12:28:39,faithful
+kama,26,83,12:27:46,12:28:39,faithful
+tsc,33,97,12:27:46,12:28:39,faithful
+ivt,36,101,12:27:46,12:28:39,faithful
+adst,52,104,12:27:50,12:28:39,faithful
+zlts,27,110,12:27:50,12:28:39,faithful (daily leg only)
+blackflag,51,129,12:27:50,12:28:39,faithful
+atrch,53,153,12:29:39,12:29:44,faithful
+vcf,30,169,12:29:39,12:29:44,faithful
+mas15,28,182,12:29:39,12:29:44,approx rule (MA stack)
+vdpm,3,194,12:29:39,12:29:44,faithful (level breaks)
+rtx,55,372,12:31:11,12:31:19,faithful but LOW-FLIP 2.6
+frama,12,490,12:31:11,12:31:19,faithful (breakouts)
+triple,10,559,12:32:29,12:32:34,composite of 3 (majority)
+stai,63a,270,12:33:03,12:33:17,faithful, rolling window (no look-ahead)
+mso,54,286,12:34:08,12:34:14,faithful (3-scale structure osc)
+ztp,56,352,12:34:46,12:34:52,faithful (pressure core regime)
+ctiv3,6,365,12:36:10,12:36:23,component selection (Range Filter)
+morkst,5,1351,12:38:11,12:38:11,faithful (9 conditions, min 5; exits min 3)
+morksys,7,1243,12:39:05,12:39:05,faithful (8 conds, no supertrend leg)
+ultmork,8,1101,12:39:31,12:39:31,faithful (cond6 = price vs Tenkan)
+bbpt,pine_sources/BBPT__Bull_Bear_Power_Trend__Dreadblitz-e80f17d5.txt,26,15:39:33,15:39:37,faithful (item 76: long while Trend>0, exit below 0)
+ami,pine_sources/AMI__Absolute_Momentum_Intensity_v1.2__ALifeToMake-06ec29a5.txt,39,15:39:33,15:39:37,faithful (item 77: cross above rma5 in, below out)
+btm,pine_saved/BTM,63,23:38:00,23:38:24,faithful (SuperBollingerTrend + his MA filter)
+gainz,pine_saved/GainzAlgo V2 [Alpha],87,23:38:00,23:38:24,faithful
+supersu,pine_saved/Super Setup v1.5,146,23:38:00,23:38:24,faithful
+profitm,pine_saved/Indicator [Profit Machine + Buy Sell],70,23:38:00,23:38:24,faithful (UT-Bot rule, PMI line has no signal)
+sigch,pine_saved/Signal Channel,287,23:39:10,23:39:12,faithful (his own Keltner supertrend)
+ultra,pine_saved/Ultra Algo,541,23:39:55,23:40:02,faithful (Type A + his p/atr/mult)
+ats,pine_saved/Advanced Trading System,965,23:43:20,23:43:34,faithful strategy block (12-point confluence + FVG/OB proximity; sticky nearX flags ported as in the source)
+pieki,pine_saved/Pieki Algo Signals And Overlays V2.0,985,23:44:10,23:44:30,faithful at default filter None (QQE cross is the BUY/SELL; other filters are alternatives)
+elte,pine_saved/ELTE SMART,1110,23:45:15,23:45:26,faithful at Normal strategy with auto-sensitivity (EWMA vol bands); filters off as defaults
+xpert,pine_saved/Xpert Algo v4.0,1225,23:45:50,23:45:58,faithful: Presets hard-coded All Signals + default mode Trending (ADX>20 filter) + supertrend(close,2.4,10)
+apex,pine_sources/Apex_Trend_and_Liquidity_Master,346,23:48:28,23:48:34,faithful: HMA55 +/-1.5*ATR55 trend with volume>sma20 filter (RSI filter off as default)
+utsv2,pine_saved/Ultimate Trading System V2 (Fastest),569,23:52:20,23:52:38,APPROXIMATION per DECISIONS 128: 6 of 8 score rows (4Hr/1Hr supertrend dropped, no intraday data)

@@ -1,0 +1,123 @@
+// Daily EGX price pull with cross-check.
+// Primary: Arab Finance marketwatch API.
+// Cross-checks: (1) the official exchange feed (beta.egx.com.eg BFF, needs header x-egx-bff-request: 1),
+//               (2) Mubasher, only on rows that fail a sanity test.
+// TradingView stays out: its EGX prices are pre-auction (owner's rule, 11 Dec 2026).
+import fs from 'fs';
+import { execFileSync } from 'child_process';
+
+const UNIV = '/mnt/archil/buffy/work/egx-instinct/prices-eaa362b7.csv';
+const OUTDIR = '/mnt/archil/buffy/work/egx-instinct/live/days';
+fs.mkdirSync(OUTDIR, { recursive: true });
+
+const universe = new Set();
+for (const line of fs.readFileSync(UNIV, 'utf8').trim().split('\n').slice(1)) {
+  const t = line.split(',')[1]; if (t) universe.add(t.trim().toUpperCase());
+}
+
+const curl = (args) => execFileSync('curl', ['-s', '--max-time', '45', '-H', 'User-Agent: Mozilla/5.0', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+
+// 1) Arab Finance: full market in one call
+const afRaw = JSON.parse(curl(['-H', 'Accept: application/json', 'https://www.arabfinance.com/api/Feed/marketwatch']));
+const af = new Map();
+for (const r of afRaw) {
+  const t = (r.Reuters || '').split('.')[0].trim().toUpperCase();
+  if (!t || !universe.has(t)) continue;
+  if (r.CLOSE_PRICE == null) continue;
+  af.set(t, { open: r.OPEN_PRICE, high: r.HIGH_PRICE, low: r.LOW_PRICE, close: r.CLOSE_PRICE, vol: r.TOTAL_VOLUME ?? null, val: r.TOTAL_VALUE ?? null, prev: r.PREVIOUS_CLOSE ?? null, raw: r });
+}
+
+// 2) Official exchange feed (the new EGX site's own backend). One call, every listed stock.
+const egxOff = new Map();
+try {
+  const raw = curl(['-H', 'x-egx-bff-request: 1', '-H', 'Accept: application/json',
+    'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=500&SortBy=value&SortDescending=true']);
+  const j = JSON.parse(raw);
+  for (const r of (j?.data?.data || [])) {
+    const t = (r.reuters || '').split('.')[0].trim().toUpperCase();
+    if (!t) continue;
+    egxOff.set(t, {
+      close: r.closePrice, open: r.openPrice, high: r.high, low: r.low,
+      prev: r.prevClose, vol: r.volume ?? null, val: r.value ?? null,
+      date: (r.lastTradeDate || '').slice(0, 10), name: r.name, isin: r.isin,
+    });
+  }
+} catch (e) { console.error('official feed failed:', e.message); }
+
+// 3) Sanity test on Arab Finance rows; Mubasher is the fallback for the ones that fail.
+const suspicious = [];
+for (const [t, a] of af) {
+  const c = a.close, hi = a.high, lo = a.low, prev = a.prev;
+  if (!(c > 0)) { suspicious.push(t); continue; }
+  if (Number.isFinite(hi) && Number.isFinite(lo) && (c > hi * 1.001 || c < lo * 0.999)) { suspicious.push(t); continue; }
+  if (Number.isFinite(prev) && prev > 0 && Math.abs(c / prev - 1) > 0.15) suspicious.push(t);
+}
+const mub = new Map();
+for (const t of suspicious.slice(0, 60)) {
+  try {
+    const h = curl([`https://english.mubasher.info/markets/EGX/stocks/${t}`]);
+    const m = h.match(/"date":"(\d{4}-\d{2}-\d{2})","close":([0-9.]+)/);
+    if (m) mub.set(t, { date: m[1], close: +m[2] });
+  } catch {}
+}
+
+// Trading date: never trust one feed. Take the newest date any corroborating source states,
+// and prove Arab Finance is really on that session by matching closes with Mubasher.
+const offDates = [...egxOff.values()].map(v => v.date).filter(Boolean).sort();
+const officialDate = offDates.length ? offDates[offDates.length - 1] : null;
+const probe = ['COMI', 'HRHO', 'ETEL', 'SWDY', 'ORAS', 'TMGH'].filter(t => af.has(t));
+const mubDates = [], mubAgree = [];
+for (const t of probe) {
+  try {
+    const h = curl([`https://english.mubasher.info/markets/EGX/stocks/${t}`]);
+    const m = h.match(/"date":"(\d{4}-\d{2}-\d{2})","close":([0-9.]+)/);
+    if (!m) continue;
+    mubDates.push(m[1]);
+    if (Math.abs(+m[2] - af.get(t).close) <= 0.011) mubAgree.push(t);
+  } catch {}
+}
+const mubDate = mubDates.sort().pop() || null;
+const probed = probe.length, agree = mubAgree.length;
+const today = [officialDate, mubDate].filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
+
+// Never write a session the engine already has, and shout when the two feeds disagree.
+const PRICES = '/mnt/archil/buffy/work/egx-instinct/prices-eaa362b7.csv';
+let lastHave = null;
+try {
+  const lines = fs.readFileSync(PRICES, 'utf8').trim().split('\n');
+  for (let i = lines.length - 1; i > 0; i--) {
+    const d = lines[i].split(',')[0];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { lastHave = d; break; }
+  }
+} catch {}
+if (lastHave && today <= lastHave) {
+  console.log(`SKIP: ${today} is not newer than ${lastHave} already loaded | af ${af.size} | official ${officialDate} | mubasher ${mubDate} | agree ${agree}/${probed}`);
+  process.exit(0);
+}
+if (probed && agree < Math.ceil(probed * 0.6)) console.log(`WARN: arab finance looks stale — agrees with Mubasher on only ${agree}/${probed} probes`);
+console.log(`session ${today}: official ${officialDate} | mubasher ${mubDate} | agree ${agree}/${probed}`);
+const rows = [];
+const disagree = [];
+for (const [t, a] of [...af].sort()) {
+  const o = egxOff.get(t);
+  let status = 'ok', src = 'af';
+  if (suspicious.includes(t)) {
+    const m = mub.get(t);
+    if (m && Math.abs(m.close - a.close) <= 0.011) { status = 'ok-mubasher'; }
+    else if (m) { status = 'FLAG-mubasher'; }
+    else { status = 'FLAG-nosanity'; }
+  }
+  // official cross-check on every row
+  if (o && Number.isFinite(o.close) && Math.abs(o.close - a.close) > 0.011) {
+    disagree.push([t, a.close, o.close]);
+    if (status === 'ok') { status = 'FLAG-official'; }
+    else status = status + '+official';
+  }
+  rows.push([today, t, a.open, a.high, a.low, a.close, a.vol ?? '', a.val ?? '', src, status, o ? o.close : ''].join(','));
+}
+const file = `${OUTDIR}/${today}.csv`;
+fs.writeFileSync(file, 'date,ticker,open,high,low,close,volume,value,source,status,official_close\n' + rows.join('\n') + '\n');
+const flagged = rows.filter(r => r.includes('FLAG'));
+console.log(`date ${today} | af ${af.size} | official ${egxOff.size} | suspicious ${suspicious.length} | flagged ${flagged.length} | disagree ${disagree.length} | file ${file}`);
+if (flagged.length) console.log(flagged.join('\n'));
+if (disagree.length) console.log('official disagreements:', JSON.stringify(disagree));
