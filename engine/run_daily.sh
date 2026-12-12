@@ -94,7 +94,7 @@ node report_data.mjs >/dev/null
 ARM=h node report_data3.mjs >/dev/null && ARM=p node report_data3.mjs >/dev/null
 node -e "const fs=require('fs');const R='${E}/report/';const a=JSON.parse(fs.readFileSync(R+'trades.json'));const h=JSON.parse(fs.readFileSync(R+'trades_h.json'));const p=JSON.parse(fs.readFileSync(R+'trades_p.json'));const o={...a,...h,...p};fs.writeFileSync(R+'trades_all.json',JSON.stringify(o));console.log('all',Object.keys(o).length)"
 node yearly.mjs >/dev/null
-ARM=h node packtest/pk/src/combo/yearly3.mjs >/dev/null && ARM=p node packtest/pk/src/combo/yearly3.mjs >/dev/null
+ARM=h node yearly3.mjs >/dev/null && ARM=p node yearly3.mjs >/dev/null
 node -e "const fs=require('fs');const R='${E}/report/';const o=[...JSON.parse(fs.readFileSync(R+'yearly.json')),...JSON.parse(fs.readFileSync(R+'yearly_h.json')),...JSON.parse(fs.readFileSync(R+'yearly_p.json'))];fs.writeFileSync(R+'yearly_all.json',JSON.stringify(o))"
 node live_signals.mjs >/dev/null
 cd $C && ARM=h node live_signals3.mjs >/dev/null && ARM=p node live_signals3.mjs >/dev/null
