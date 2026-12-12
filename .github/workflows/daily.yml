@@ -63,10 +63,26 @@ jobs:
         if: steps.guard.outputs.go == 'yes'
         env:
           TZ: Africa/Cairo
-          EGX_FORCE: ${{ inputs.force == 'yes' && '1' || '0' }}
+          RAW_FORCE: ${{ github.event.inputs.force }}
         run: |
+          if [ "$RAW_FORCE" = "yes" ]; then export EGX_FORCE=1; else export EGX_FORCE=0; fi
           echo "EGX_FORCE=[$EGX_FORCE]"
           sh engine/egx-instinct/run_daily.sh
+          if [ ! -f engine/egx-instinct/report/trades_all.json ]; then
+            echo 'NO RECOMPUTE: report/trades_all.json مش موجود — المحرك خرج قبل الحسابات'
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open('docs/data.json'))
+          g = d['g'][0]
+          key = '2017-2026' if '2017-2026' in g['p'] else list(g['p'])[-1]
+          st = {'run_id': os.environ.get('GITHUB_RUN_ID'), 'groups': len(d['g']),
+                'first': g['n'], 'cum': g['p'][key]['cum'], 'trades': g['p'][key]['trades'],
+                'trades_all_keys': len(json.load(open('engine/egx-instinct/report/trades_all.json')))}
+          json.dump(st, open('engine/last_run.json', 'w'), ensure_ascii=False)
+          print(st)
+          PY
 
       - name: verify published data
         if: steps.guard.outputs.go == 'yes'
@@ -77,7 +93,7 @@ jobs:
         run: |
           git config user.name 'Morkos99'
           git config user.email 'morkos.trading@gmail.com'
-          git add -A docs
+          git add -A docs engine/last_run.json
           git add engine/egx-instinct/prices-eaa362b7.csv.gz engine/egx-instinct/elig3.csv.gz engine/egx-instinct/packtest/pk/src/combo/bars_cache.json engine/egx-instinct/packtest/pk/src/combo/bars_cache.bin
           if git diff --cached --quiet; then
             echo 'no change'
