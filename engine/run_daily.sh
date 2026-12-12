@@ -20,9 +20,12 @@ if [ ! -f "$E/elig3.csv" ]; then
 fi
 
 # 1) جلب اليوم — 3 محاولات بفاصل 120 ثانية. لو كلهم فشلوا: فولباك من manual-prices/
+# ولو الـfetch قال SKIP (الجلسة اللي عند المصدر مسجلة عندنا خلاص) بنوقف المحاولات على طول.
 cd $E/live
 DAY=""
 NEWFILE=""
+DONE=0
+LAST_FAIL=""
 i=1
 while [ "$i" -le 3 ]; do
   OUT=$(node fetch_day.mjs 2>&1 | tee /dev/stderr | tail -20) || true
@@ -31,6 +34,11 @@ while [ "$i" -le 3 ]; do
   if [ -n "$DAY" ] && [ -f "$E/live/days/$DAY.csv" ]; then
     NEWFILE=$E/live/days/$DAY.csv
     echo "session file: $NEWFILE (attempt $i/3)"
+    break
+  fi
+  if LAST_FAIL=$(printf '%s\n' "$OUT" | python3 "$R/engine/session_state.py" "$E/prices-eaa362b7.csv" "$(date +%F)" "$(date +%a)"); then
+    echo "$LAST_FAIL"
+    DONE=1
     break
   fi
   if [ "$i" -lt 3 ]; then
@@ -62,7 +70,12 @@ elif [ -n "$MANUAL" ]; then
   python3 "$R/engine/update_cache.py" "$E/prices-eaa362b7.csv"
 elif [ "${EGX_FORCE:-0}" = "1" ]; then
   echo "FORCE: إعادة حساب على نفس البيانات من غير جلسة جديدة"
+elif [ "$DONE" = "1" ]; then
+  # الجلسة متسجلة خلاص: مفيش حاجة تتعمل، والتشغيل يطلع أخضر (مش فشل).
+  echo "مفيش جلسة جديدة — الجلسة متسجلة خلاص"
+  exit 0
 else
+  if [ -n "$LAST_FAIL" ]; then echo "$LAST_FAIL"; fi
   echo "الأسعار مش متاحة — ارفع CSV في manual-prices/"
   exit 1
 fi
