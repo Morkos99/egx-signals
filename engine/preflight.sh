@@ -21,8 +21,11 @@ need "$PK/backup/bench/egx100_daily.csv"
 need "$PK/backup/bench/egx100_yearly.json"
 need "$C/bars_cache.json"
 need "$C/bars_cache.bin"
+need "$R/engine/merge_prices.py"
+need "$R/engine/update_cache.py"
 need "$R/engine/egx-dashboard/make_data.py"
 need "$R/engine/egx-dashboard/paper_update.py"
+need "$R/engine/egx-dashboard/update_egx100.py"
 need "$R/docs/portfolio.json"
 
 if [ -n "$MISSING" ]; then
