@@ -64,7 +64,7 @@ function price(v){
 function pct(v){return (v>=0?'+':'')+Number(v).toFixed(2)+'%';}
 function cls(v){return v>=0?'up':'down';}
 
-fetch('portfolio.json').then(function(r){return r.json();}).then(function(p){P=p;draw();});
+fetch('portfolio.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(p){P=p;draw();});
 
 function equityOf(g){
   if(g.pos&&g.pos.length) return g.pos.reduce(function(s,x){return s+(x.lastPx||x.entryPx)*x.shares;},g.cash);
