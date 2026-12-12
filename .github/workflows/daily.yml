@@ -43,14 +43,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: event guard (schedule: 17-20 Cairo, anything else: always)
+      - name: event guard - schedule 17-20 Cairo, else always
         id: guard
         run: |
           echo "now: $(TZ=Africa/Cairo date '+%F %H:%M %Z')"
           echo "event: ${{ github.event_name }}"
           H=$(TZ=Africa/Cairo date +%H)
           if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "${{ github.event_name }} — من غير فحص الساعة"
+            echo "${{ github.event_name }} - من غير فحص الساعة"
             echo "go=yes" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -61,7 +61,7 @@ jobs:
           if [ "$IN" = "yes" ]; then
             echo "go=yes" >> "$GITHUB_OUTPUT"
           else
-            echo "الساعة في القاهرة $H مش بين 17 و20 — خروج من غير شغل"
+            echo "الساعة في القاهرة $H مش بين 17 و20 - خروج من غير شغل"
             echo "go=no" >> "$GITHUB_OUTPUT"
           fi
 
@@ -96,7 +96,7 @@ jobs:
           sh engine/run_daily.sh
           if [ "$EGX_FORCE" = "1" ]; then
             if [ ! -f engine/egx-instinct/report/trades_all.json ]; then
-              echo 'NO RECOMPUTE: report/trades_all.json مش موجود — المحرك خرج قبل الحسابات'
+              echo 'NO RECOMPUTE: report/trades_all.json مش موجود - المحرك خرج قبل الحسابات'
               exit 1
             fi
             python3 engine/stamp.py
