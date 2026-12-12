@@ -75,19 +75,9 @@ jobs:
               echo 'NO RECOMPUTE: report/trades_all.json مش موجود — المحرك خرج قبل الحسابات'
               exit 1
             fi
-            python3 - <<'PY'
-            import json, os
-            d = json.load(open('docs/data.json'))
-            g = d['g'][0]
-            key = '2017-2026' if '2017-2026' in g['p'] else list(g['p'])[-1]
-            st = {'run_id': os.environ.get('GITHUB_RUN_ID'), 'groups': len(d['g']),
-                  'first': g['n'], 'cum': g['p'][key]['cum'], 'trades': g['p'][key]['trades'],
-                  'trades_all_keys': len(json.load(open('engine/egx-instinct/report/trades_all.json')))}
-            json.dump(st, open('engine/last_run.json', 'w'), ensure_ascii=False)
-            print(st)
-            PY
+            python3 engine/stamp.py
           else
-            echo 'no new session: skipped the recompute by design'
+            echo 'no new session: recompute skipped by design'
           fi
 
       - name: verify published data
