@@ -125,6 +125,10 @@ node yearly.mjs >/dev/null
 ARM=h node yearly3.mjs >/dev/null && ARM=p node yearly3.mjs >/dev/null
 node -e "const fs=require('fs');const R='${E}/report/';const o=[...JSON.parse(fs.readFileSync(R+'yearly.json')),...JSON.parse(fs.readFileSync(R+'yearly_h.json')),...JSON.parse(fs.readFileSync(R+'yearly_p.json'))];fs.writeFileSync(R+'yearly_all.json',JSON.stringify(o))"
 
+# 4.42) المسار 49: نفس مفاتيح G01k + ترتيب + فرامل + 12 مركز + سقف وزن 20% (نفس دوال measure.mjs)
+node mk_49.mjs >/dev/null
+python3 "$R/engine/egx-dashboard/merge_49.py" >/dev/null
+
 # إشارات اللايف والورقي: كون = كل الأسهم اللي عندها بيانات سعر، والاستبعاد الوحيد سيولة أقل من 250 ألف
 node live_signals.mjs >/dev/null
 ARM=h node live_signals3.mjs >/dev/null && ARM=p node live_signals3.mjs >/dev/null

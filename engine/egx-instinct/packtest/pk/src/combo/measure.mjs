@@ -605,7 +605,9 @@ export function simulate(ctx, trades, opts = {}) {
       }
       const px = opts.tick === false ? st.c[t.e] * (1 + SPEC.SLIP) : TICK(st.c[t.e] * (1 + SPEC.SLIP));
       const equityNow = cash + markTo(g);
-      const size0 = fixedSize || equityNow / SPEC.SLOTS;
+      // sizeDiv (default SPEC.SLOTS): how many equal parts the entry notional is split into.
+      // Default-off, so every existing caller keeps equityNow / 10.
+      const size0 = fixedSize || equityNow / (opts.sizeDiv || SPEC.SLOTS);
       let size = size0;
       if (mf && mf.form === 'stop' && mfBelow[g]) { blocked.market++; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'market', stage: 'ma' }); t.blocked = 'market'; continue; }
       if (mf && mf.form === 'staged' && mfBelow2 && mfBelow2[g]) { blocked.market++; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'market', stage: 'slow' }); t.blocked = 'market'; continue; }
@@ -621,6 +623,8 @@ export function simulate(ctx, trades, opts = {}) {
       if (sameTicker === 'half' && op) size = size * 0.5;
       if (opts.sizeAbsMin != null && size < opts.sizeAbsMin) size = opts.sizeAbsMin;
       if (opts.sizeAbsMax != null && size > opts.sizeAbsMax) size = opts.sizeAbsMax;
+      // maxWeight (default off): cap one position's notional at a share of the portfolio value at entry.
+      if (opts.maxWeight && size > equityNow * opts.maxWeight) size = equityNow * opts.maxWeight;
       let liqHit = false, liqCapAbs = Infinity;
       if (advAll) {
         const iL = g2iL[t.si][g];

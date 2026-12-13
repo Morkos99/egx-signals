@@ -77,7 +77,7 @@ export function armSim(arm, extra = {}) {
 
 export const SUFFIX = { base: '', h: ' حماية', p: ' ترتيب' };
 
-// One spec per published group: 16 base + 16 حماية + 16 ترتيب = 48.
+// One spec per published group: 16 base + 16 حماية + 16 ترتيب = 48, plus path 49.
 export function groupSpecs() {
   const out = [];
   for (const base of Object.keys(K)) {
@@ -90,5 +90,13 @@ export function groupSpecs() {
       out.push({ name: base + SUFFIX[arm], base, arm, trade, sim: armSim(arm) });
     }
   }
+  // Path 49 (owner, 13 Dec 2026): keys and exits of G01k, ranked by expected gain ('prof'), 12 slots,
+  // EGX100 brake (no new buys below the 200-session average for 5 sessions), max 20% weight per position.
+  // Same live/paper universe and money model as the other groups (armSim('h') supplies the brake and costs).
+  out.push({
+    name: 'G49', base: 'G01k', arm: 'base',
+    trade: { keys: K.G01k, exitKeys: K.G01k, limitUp: 0.195, variant: 7, rule: 'any', trailPct: 0.25, allowLastEntry: true },
+    sim: { ...armSim('h'), slots: 12, rank: 'prof', maxWeight: 0.20, sizeDiv: 12 },
+  });
   return out;
 }
