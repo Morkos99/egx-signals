@@ -1,8 +1,9 @@
 // Full statistics + trade log for every strategy → report/trades.json
 import fs from 'fs';
 import { loadUniverse, tradesFor, simulate, metrics } from './measure.mjs';
-const ELIG='/mnt/archil/buffy/work/egx-instinct/elig3.csv';
-const OUT='/mnt/archil/buffy/work/egx-instinct/report';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const ELIG = WORK + '/egx-instinct/elig3.csv';
+const OUT = WORK + '/egx-instinct/report';
 fs.mkdirSync(OUT,{recursive:true});
 const sets=new Map();
 for(const line of fs.readFileSync(ELIG,'utf8').trim().split('\n').slice(1)){const p=line.trim().split(',');if(p[5]!=='TRUE')continue;if(!sets.has(p[0]))sets.set(p[0],new Set());sets.get(p[0]).add(p[1]);}
@@ -21,7 +22,7 @@ const calIdx=new Map(ctx.cal.map((d,i)=>[d,i]));
 const PER=[['2017-2018',2017,2018],['2019-2023',2019,2023],['2024-2026',2024,2026],['2017-2026',2017,2026]];
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:+(((s[m-1]+s[m])/2).toFixed(1));};
 const SIM={eligSets:sets,liqCap:0.05,wholeShares:true,feePct:0.0018,feeFlat:2,start:100000,slots:10};
-const out={};
+const out={}, CURVES={};
 for(const g of Object.keys(K)){
   const keys=K[g], kMode=g.endsWith('k');
   const tr=tradesFor(ctx,{keys,exitKeys:keys,limitUp:0.195,variant:kMode?7:16,rule:kMode?'any':'all',trailPct:0.25});
@@ -47,7 +48,12 @@ for(const g of Object.keys(K)){
     pnl:Math.round(t.proceeds-t.outlay),pct:+t.pct.toFixed(2),
     sessions:calIdx.get(t.closeDate)-calIdx.get(t.entryDate),days:Math.round((Date.parse(t.closeDate)-Date.parse(t.entryDate))/86400000),open:t.open?1:0}));
   out[g]={keys,rules:kMode?'الخروج: أول مفتاح يخرج (k)':'الدخول: كل المفاتيح = 1 | الخروج: كل المفاتيح ≠ 1 أو وقف 25%',periods,trades};
+  // منحنى الباك تست نفسه اللي الجدول بيتحسب منه — عشان المخطط والرقم ما يختلفوش أبدًا
+  {const pts=[];for(let i=0;i<sim.G;i+=5){pts.push([sim.cal[i],Math.round(sim.eq[i])]);}
+   if(pts.length&&pts[pts.length-1][0]!==sim.cal[sim.G-1])pts.push([sim.cal[sim.G-1],Math.round(sim.eq[sim.G-1])]);
+   CURVES[g]=pts;}
   console.log(g,'done',trades.length);
 }
 fs.writeFileSync(`${OUT}/trades.json`,JSON.stringify(out));
+fs.writeFileSync(`${OUT}/curves.json`,JSON.stringify(CURVES));
 console.log('written');

@@ -12,6 +12,11 @@ import os
 import struct
 import sys
 
+# Live/paper liquidity window (owner, 14 Dec 2026): the universe gate averages close x volume over
+# the LAST 60 sessions, with a 250,000 EGP floor (see groups.mjs / measure.mjs). The cache stores the
+# full history; this constant only reports which names still have a shorter history than one window.
+LIQUIDITY_WINDOW_SESSIONS = 60
+
 
 def main():
     if len(sys.argv) != 2:
@@ -28,8 +33,11 @@ def main():
     last = m['meta'].get('lastBar') or ''
 
     dayprices = {}
+    allhist = {}
     for r in csv.DictReader(open(prices_path, newline='')):
         d = r['date']
+        allhist.setdefault(r['ticker'], {})[d] = [
+            float(r['open']), float(r['high']), float(r['low']), float(r['close']), float(r['volume'])]
         if d <= last:
             continue
         dayprices.setdefault(d, {}).setdefault(r['ticker'], [
@@ -48,10 +56,33 @@ def main():
                 out += struct.pack('<5d', *dayprices[d][t['t']])
                 t['dates'].append(d)
                 added += 1
+
+    # A ticker that has price history but is not in the cache yet is ADDED, with its full series.
+    # Live/paper universe rule (owner, 13 Dec 2026): every stock with price data belongs in the universe,
+    # so a new listing (BINV and any later one) must not stay out just because the cache predates it.
+    known = {t['t'] for t in m['tickers']}
+    newt = 0
+    for ticker in sorted(allhist):
+        if ticker in known:
+            continue
+        hist = allhist[ticker]
+        dates = sorted(hist)
+        if len(dates) < 3:
+            continue
+        for d in dates:
+            out += struct.pack('<5d', *hist[d])
+        m['tickers'].append({'t': ticker, 'n': '', 'dates': dates, 'flags': []})
+        added += len(dates)
+        newt += 1
+
     open(bin_path, 'wb').write(bytes(out))
     m['meta']['lastBar'] = max(t['dates'][-1] for t in m['tickers'] if t['dates'])
     json.dump(m, open(meta_path, 'w'))
-    print('cache +%d bars, last %s' % (added, m['meta']['lastBar']))
+    short = [t['t'] for t in m['tickers'] if len(t['dates']) < LIQUIDITY_WINDOW_SESSIONS]
+    print('cache +%d bars, %d new ticker(s), last %s' % (added, newt, m['meta']['lastBar']))
+    print('liquidity window %d sessions: %d of %d ticker(s) shorter than that%s'
+          % (LIQUIDITY_WINDOW_SESSIONS, len(short), len(m['tickers']),
+             (': ' + ', '.join(short)) if short else ''))
     return 0
 
 

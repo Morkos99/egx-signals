@@ -1,8 +1,10 @@
 // Paper sheet for the latched-key + 25% trailing-stop variant (variant 21, owner 11 Dec 2026).
 import fs from 'fs';
 import { loadUniverse, tradesFor, simulate } from './measure.mjs';
-const ELIG='/mnt/archil/buffy/work/egx-instinct/elig3.csv';
-const OUT='/mnt/archil/buffy/work/egx-instinct/live/paper';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const ELIG = WORK + '/egx-instinct/elig3.csv';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const OUT = WORK + '/egx-instinct/live/paper';
 fs.mkdirSync(OUT,{recursive:true});
 const G={G01:'dcmid+emax_50_200+radarS+rtx',G02:'blackflag+dcmid+radarT+rtx',G03:'dcmid+obvfc+rtx+volob',G04:'bayes_int+smctl+trendmagic',G05:'btm+scalp',G06:'ema73050200+rtx+smctl+trendmagic',G07:'ats+pac+volob',G08:'apex+smctl+trendmagic',G09:'ats+frama+obvfc',G10:'ats+bayes_int+blackflag+frama',G11:'lnl+mso'};
 const sets=new Map();

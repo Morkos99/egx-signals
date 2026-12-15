@@ -6,8 +6,9 @@
 import fs from 'fs';
 import { execFileSync } from 'child_process';
 
-const UNIV = '/mnt/archil/buffy/work/egx-instinct/prices-eaa362b7.csv';
-const OUTDIR = '/mnt/archil/buffy/work/egx-instinct/live/days';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const UNIV = WORK + '/egx-instinct/prices-eaa362b7.csv';
+const OUTDIR = WORK + '/egx-instinct/live/days';
 fs.mkdirSync(OUTDIR, { recursive: true });
 
 const universe = new Set();
@@ -81,7 +82,7 @@ const probed = probe.length, agree = mubAgree.length;
 const today = [officialDate, mubDate].filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
 
 // Never write a session the engine already has, and shout when the two feeds disagree.
-const PRICES = '/mnt/archil/buffy/work/egx-instinct/prices-eaa362b7.csv';
+const PRICES = WORK + '/egx-instinct/prices-eaa362b7.csv';
 let lastHave = null;
 try {
   const lines = fs.readFileSync(PRICES, 'utf8').trim().split('\n');

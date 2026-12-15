@@ -22,6 +22,9 @@ import { prepStock, SLIP, START } from './lib.mjs';
 
 const DIR = import.meta.dirname;
 export const LIQUIDITY_FLOOR = 250000;
+// ADV window in sessions. The backtest keeps 250 (spec section 1). Live and paper pass advWin: 60
+// (owner, 14 Dec 2026), so the gate looks at the last 60 sessions only.
+export const LIQUIDITY_WINDOW = 250;
 
 // EGX legal price grid (owner's rule, 10 Dec 2026): 0.01 EGP at or above 2 EGP, 0.001 EGP below 2.
 // Every order price (entry and exit) is snapped to the grid; market values keep the raw close.
@@ -176,7 +179,7 @@ export function classicExitBars(st, rule) {
   m.set(rule, out); return out;
 }
 
-export function tradesFor(ctx, { keys, exitKeys = null, rule = 'all', variant = 1, sigExit = false, limitUp = 0.195, deferLockedExit = true, kExit = null, holdBars = null, trailIdx = 4, minHold = 5, maxHold = 60, trailPct = 0.25, closeTrail = false, classic = null }) {
+export function tradesFor(ctx, { keys, exitKeys = null, rule = 'all', variant = 1, sigExit = false, limitUp = 0.195, deferLockedExit = true, kExit = null, holdBars = null, trailIdx = 4, minHold = 5, maxHold = 60, trailPct = 0.25, closeTrail = false, classic = null, allowLastEntry = false }) {
   const S = keys.map(k => getState(ctx, k));
   const X = exitKeys ? exitKeys.map(k => getState(ctx, k)) : null;
   const out = [];
@@ -214,13 +217,16 @@ export function tradesFor(ctx, { keys, exitKeys = null, rule = 'all', variant = 
       for (let j = n - 1; j >= 0; j--) nxB[j] = allAt(j) !== 1 ? j : (j + 1 < n ? nxB[j + 1] : -1);
     }
     let prev = start - 1 >= 0 ? allAt(start - 1) : 0;
-    for (let ii = start; ii < n - 2; ii++) {
+    // allowLastEntry (live/paper only): a signal on the second-to-last bar enters on the last bar and
+    // stays OPEN. The backtest keeps the old bound, so its results do not move.
+    const endBar = allowLastEntry ? n - 1 : n - 2;
+    for (let ii = start; ii < endBar; ii++) {
       const cur = allAt(ii);
       if (cur === 1 && prev !== 1) {
         const e = ii + 1;
         const upMove = st.bars[e][4] / st.bars[e - 1][4] - 1;
         if (!bad[e] && !(limitUp > 0 && upMove >= limitUp)) {
-          let x = -1, open = false;
+          let x = -1, open = false, xSig = null, xTrail = null;   // xSig/xTrail: diagnostics only, x is unchanged
           if (sigExit) { const a = nxB ? nxB[e] : -1; if (a < 0 || a + 1 >= n) { x = n - 1; open = true; } else x = a + 1; }
           else if (variant < 7) { const r = st.exitsFor(e)[variant]; x = r.x; open = !!r.open; }
           else if (variant === 7) { const a = nxS ? nxS[e] : -1; if (a < 0 || a + 1 >= n) { x = n - 1; open = true; } else x = a + 1; }
@@ -293,6 +299,7 @@ export function tradesFor(ctx, { keys, exitKeys = null, rule = 'all', variant = 
               const a = nxB ? nxB[e] : -1;
               const sbar = (a < 0 || a + 1 >= n) ? n - 1 : a + 1;
               x = Math.min(sbar, tb);
+              xSig = sbar; xTrail = tb;
             } else x = tb;
             open = x === n - 1;
           }
@@ -307,7 +314,7 @@ export function tradesFor(ctx, { keys, exitKeys = null, rule = 'all', variant = 
           else { const arr = variant === 8 ? nx2 : nx3; const a = arr[e]; if (a < 0 || a + 1 >= n) { x = n - 1; open = true; } else x = a + 1; }
           if (deferLockedExit) { const b = st.bars; while (x < n - 1 && b[x][2] === b[x][3]) x++; }
           if (x === n - 1) open = true;
-          if (!bad[x]) out.push({ si, e, x, open });
+          if (!bad[x]) out.push({ si, e, x, open, xSig, xTrail });
         }
       }
       prev = cur;
@@ -329,26 +336,27 @@ function ensureAtr(ctx) {
   });
   return ctx.__atr;
 }
-// prior=true: the 250-session window ENDS at i-1, so the session being traded never enters its own ADV.
-function ensureAdv(ctx, prior = false) {
-  const key = prior ? '__advPrior' : '__adv';
+// prior=true: the window ENDS at i-1, so the session being traded never enters its own ADV.
+// win = sessions in the average (default LIQUIDITY_WINDOW = 250; live/paper pass 60).
+function ensureAdv(ctx, prior = false, win = LIQUIDITY_WINDOW) {
+  const key = (prior ? '__advPrior' : '__adv') + win;
   if (ctx[key]) return ctx[key];
   ctx[key] = ctx.stocks.map(st => {
     const n = st.n, a = new Float64Array(n), v = st.bars;
     if (prior) {
       let s2 = 0;
       for (let i = 0; i < n; i++) {
-        a[i] = i >= 250 ? s2 / 250 : NaN;
+        a[i] = i >= win ? s2 / win : NaN;
         s2 += st.c[i] * v[i][5];
-        if (i >= 250) s2 -= st.c[i - 250] * v[i - 250][5];
+        if (i >= win) s2 -= st.c[i - win] * v[i - win][5];
       }
       return a;
     }
     let s2 = 0;
     for (let i = 0; i < n; i++) {
       s2 += st.c[i] * v[i][5];
-      if (i >= 250) s2 -= st.c[i - 250] * v[i - 250][5];
-      a[i] = i >= 249 ? s2 / 250 : NaN;
+      if (i >= win) s2 -= st.c[i - win] * v[i - win][5];
+      a[i] = i >= win - 1 ? s2 / win : NaN;
     }
     return a;
   });
@@ -410,9 +418,11 @@ export function simulate(ctx, trades, opts = {}) {
     byEntry.get(g).push(t);
   }
   const RANK = opts.rank || 'alpha';
+  // advWin: sessions in the ADV average. 250 = backtest default, 60 = live/paper (owner, 14 Dec 2026).
+  const advWin = opts.advWin != null && opts.advWin > 0 ? opts.advWin : LIQUIDITY_WINDOW;
   const SEED = (opts.seed | 0) >>> 0;   // added 11 Dec 2026: 'seeded' rank = the 'random' hash with a chosen seed, for Monte Carlo of the slot lottery
   let advTable = null;
-  if (RANK === 'liq') advTable = ensureAdv(ctx, !!opts.advPrior);
+  if (RANK === 'liq') advTable = ensureAdv(ctx, !!opts.advPrior, advWin);
   let atrTable = null;
   if (RANK === 'lowatr' || RANK === 'highatr') atrTable = ensureAtr(ctx);
   const scoreOf = (t) => {
@@ -511,10 +521,15 @@ export function simulate(ctx, trades, opts = {}) {
   }
   const capG = mf && mf.form === 'breadth' ? ensureBreadth(ctx, mf.ma || 50).cap : null;
   const liqCap = opts.liqCap != null && opts.liqCap > 0 ? opts.liqCap : null;
+  // liqFloorEgp: hard liquidity gate for the live/paper universe (owner, 13 Dec 2026).
+  // A signal whose own average traded value (advWin sessions, 60 in live/paper) is below the floor is
+  // BLOCKED and named, so the page can say "سيولة أقل من 250 ألف". Default off: the backtest keeps its
+  // own universe.
+  const liqFloorEgp = opts.liqFloorEgp != null && opts.liqFloorEgp > 0 ? opts.liqFloorEgp : null;
   // point-in-time universe (rolling eligibility): Map<date, Set<ticker>>, checked on the entry bar.
   const eligSets = opts.eligSets || null;
-  const advAll = liqCap ? ensureAdv(ctx, !!opts.advPrior) : null;
-  const g2iL = liqCap ? ensureG2I(ctx) : null;
+  const advAll = liqCap || liqFloorEgp ? ensureAdv(ctx, !!opts.advPrior, advWin) : null;
+  const g2iL = advAll ? ensureG2I(ctx) : null;
   const liq = { entries: 0, constrained: 0, smaller: 0, sumRatioConstrained: 0, sumRatioAll: 0, blockedLiq: 0, sumSize0: 0, sumSize: 0 };
   const atrAll = sizing === 'atr' ? ensureAtr(ctx) : null;
   const g2i = sizing === 'atr' ? ensureG2I(ctx) : null;
@@ -532,7 +547,12 @@ export function simulate(ctx, trades, opts = {}) {
     medAtr[g] = v; return v;
   };
   const markTo = g => { let v = 0; for (const p of open) v += p.shares * closeG[p.si][g]; return v; };
+  // fromDate: start a fresh account on that session (live/paper starts 2026-12-13 with 100,000 cash).
+  // Sessions before it stay flat cash, so no entry, exit or mark before the start date.
+  let gStart = 0;
+  if (opts.fromDate) { const i = cal.findIndex(d => d >= opts.fromDate); gStart = i < 0 ? G : i; }
   for (let g = 0; g < G; g++) {
+    if (g < gStart) { eq[g] = cash; inv[g] = 0; continue; }
     if (brakeBelow && g > 0 && brakeBelow[g - 1]) {
       const keepFrac = opts.brake.partial != null ? 1 - opts.brake.partial : 0;
       for (let i = open.length - 1; i >= 0; i--) {
@@ -602,12 +622,19 @@ export function simulate(ctx, trades, opts = {}) {
       if (opts.sizeAbsMin != null && size < opts.sizeAbsMin) size = opts.sizeAbsMin;
       if (opts.sizeAbsMax != null && size > opts.sizeAbsMax) size = opts.sizeAbsMax;
       let liqHit = false, liqCapAbs = Infinity;
-      if (liqCap) {
+      if (advAll) {
         const iL = g2iL[t.si][g];
         const adv = iL >= 0 ? advAll[t.si][iL] : NaN;
-        liqCapAbs = Number.isFinite(adv) && adv > 0 ? liqCap * adv : 0;
-        if (!(liqCapAbs > 0)) { liq.blockedLiq++; blocked.cash++; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'liq' }); t.blocked = 'liq'; continue; }
-        if (liqCapAbs < size) { liqHit = true; size = liqCapAbs; }
+        if (liqFloorEgp && !(Number.isFinite(adv) && adv >= liqFloorEgp)) {
+          blocked.liqfloor = (blocked.liqfloor || 0) + 1; blocked.total++;
+          blocked.list.push({ ticker: st.t, date: cal[g], why: 'liqfloor', adv: Number.isFinite(adv) ? Math.round(adv) : null });
+          t.blocked = 'liqfloor'; continue;
+        }
+        if (liqCap) {
+          liqCapAbs = Number.isFinite(adv) && adv > 0 ? liqCap * adv : 0;
+          if (!(liqCapAbs > 0)) { liq.blockedLiq++; blocked.cash++; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'liq' }); t.blocked = 'liq'; continue; }
+          if (liqCapAbs < size) { liqHit = true; size = liqCapAbs; }
+        }
       }
       if (maxPer && (openCount.get(st.t) || 0) >= maxPer) { const op = open.find(p2 => p2.ticker === st.t); blocked.dup++; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'dup', openEntry: op ? op.entryDate : null }); t.blocked = 'dup'; continue; }
       const capNow = capG ? capG[g] : (((mf && mf.form === 'slots' && mfBelow[g]) || (mf && mf.form === 'staged' && mfBelow[g] && !(mfBelow2 && mfBelow2[g]))) ? slotsBelow : SLOTS);

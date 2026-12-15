@@ -1,13 +1,14 @@
 #!/bin/sh
-# خط التشغيل اليومي بالترتيب: أسعار أراب فاينانس ← الدمج في التاريخ ← المؤشرات
-# ← كل الحسابات ← ملفات docs/ (النشر = commit، مفيش pomf هنا).
-# المسارات المطلقة تحت /mnt/archil/buffy/work — شوف engine/setup_paths.sh.
+# خط التشغيل اليومي الوحيد: أسعار أراب فاينانس ← الدمج في التاريخ ← المؤشرات
+# ← كل الحسابات ← ملفات docs/ (النشر = commit) ← المحفظة الورقية من نفس التشغيل.
+# المسارات: EGX_WORK (الافتراضي /mnt/archil/buffy/work — شوف engine/setup_paths.sh).
 # EGX_FORCE=1: يعيد الحساب على نفس البيانات لو مفيش جلسة جديدة (للتحقق بس، مش بيضيف صفوف).
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd)
 W=${EGX_WORK:-/mnt/archil/buffy/work}
 E=$W/egx-instinct
 C=$E/packtest/pk/src/combo
+export EGX_WORK="$W"
 
 # 0) البيانات مخزّنة gz في الريبو — بتتفك هنا وقت التشغيل
 if [ ! -f "$E/prices-eaa362b7.csv" ]; then
@@ -21,7 +22,7 @@ fi
 
 # 1) جلب اليوم — 3 محاولات بفاصل 120 ثانية. لو كلهم فشلوا: فولباك من manual-prices/
 # ولو الـfetch قال SKIP (الجلسة اللي عند المصدر مسجلة عندنا خلاص) بنوقف المحاولات على طول.
-cd $E/live
+cd "$E/live"
 DAY=""
 NEWFILE=""
 DONE=0
@@ -48,8 +49,7 @@ while [ "$i" -le 3 ]; do
   i=$((i+1))
 done
 
-# الفولباك بيشتغل بس لو مفيش جلسة جديدة. لو فيه جلسة، ملفات manual-prices/
-# بتتساب زي ما هي (مش بتتدمج) — والصفوف المكررة في الجلسة بتتجاهل في الدمج.
+# الفولباك بيشتغل بس لو مفيش جلسة جديدة.
 MANUAL=""
 if [ -z "$NEWFILE" ]; then
   MANUAL=$(ls -1 "$R"/manual-prices/*.csv 2>/dev/null | sort || true)
@@ -71,17 +71,48 @@ elif [ -n "$MANUAL" ]; then
 elif [ "${EGX_FORCE:-0}" = "1" ]; then
   echo "FORCE: إعادة حساب على نفس البيانات من غير جلسة جديدة"
 elif [ "$DONE" = "1" ]; then
-  # الجلسة متسجلة خلاص: مفيش حاجة تتعمل، والتشغيل يطلع أخضر (مش فشل).
-  echo "مفيش جلسة جديدة — الجلسة متسجلة خلاص"
-  exit 0
+  # الجلسة متسجلة خلاص. بس لو الصفحة المنشورة مش على آخر جلسة أو مش من النسخة الحالية
+  # من المحفظة الورقية، بنعيد الحساب والنشر من غير ما نستنى جلسة جديدة.
+  STALE=1
+  if [ -f "$W/egx-dashboard/docs/portfolio.json" ] && [ -f "$W/egx-dashboard/docs/data.json" ]; then
+    CHECK=$(python3 - "$W/egx-dashboard/docs" "$E/prices-eaa362b7.csv" <<'PY'
+import json, sys
+D, P = sys.argv[1], sys.argv[2]
+try:
+    pf = json.load(open(D + '/portfolio.json'))
+    dj = json.load(open(D + '/data.json'))
+except Exception:
+    print('stale'); sys.exit()
+last = ''
+with open(P, newline='') as fh:
+    next(fh, None)
+    for line in fh:
+        d = line.split(',', 1)[0]
+        if d > last: last = d
+ok = (pf.get('schema') == 2 and pf.get('last_update') == last and dj.get('u') == last)
+print('fresh' if ok else 'stale')
+PY
+)
+    if [ "$CHECK" = "fresh" ]; then STALE=0; fi
+  fi
+  if [ "$STALE" = "0" ]; then
+    echo "مفيش جلسة جديدة — الجلسة متسجلة والصفحة على آخر جلسة"
+    exit 0
+  fi
+  echo "STALE: الجلسة متسجلة بس الصفحة مش على آخر جلسة — إعادة الحساب والنشر"
 else
   if [ -n "$LAST_FAIL" ]; then echo "$LAST_FAIL"; fi
   echo "الأسعار مش متاحة — ارفع CSV في manual-prices/"
   exit 1
 fi
 
+# جلسة التشغيل = آخر تاريخ في الأسعار. كل ملف منشور لازم يطابقها.
+EGX_SESSION=$(awk -F, 'NR>1 && $1>m {m=$1} END{print m}' "$E/prices-eaa362b7.csv")
+export EGX_SESSION
+echo "SESSION $EGX_SESSION"
+
 # 3) المؤشرات
-cd $C
+cd "$C"
 node build_states.mjs --max 200
 node rebuild_lnl.mjs
 node chk_sizes.mjs
@@ -93,54 +124,57 @@ node -e "const fs=require('fs');const R='${E}/report/';const a=JSON.parse(fs.rea
 node yearly.mjs >/dev/null
 ARM=h node yearly3.mjs >/dev/null && ARM=p node yearly3.mjs >/dev/null
 node -e "const fs=require('fs');const R='${E}/report/';const o=[...JSON.parse(fs.readFileSync(R+'yearly.json')),...JSON.parse(fs.readFileSync(R+'yearly_h.json')),...JSON.parse(fs.readFileSync(R+'yearly_p.json'))];fs.writeFileSync(R+'yearly_all.json',JSON.stringify(o))"
+
+# إشارات اللايف والورقي: كون = كل الأسهم اللي عندها بيانات سعر، والاستبعاد الوحيد سيولة أقل من 250 ألف
 node live_signals.mjs >/dev/null
-cd $C && ARM=h node live_signals3.mjs >/dev/null && ARM=p node live_signals3.mjs >/dev/null
+ARM=h node live_signals3.mjs >/dev/null && ARM=p node live_signals3.mjs >/dev/null
 node -e "const fs=require('fs');const D='${W}/egx-dashboard/docs/live/';const o={...JSON.parse(fs.readFileSync(D+'signals.json')),...JSON.parse(fs.readFileSync(D+'signals_h.json')),...JSON.parse(fs.readFileSync(D+'signals_p.json'))};fs.writeFileSync(D+'signals.json',JSON.stringify(o));console.log('signals',Object.keys(o).length)"
-cd $W/egx-dashboard
+
+cd "$W/egx-dashboard"
 python3 update_egx100.py || echo "WARN: تحديث EGX100 فشل — egx100.json زي ما هو"
 python3 make_data.py >/dev/null
-cp $E/report/yearly_all.json docs/yearly.json
+cp "$E/report/yearly_all.json" "$W/egx-dashboard/docs/yearly.json"
 python3 - <<'PY'
-import json
-raw=json.load(open('/mnt/archil/buffy/work/egx-instinct/report/trades.json'))
-for n,g in raw.items():
+import json, os
+W = os.environ['EGX_WORK']
+D = W + '/egx-dashboard/docs'
+raw = json.load(open(W + '/egx-instinct/report/trades.json'))
+for n, g in raw.items():
     if ' ' in n: continue
     t=[[x['ticker'],x['entry'],x.get('exit') or '',x['entryPx'],x.get('exitPx'),x.get('shares'),x.get('outlay'),x.get('proceeds'),x.get('pnl'),round(x['pct'],2),x.get('sessions') or 0,1 if x.get('open') else 0] for x in g.get('trades',[])]
-    json.dump({'n':n,'r':g.get('rules',''),'k':g.get('keys',[]),'t':t},open('/mnt/archil/buffy/work/egx-dashboard/docs/tr/'+n+'.json','w'),ensure_ascii=False,separators=(',',':'))
-sig=json.load(open('/mnt/archil/buffy/work/egx-dashboard/docs/live/signals.json'))
+    json.dump({'n':n,'r':g.get('rules',''),'k':g.get('keys',[]),'t':t},open(D+'/tr/'+n+'.json','w'),ensure_ascii=False,separators=(',',':'))
+sig=json.load(open(D+'/live/signals.json'))
 for n,v in sig.items():
-    json.dump(v,open('/mnt/archil/buffy/work/egx-dashboard/docs/live/g/'+n+'.json','w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(v,open(D+'/live/g/'+n+'.json','w'),ensure_ascii=False,separators=(',',':'))
 print('tr + live/g written')
 PY
 
 # منحنيات كل الاستراتيجيات للتابين الجديدين
 python3 - <<'PY2'
-import json
-G=['G01','G02','G03','G04','G05','G06','G07','G08','G09','G10','G11','G11b','G01k','G06k','G09k','G10k']
-D='/mnt/archil/buffy/work/egx-dashboard/docs'
-c={g:json.load(open(D+'/live/g/'+g+'.json')).get('eq',[]) for g in G}
+import json, os
+W = os.environ['EGX_WORK']
+D = W + '/egx-dashboard/docs'
+# منحنى الباك تست لكل مجموعة (نفس تشغيل report_data) — مش من الإشارات الحية
+c=json.load(open(W+'/egx-instinct/report/curves.json'))
 json.dump(c,open(D+'/curves.json','w'),separators=(',',':'))
 print('curves written')
-# ملخص لكل استراتيجية للتاب الجديد
-import json as _j
-D='/mnt/archil/buffy/work/egx-dashboard/docs'
-_d=_j.load(open(D+'/data.json'))
+_d=json.load(open(D+'/data.json'))
 _out={}
 for g in _d['g']:
     pp=g['p']; key='2017-2026' if '2017-2026' in pp else list(pp)[-1]; q=pp[key]
     _out[g['n']]={'tr':q.get('trades'),'wr':q.get('winRate'),'best':q.get('bestPct'),'worst':q.get('worstPct'),'dd':q.get('dd'),'cum':q.get('cum'),'pk':key}
-_j.dump(_out,open(D+'/summary.json','w'),separators=(',',':'))
+json.dump(_out,open(D+'/summary.json','w'),separators=(',',':'))
 print('summary written')
 PY2
 
 # 4.4) المسار المحمي: فرامل السوق (EGX100 تحت متوسطه 200 جلسة لمدة 5 جلسات)
-cd $C && node mk_prot.mjs >/dev/null && node mk_prof.mjs >/dev/null
+cd "$C" && node mk_prot.mjs >/dev/null && node mk_prof.mjs >/dev/null
 
 # 4.45) منحنيات وملفات صفقات المسارات الجديدة
 python3 - <<'PYC'
-import json
-E='/mnt/archil/buffy/work/egx-instinct'
-D='/mnt/archil/buffy/work/egx-dashboard/docs'
+import json, os
+W = os.environ['EGX_WORK']
+E = W + '/egx-instinct'; D = W + '/egx-dashboard/docs'
 c=json.load(open(D+'/curves.json'))
 for a in ('h','p'):
     c.update(json.load(open(E+'/report/curves_'+a+'.json')))
@@ -153,10 +187,10 @@ for n,g in raw.items():
 print('arm curves + tr written')
 PYC
 
-# 4.5) المحفظة الورقية اليومية
-cd $W/egx-dashboard && python3 paper_update.py
+# 4.5) المحفظة الورقية — نفس تشغيل الإشارات، من جلسة 2026-12-13 بمراكز حقيقية
+cd "$C" && node paper_portfolio.mjs
 
 # 5) إعادة ضغط البيانات — الريبو بيخزّن gz بس
 gzip -9 -c "$E/prices-eaa362b7.csv" > "$E/prices-eaa362b7.csv.gz"
 gzip -9 -c "$E/elig3.csv" > "$E/elig3.csv.gz"
-echo "READY ${DAY:-manual/force} — prices rows: $(wc -l < "$E/prices-eaa362b7.csv")"
+echo "READY ${DAY:-manual/force} — session $EGX_SESSION — prices rows: $(wc -l < "$E/prices-eaa362b7.csv")"

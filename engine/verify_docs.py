@@ -3,18 +3,34 @@
 1) docs/data.json فيه 48 مجموعة (16 أصلية + 16 حماية + 16 ترتيب).
 2) عدد الصفقات في docs/tr/<group>.json = رقم الصفقات في جدول data.json.
 3) آخر نقطة في كل منحنى في docs/curves.json = العائد في data.json.
+4) data.json وportfolio.json متحدّثين على نفس جلسة الأسعار الأخيرة.
+5) المحفظة الورقية: 48 مجموعة، وكل مركز/إشارة مقبولة في آخر جلسة موجود في إشارات اللايف
+   بنفس السعر — يعني الصفحة والمحرك من نفس التشغيل.
 ولو أي حاجة غلط، يخرج بكود 1 عشان الـworkflow يقف قبل النشر.
 """
 import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'docs')
+WORK = os.environ.get('EGX_WORK', '/mnt/archil/buffy/work')
+PRICES = os.path.join(WORK, 'egx-instinct', 'prices-eaa362b7.csv')
 CURVE_TOL_PP = 0.3      # المنحنى مستدير للجنيه والعائد لـ0.1% — أقصى فرق في البيانات المنشورة 0.05
 START = 100000
 
 BASE = ['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08', 'G09', 'G10', 'G11', 'G11b',
         'G01k', 'G06k', 'G09k', 'G10k']
 WANT = BASE + [b + ' حماية' for b in BASE] + [b + ' ترتيب' for b in BASE]
+
+
+def last_session():
+    last = ''
+    with open(PRICES, newline='') as fh:
+        next(fh, None)
+        for line in fh:
+            d = line.split(',', 1)[0]
+            if d > last:
+                last = d
+    return last
 
 
 def main():
@@ -56,12 +72,40 @@ def main():
         if abs(ret - q.get('cum', 0)) > CURVE_TOL_PP:
             err.append('%s: آخر منحنى %.2f%% والجدول %.2f%%' % (n, ret, q.get('cum', 0)))
 
+    # 4) نفس الجلسة في كل ملف منشور
+    sess = os.environ.get('EGX_SESSION') or (last_session() if os.path.exists(PRICES) else '')
+    if sess:
+        if data.get('u') != sess:
+            err.append('data.json: التاريخ %s مش جلسة الأسعار %s' % (data.get('u'), sess))
+        pfile = os.path.join(D, 'portfolio.json')
+        if not os.path.exists(pfile):
+            err.append('مفيش docs/portfolio.json')
+        else:
+            p = json.load(open(pfile, encoding='utf-8'))
+            if p.get('last_update') != sess:
+                err.append('portfolio.json: آخر تحديث %s مش جلسة الأسعار %s' % (p.get('last_update'), sess))
+            if len(p.get('groups', [])) != 48:
+                err.append('portfolio.json: %d مجموعة بدل 48' % len(p.get('groups', [])))
+            # 5) الإشارات المقبولة في آخر جلسة لازم تطابق إشارات اللايف (نفس السعر)
+            sig = json.load(open(os.path.join(D, 'live', 'signals.json'), encoding='utf-8'))
+            for g in p.get('groups', []):
+                live = {(s[1], s[0]): s[4] for s in sig.get(g['n'], {}).get('sig', []) if s[2] == 1}
+                for a in g.get('accepted', []):
+                    date, ticker, px = a[0], a[1], a[2]
+                    if date != sess:
+                        continue
+                    lpx = live.get((ticker, date))
+                    if lpx is None:
+                        err.append('%s: %s مقبول في %s ومش موجود في إشارات اللايف' % (g['n'], ticker, date))
+                    elif abs(float(lpx) - float(px)) > 1e-9:
+                        err.append('%s: %s سعر الورقي %s وسعر اللايف %s' % (g['n'], ticker, px, lpx))
+
     if err:
         print('VERIFY FAILED (%d):' % len(err))
         for e in err:
             print('  - ' + e)
         return 1
-    print('verify ok: %d group, trade counts and curve ends match' % len(groups))
+    print('verify ok: %d groups, counts, curves, session %s and paper=live on the last session' % (len(groups), sess))
     return 0
 
 

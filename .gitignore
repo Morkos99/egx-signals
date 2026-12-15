@@ -11,3 +11,6 @@ engine/egx-instinct/packtest/pk/src/combo/state_cache/*.bin
 engine/egx-instinct/packtest/pk/src/combo/state_cache/lnl*.bin
 engine/egx-instinct/packtest/pk/src/combo/.tmp/
 engine/**/__pycache__/
+
+# مجلد تشغيل محلي (سيملنكات للمحرك)
+.work/

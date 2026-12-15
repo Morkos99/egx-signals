@@ -1,7 +1,8 @@
 import fs from 'fs';
 import { loadUniverse, tradesFor, simulate, metrics } from './measure.mjs';
-const ELIG='/mnt/archil/buffy/work/egx-instinct/elig3.csv';
-const OUT='/mnt/archil/buffy/work/egx-instinct/report/yearly_'+ (process.env.ARM||'h') +'.json';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const ELIG = WORK + '/egx-instinct/elig3.csv';
+const OUT = WORK + '/egx-instinct/report/yearly_'+ (process.env.ARM||'h') +'.json';
 const sets=new Map();
 for(const line of fs.readFileSync(ELIG,'utf8').trim().split('\n').slice(1)){const p=line.trim().split(',');if(p[5]!=='TRUE')continue;if(!sets.has(p[0]))sets.set(p[0],new Set());sets.get(p[0]).add(p[1]);}
 const G={G01:['dcmid','emax_50_200','radarS','rtx'],G02:['blackflag','dcmid','radarT','rtx'],G03:['dcmid','obvfc','rtx','volob'],G04:['bayes_int','smctl','trendmagic'],G05:['btm','scalp'],G06:['ema73050200','rtx','smctl','trendmagic'],G07:['ats','pac','volob'],G08:['apex','smctl','trendmagic'],G09:['ats','frama','obvfc'],G10:['ats','bayes_int','blackflag','frama'],G11:['lnl','mso'],G11b:['lnl80','mso']};
