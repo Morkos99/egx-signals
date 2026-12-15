@@ -1,8 +1,9 @@
 // Full statistics + trade log for every strategy → report/trades.json
 import fs from 'fs';
 import { loadUniverse, tradesFor, simulate, metrics } from './measure.mjs';
-const ELIG='/mnt/archil/buffy/work/egx-instinct/elig3.csv';
-const OUT='/mnt/archil/buffy/work/egx-instinct/report';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const ELIG = WORK + '/egx-instinct/elig3.csv';
+const OUT = WORK + '/egx-instinct/report';
 fs.mkdirSync(OUT,{recursive:true});
 const sets=new Map();
 for(const line of fs.readFileSync(ELIG,'utf8').trim().split('\n').slice(1)){const p=line.trim().split(',');if(p[5]!=='TRUE')continue;if(!sets.has(p[0]))sets.set(p[0],new Set());sets.get(p[0]).add(p[1]);}

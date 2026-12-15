@@ -13,7 +13,8 @@ const ctx = await loadUniverse({ floorEgp: 0 });
 for (const st of ctx.stocks) { const bad=new Uint8Array(st.n); for(let i=0;i<st.n;i++){const b=st.bars[i]; if(b[5]===0&&b[1]===b[2]&&b[2]===b[3]&&b[3]===b[4]) bad[i]=1; if(st.bad[i]) bad[i]=1;} st.bad=bad; }
 const base={rank:'alpha',slots:10,feePct:0.0018,feeFlat:2};
 const PROT={...base, brake:{ma:200,need:5,buf:0.02}};
-const D='/mnt/archil/buffy/work/egx-dashboard/docs/tr/';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const D = WORK + '/egx-dashboard/docs/tr/';
 const gi=ctx.gIdx;
 const out=[];
 for (const g of [...Object.keys(G),...Object.keys(KL)]) {
@@ -35,4 +36,4 @@ for (const g of [...Object.keys(G),...Object.keys(KL)]) {
   const p=out[out.length-1];
   console.log(g.padEnd(5),'محمية',String(p.cum).padStart(6),'dd'+String(p.dd).padStart(3),'w'+p.win,'صفقات',p.n);
 }
-fs.writeFileSync('/mnt/archil/buffy/work/egx-instinct/prot.json', JSON.stringify(out,null,1));
+fs.writeFileSync(WORK + '/egx-instinct/prot.json', JSON.stringify(out,null,1));

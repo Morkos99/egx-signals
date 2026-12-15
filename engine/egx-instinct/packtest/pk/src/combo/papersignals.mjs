@@ -5,8 +5,10 @@
 import fs from 'fs';
 import { loadUniverse, tradesFor, simulate } from './measure.mjs';
 
-const ELIG = '/mnt/archil/buffy/work/egx-instinct/elig3.csv';
-const OUT = '/mnt/archil/buffy/work/egx-instinct/live/paper';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const ELIG = WORK + '/egx-instinct/elig3.csv';
+const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
+const OUT = WORK + '/egx-instinct/live/paper';
 fs.mkdirSync(OUT, { recursive: true });
 
 const G = {
