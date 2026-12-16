@@ -1,16 +1,18 @@
 name: daily engine
 on:
   schedule:
-    # المواعيد بالـUTC (ثابتة)، ومقابلها بالقاهرة في الشتا (UTC+2):
-    #   15:45 UTC = 17:45 القاهرة  ← التشغيل الأساسي
-    #   16:45 UTC = 18:45 القاهرة  ← إعادة محاولة لو المصدر واقع
-    #   18:45 UTC = 20:45 القاهرة  ← إعادة المحاولة الأخيرة
+    # GitHub cron بالـUTC، والقاهرة بتتغير بين الشتا (UTC+2) والصيف (UTC+3).
+    # فبنحط الـcron للاتنين، والحارس تحت بيتأكد إن ساعة القاهرة فعلاً 17:45 (أو إعادة 18:45/20:45).
+    #   17:45 القاهرة (الأساسي): 15:45 UTC شتا / 14:45 UTC صيف
+    #   18:45 القاهرة (إعادة):   16:45 UTC شتا / 15:45 UTC صيف
+    #   20:45 القاهرة (إعادة):   18:45 UTC شتا / 17:45 UTC صيف
     # الشرط: الأسعار والإشارات لازم تتنشر قبل 21:00 القاهرة، والتنفيذ بإغلاق اليوم اللي بعده.
-    # الحارس بيمنع أي تشغيل مجدول يبدأ بعد 19:00 UTC (= 21:00 القاهرة في الشتا)، وبيكتب السبب في اللوج.
     # التشغيل بعد الأول بيدخل على نفس البيانات: الدمج بيتجاهل المكرر، فمفيش صفوف زيادة.
-    - cron: '45 15 * * 0-4'
-    - cron: '45 16 * * 0-4'
-    - cron: '45 18 * * 0-4'
+    - cron: '45 14 * * 0-4'  # 17:45 القاهرة في الصيف
+    - cron: '45 15 * * 0-4'  # 17:45 القاهرة في الشتا / 18:45 في الصيف
+    - cron: '45 16 * * 0-4'  # 18:45 القاهرة في الشتا
+    - cron: '45 17 * * 0-4'  # 20:45 القاهرة في الصيف
+    - cron: '45 18 * * 0-4'  # 20:45 القاهرة في الشتا
   # رفع ملف في manual-prices/ هو نفسه الإشارة إن الأسعار مش جاية من أراب فاينانس:
   # التشغيل بيبدأ فورًا في أي ساعة، والـguard بيتخطاه.
   push:
@@ -40,34 +42,45 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: event guard - no scheduled run after 19:00 UTC
+      - name: event guard - Cairo schedule (17:45 primary, retries 18:45/20:45)
         id: guard
         run: |
-          NOW_UTC=$(date -u +%H%M)
-          NOW_CAIRO=$(TZ=Africa/Cairo date +%H%M)
           echo "now UTC:   $(date -u '+%F %H:%M')"
           echo "now Cairo: $(TZ=Africa/Cairo date '+%F %H:%M %Z')"
           echo "event: ${{ github.event_name }}"
+          # التشغيل اليدوي (workflow_dispatch/push) بيشتغل عادي من غير حارس الساعة.
           if [ "${{ github.event_name }}" != "schedule" ]; then
             echo "${{ github.event_name }} - من غير فحص الساعة"
             echo "go=yes" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # فحصين قبل أي شغل:
-          #   1) التشغيل بدأ بين 15:00 و19:00 UTC (المواعيد 15:45 / 16:45 / 18:45).
-          #   2) الساعة في القاهرة أقل من 21:00 (النشر لازم يخلص قبل 21:00 القاهرة).
+          NOW_UTC=$(date -u +%H%M)
+          CAIRO_HM=$(TZ=Africa/Cairo date +%H%M)
+          CAIRO_DOW=$(TZ=Africa/Cairo date +%w)
+          echo "Cairo day: $CAIRO_DOW ($CAIRO_HM)"
+          # فحوص التشغيل المجدول بتوقيت القاهرة (عشان الصيف والشتا):
+          #   1) اليوم أحد–خميس (0–4).
+          #   2) الساعة 17:45 (الأساسي) أو 18:45 / 20:45 (إعادات) — بنسمح بتأخير بدء لحد 15 دقيقة.
+          #   3) النشر لازم يخلص قبل 21:00 القاهرة.
           # لو أي فحص فشل: خروج من غير شغل، والسبب بالأرقام في اللوج وفي ملخص التشغيل.
           WHY=""
-          if [ "$NOW_UTC" -lt 1500 ]; then
-            WHY="بدأ $NOW_UTC UTC وقبل 15:00 UTC — مش موعد تشغيل"
-          elif [ "$NOW_UTC" -ge 1900 ]; then
-            WHY="بدأ $NOW_UTC UTC وبعد 19:00 UTC (= 21:00 القاهرة) — ممنوع نشر جديد"
-          elif [ "$NOW_CAIRO" -ge 2100 ]; then
-            WHY="الساعة $NOW_CAIRO بالقاهرة ومش قبل 21:00"
+          if [ "$CAIRO_DOW" -gt 4 ]; then
+            WHY="اليوم $CAIRO_DOW في القاهرة ومش يوم جلسة (الأحد–الخميس)"
+          elif [ "$CAIRO_HM" -ge 2100 ]; then
+            WHY="الساعة $CAIRO_HM بالقاهرة ومش قبل 21:00"
+          else
+            SLOT=""
+            for S in 1745 1845 2045; do
+              MINS=$(( 10#$CAIRO_HM - 10#$S ))
+              if [ "$MINS" -ge 0 ] && [ "$MINS" -le 15 ]; then SLOT=$S; fi
+            done
+            if [ -z "$SLOT" ]; then
+              WHY="الساعة $CAIRO_HM بالقاهرة مش 17:45 ولا إعادة 18:45/20:45 — مش موعد تشغيل"
+            fi
           fi
           if [ -z "$WHY" ]; then
             echo "go=yes" >> "$GITHUB_OUTPUT"
-            echo "SCHEDULE GO: $NOW_UTC UTC = $NOW_CAIRO القاهرة"
+            echo "SCHEDULE GO: $NOW_UTC UTC = $CAIRO_HM القاهرة (slot $SLOT)"
           else
             echo "go=no" >> "$GITHUB_OUTPUT"
             echo "::notice::تخطي مقصود: $WHY"
@@ -94,6 +107,13 @@ jobs:
       - name: preflight
         if: steps.guard.outputs.go == 'yes'
         run: sh engine/preflight.sh
+
+      # صفحة EGX100 الرسمية محمية بـF5، فبنحتاج Chromium حقيقي لتحديثها.
+      - name: install Playwright Chromium for EGX100
+        if: steps.guard.outputs.go == 'yes'
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
 
       - name: daily pipeline
         if: steps.guard.outputs.go == 'yes'

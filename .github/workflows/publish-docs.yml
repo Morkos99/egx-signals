@@ -1,9 +1,7 @@
 name: publish docs
+# معطّل كـtrigger تلقائي: النشر بقى من daily engine بس، والـworkflow ده يدوي فقط.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.publish-url'
 permissions:
   contents: write
 jobs:
