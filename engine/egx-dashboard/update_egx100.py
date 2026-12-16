@@ -31,16 +31,27 @@ def fetch_playwright(url):
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
-            ctx = browser.new_context(user_agent=UA, locale='en-US')
+            ctx = browser.new_context(user_agent=UA, locale='en-US',
+                                      viewport={'width': 1366, 'height': 900})
             page = ctx.new_page()
-            page.goto(url, wait_until='domcontentloaded', timeout=90000)
-            # F5 challenge + الـpostback ممكن ياخدوا ثواني. نستنى لحد ما صفوف بتواريخ تظهر.
+            try:
+                page.goto(url, wait_until='domcontentloaded', timeout=90000)
+            except Exception as e:  # noqa: BLE001 — الصفحة ممكن تكمل تحميل بعد timeout
+                print(f"WARN: Playwright goto ({e})")
+            # F5 challenge + الـpostback/redirect ممكن ياخدوا ثواني. نستنى لحد ما صفوف بتواريخ تظهر.
+            # page.content() ممكن يرمي استثناء لو الصفحة بتتنقل، فبنحاول تاني من غير ما نلغي المحاولة.
             deadline = time.time() + 60
             while time.time() < deadline:
-                doc = page.content()
-                if parse(doc):
-                    break
-                page.wait_for_timeout(1500)
+                try:
+                    doc = page.content()
+                    if parse(doc):
+                        break
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
+                    page.wait_for_timeout(2000)
+                except Exception:  # noqa: BLE001
+                    time.sleep(2)
             browser.close()
     except Exception as e:  # noqa: BLE001
         print(f"WARN: Playwright فشل ({e})")
