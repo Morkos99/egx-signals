@@ -194,6 +194,10 @@ PYC
 # 4.5) المحفظة الورقية — نفس تشغيل الإشارات، من جلسة 2026-12-13 بمراكز حقيقية
 cd "$C" && node paper_portfolio.mjs
 
+# 4.6) المسار 50 — Pally v4 الشهري (كون 275 مع فلتر السيولة) — مستقل، بيضيف G50 من غير ما يلمس 48/49
+python3 "$R/engine/egx-instinct/pally_v4.py" >/dev/null
+python3 "$R/engine/egx-dashboard/merge_50.py" >/dev/null
+
 # 5) إعادة ضغط البيانات — الريبو بيخزّن gz بس
 gzip -9 -c "$E/prices-eaa362b7.csv" > "$E/prices-eaa362b7.csv.gz"
 gzip -9 -c "$E/elig3.csv" > "$E/elig3.csv.gz"

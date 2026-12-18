@@ -1,0 +1,75 @@
+{
+  "strategy": "Pally v4",
+  "description": "Pally v4 monthly momentum strategy on EGX engine data. Signal at the last session of the month, execution at the close of the first session of the next month.",
+  "dates": {
+    "start": "2017-01-02",
+    "end": "2026-12-17",
+    "start_signal_month": "2016-12",
+    "paper_start": "2026-12-13"
+  },
+  "universe": {
+    "watchlist_file": "watchlist_275.txt",
+    "egx100_file": "egx100_constituents_101.txt",
+    "liquidity_window_sessions": 60,
+    "liquidity_min_avg_traded_value_egp": 250000,
+    "min_history_sessions": 60,
+    "traded_signal_session": true,
+    "traded_min_sessions_last10": 3
+  },
+  "rules": {
+    "trend_fast_sma": 50,
+    "trend_slow_sma": 200,
+    "momentum_lookback_sessions": 252,
+    "momentum_skip_sessions": 21,
+    "top_n": 30,
+    "volatility_window_sessions": 60,
+    "volatility_annualization_sessions": 252,
+    "volatility_ddof": 1,
+    "weight_cap": 0.10,
+    "regime_index": "EGX100",
+    "regime_sma": 200
+  },
+  "costs": {
+    "commission_pct": 0.0018,
+    "commission_flat_egp": 2.0,
+    "slippage_pct": 0.005,
+    "tick_at_or_above_2_egp": 0.01,
+    "tick_below_2_egp": 0.001,
+    "whole_shares": true
+  },
+  "pally_reference": {
+    "universe_components": 101,
+    "universe_with_data": 91,
+    "missing_on_yahoo": ["AIHC", "VLMRA", "ACTF", "AIDC", "GPIM", "BONY", "VALU", "GOUR", "VLMR", "TAQA"],
+    "cost_per_side_pct": 0.00605,
+    "total_return_pct": 2997,
+    "cagr_pct": 41.19,
+    "max_dd_pct": -28.34
+  },
+  "scenarios": {
+    "G50": {
+      "label": "275 مع فلتر السيولة",
+      "universe": "watchlist_275",
+      "liquidity_filter": true,
+      "cost_model": "ours"
+    },
+    "S275_noliq": {
+      "label": "275 بدون فلتر السيولة",
+      "universe": "watchlist_275",
+      "liquidity_filter": false,
+      "cost_model": "ours"
+    },
+    "SEGX100_ours": {
+      "label": "مكونات EGX100 الـ101 بتكاليفنا",
+      "universe": "egx100_101",
+      "liquidity_filter": false,
+      "cost_model": "ours"
+    },
+    "SEGX100_pallycost": {
+      "label": "مكونات EGX100 الـ101 بتكاليف Pally",
+      "universe": "egx100_101",
+      "liquidity_filter": false,
+      "cost_model": "pally"
+    }
+  }
+}
