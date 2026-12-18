@@ -58,10 +58,12 @@ export function markBad(ctx) {
   return ctx;
 }
 
-// The live/paper universe: all names with price data. The liquidity floor is applied per signal by
-// simulate({liqFloorEgp}), so a thin name is still counted and named instead of silently vanishing.
+// The live/paper universe: all names with price data, including recently listed or suspended names
+// with less than the 200-bar indicator warmup (owner, 18 Dec 2026: 275-stock watchlist). The liquidity
+// floor is applied per signal by simulate({liqFloorEgp}), so a thin name is still counted and named
+// instead of silently vanishing. The backtest keeps its own universe and never passes allowShort.
 export async function loadLiveUniverse(loadUniverse) {
-  const ctx = await loadUniverse({ floorEgp: 0 });
+  const ctx = await loadUniverse({ floorEgp: 0, allowShort: true });
   return markBad(ctx);
 }
 

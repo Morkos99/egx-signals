@@ -60,6 +60,8 @@ def main():
     # A ticker that has price history but is not in the cache yet is ADDED, with its full series.
     # Live/paper universe rule (owner, 13 Dec 2026): every stock with price data belongs in the universe,
     # so a new listing (BINV and any later one) must not stay out just because the cache predates it.
+    # One bar is enough to enter the universe: suspended names with a single snapshot row must be counted
+    # and reported as thin, not vanish from the universe.
     known = {t['t'] for t in m['tickers']}
     newt = 0
     for ticker in sorted(allhist):
@@ -67,7 +69,7 @@ def main():
             continue
         hist = allhist[ticker]
         dates = sorted(hist)
-        if len(dates) < 3:
+        if len(dates) < 1:
             continue
         for d in dates:
             out += struct.pack('<5d', *hist[d])
@@ -83,6 +85,21 @@ def main():
     print('liquidity window %d sessions: %d of %d ticker(s) shorter than that%s'
           % (LIQUIDITY_WINDOW_SESSIONS, len(short), len(m['tickers']),
              (': ' + ', '.join(short)) if short else ''))
+    # Live/paper selection gate: close x volume over the last 60 sessions, 250,000 EGP floor.
+    passed = below = 0
+    for t in m['tickers']:
+        hist = allhist.get(t['t'], {})
+        dates = sorted(hist)
+        if len(dates) < LIQUIDITY_WINDOW_SESSIONS:
+            continue
+        tail = dates[-LIQUIDITY_WINDOW_SESSIONS:]
+        adv = sum(hist[d][3] * hist[d][4] for d in tail) / LIQUIDITY_WINDOW_SESSIONS
+        if adv >= 250000:
+            passed += 1
+        else:
+            below += 1
+    print('universe: %d ticker(s) | 60-session avg >= 250,000 EGP: %d | below: %d | shorter than 60: %d'
+          % (len(m['tickers']), passed, below, len(short)))
     return 0
 
 

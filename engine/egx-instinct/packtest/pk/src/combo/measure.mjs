@@ -41,16 +41,29 @@ export const SPEC = {
 export async function loadUniverse(opts = {}) {
   const { tickers } = await loadBarsCached();
   const prepped = [];
+  const short = [];
   for (const t of tickers) {
     const st = prepStock(t.bars);
-    if (!(st.i0 < st.n - 2)) continue;
+    // allowShort (live/paper only): keep a stock with price data even before the 200-bar warmup,
+    // so it is in the universe and reported as thin until it has enough sessions. Such a stock has
+    // no indicator state yet (ci = -1, all states zero), so it cannot signal before its warmup is done.
+    // The backtest never passes this flag, so its universe and numbers stay unchanged.
+    if (!(st.i0 < st.n - 2)) {
+      if (!(opts.allowShort && st.n >= 1)) continue;
+      st.t = t.t; st.bars = t.bars;
+      st.bad = new Uint8Array(st.n);
+      if (t.flags) for (let i = 0; i < st.n; i++) if (t.flags.has(st.date[i])) st.bad[i] = 1;
+      st.ci = -1;
+      short.push(st);
+      continue;
+    }
     st.t = t.t; st.bars = t.bars;
     st.bad = new Uint8Array(st.n);
     if (t.flags) for (let i = 0; i < st.n; i++) if (t.flags.has(st.date[i])) st.bad[i] = 1;
     st.ci = prepped.length;   // position in state_cache/*.bin, which was written in this exact order
     prepped.push(st);
   }
-  const stocks = prepped.slice();
+  const stocks = prepped.concat(short);
   // spec section 1: the 250,000 EGP liquidity floor on the last 250 bars (the owner 1:16 PM, DECISIONS #199).
   // The floor is part of the universe, so it is enforced here, once, for every script.
   const excluded = [];
@@ -117,7 +130,7 @@ export function getState(ctx, key) {
   let off = 0; const all = [];
   for (const st of ctx.prepped) { all.push(new Int8Array(buf.buffer, buf.byteOffset + off, st.n)); off += st.n; }
   if (off !== buf.length) throw new Error('state_cache/' + key + '.bin size ' + buf.length + ' != expected ' + off);
-  const arr = ctx.stocks.map(st => all[st.ci]);   // aligned to ctx.stocks, sliced from the cache order
+  const arr = ctx.stocks.map(st => st.ci >= 0 ? all[st.ci] : new Int8Array(st.n));   // aligned to ctx.stocks; short names have no state yet
   ctx.states.set(key, arr);
   return arr;
 }
