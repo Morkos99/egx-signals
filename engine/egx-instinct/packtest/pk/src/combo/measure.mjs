@@ -375,6 +375,26 @@ function ensureAdv(ctx, prior = false, win = LIQUIDITY_WINDOW) {
   });
   return ctx[key];
 }
+// 60-session annualized volatility of daily close-to-close returns (Pally v4 component).
+// Optional, used only when simulate({sizing:'invvol'}) asks for it; existing callers are unchanged.
+function ensureVol(ctx, win = 60) {
+  const key = '__vol' + win;
+  if (ctx[key]) return ctx[key];
+  ctx[key] = ctx.stocks.map(st => {
+    const n = st.n, c = st.c, a = new Float64Array(n).fill(NaN);
+    for (let i = win; i < n; i++) {
+      let s = 0, s2 = 0;
+      for (let j = i - win + 1; j <= i; j++) {
+        const r = c[j - 1] > 0 ? c[j] / c[j - 1] - 1 : 0;
+        s += r; s2 += r * r;
+      }
+      const mean = s / win, v = (s2 - win * mean * mean) / (win - 1);
+      if (v > 0) a[i] = Math.sqrt(v) * Math.sqrt(252);
+    }
+    return a;
+  });
+  return ctx[key];
+}
 function ensureG2I(ctx) {
   if (ctx.__g2i) return ctx.__g2i;
   ctx.__g2i = ctx.stocks.map((st, si) => {
@@ -468,6 +488,13 @@ export function simulate(ctx, trades, opts = {}) {
       if (i < 0 || j < 0 || !(st.c[j] > 0)) return -Infinity;
       return st.c[i] / st.c[j] - 1;
     }
+    if (RANK === 'mom121') {
+      // Pally v4 momentum 12-1, evaluated on the signal bar (the bar before entry):
+      // close(i-21) / close(i-252) - 1. Optional; off unless a caller asks for it.
+      const i = t.e - 1; const base = i - 252, skip = i - 21;
+      if (i < 0 || base < 0 || skip < 0 || !(st.c[base] > 0)) return -Infinity;
+      return st.c[skip] / st.c[base] - 1;
+    }
     return 0;
   };
   for (const list of byEntry.values()) {
@@ -545,8 +572,21 @@ export function simulate(ctx, trades, opts = {}) {
   const g2iL = advAll ? ensureG2I(ctx) : null;
   const liq = { entries: 0, constrained: 0, smaller: 0, sumRatioConstrained: 0, sumRatioAll: 0, blockedLiq: 0, sumSize0: 0, sumSize: 0 };
   const atrAll = sizing === 'atr' ? ensureAtr(ctx) : null;
-  const g2i = sizing === 'atr' ? ensureG2I(ctx) : null;
+  const invVolAll = sizing === 'invvol' ? ensureVol(ctx, 60) : null;
+  const g2i = sizing === 'atr' || sizing === 'invvol' ? ensureG2I(ctx) : null;
   const medAtr = new Float64Array(G).fill(NaN);
+  const medVol = new Float64Array(G).fill(NaN);
+  const medianVolG = g => {
+    if (Number.isFinite(medVol[g])) return medVol[g];
+    const vals = [];
+    for (let si = 0; si < ctx.stocks.length; si++) {
+      const i = g2i[si][g]; if (i < 0) continue;
+      const v = invVolAll[si][i]; if (v > 0 && Number.isFinite(v)) vals.push(v);
+    }
+    vals.sort((x, y) => x - y);
+    const v = vals.length ? (vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2) : NaN;
+    medVol[g] = v; return v;
+  };
   const medianAtrPct = g => {
     if (Number.isFinite(medAtr[g])) return medAtr[g];
     const vals = [];
@@ -632,6 +672,11 @@ export function simulate(ctx, trades, opts = {}) {
       if (sizing === 'atr') {
         const i = g2i[t.si][g], a = i >= 14 ? atrAll[t.si][i] : 0, c = i >= 0 ? st.c[i] : 0, m = medianAtrPct(g);
         if (a > 0 && c > 0 && Number.isFinite(m)) size = Math.min(sizeMulMax * size0, Math.max(sizeMulMin * size0, size0 * (m / (a / c))));
+      }
+      if (sizing === 'invvol') {
+        // inverse-volatility weight relative to the cross-section median, clipped to [sizeMulMin, sizeMulMax].
+        const i = g2i[t.si][g], v = i >= 0 ? invVolAll[t.si][i] : NaN, m = medianVolG(g);
+        if (v > 0 && Number.isFinite(m)) size = Math.min(sizeMulMax * size0, Math.max(sizeMulMin * size0, size0 * (m / v)));
       }
       if (sameTicker === 'half' && op) size = size * 0.5;
       if (opts.sizeAbsMin != null && size < opts.sizeAbsMin) size = opts.sizeAbsMin;

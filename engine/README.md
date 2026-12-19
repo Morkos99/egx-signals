@@ -118,6 +118,10 @@ python3 engine/verify_docs.py    # 51 مجموعة + تطابق الصفقات �
 
 **بند 78 — تاريخ أطول للـ33 سهم EGX100 القصيرة:** `fetch_yahoo_longhist.py` بيجيب من Yahoo Finance (TICKER.CA، adjclose + volume) الجلسات اللي قبل أول تاريخ عندنا للأسهم دي ويكتبها في `yahoo_longhist_33.csv.gz` (من 2014-01-01، معدّلة ومتقاسة على سلسلتنا عند أول جلسة عندنا، من غير ما تغيّر أي سعر موجود). `pally_v4.py` بيقرأ الملف ويعمل قياس إضافي `G50 بتاريخ أطول (Yahoo للـ33)` جوه التقرير (`long_history`) للمقارنة بس — أرقام G50 المنشورة على الموقع ما بتتغيرش. اللي اتضاف لهم تاريخ: 12 سهم؛ الباقي 21: 8 مفيش لهم بيانات على Yahoo خالص (`ACTF, AIDC, BONY, GOUR, TAQA, VALU, VLMR, VLMRA`)، و13 بيانات Yahoo عندهم مش أطول من عندنا (أو أقصر).
 
+## بند 30ص — مكونات Pally v4 فوق الـ48 والـ49
+
+دراسة فقط: `engine/egx-instinct/studies/study_pally_v4_components.mjs` (تشغيل: `EGX_WORK="$PWD/.work" node engine/egx-instinct/studies/study_pally_v4_components.mjs`) بتضيف خيارات اختيارية لـ`measure.mjs` (`rank: 'mom121'` و`sizing: 'invvol'`، من غير تغيير أي افتراضي) وتقيس 4 مكونات Pally v4 على كل واحد من الـ49 مسار: كاش تحت SMA200، SMA50>SMA200، زخم 12-1 (كفلتر وكترتيب)، وزن معكوس التقلب — كل واحد لوحده والأربعة مع بعض — على 2017–2026 و2026 لوحدها، بمقارنة مع +343.7% وG09k +513.5%. التقرير في `reports/pally-v4-components.md` (والملف `reports/pally-v4-components.json` بيتكتب جنبه وقت التشغيل). الدراسة مش بتغيّر الـ48 ولا المسار 49 ولا `docs/` ولا التجربة الورقية.
+
 ## الاعتماديات
 
 مفيش `node_modules`. ملفات `.mjs` بتستورد `fs` و`path` والملفات المحلية بس.
