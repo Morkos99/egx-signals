@@ -17,6 +17,7 @@ jobs:
           cat .github/workflows/80_p1 .github/workflows/80_p2 .github/workflows/80_p3 .github/workflows/80_p4 .github/workflows/80_p5 > /tmp/80.tar.xz
           echo "faf75e9c67bcedff6f0ea2270801ff78de2e35fff17cd3eabec8b8a3c679edfc  /tmp/80.tar.xz" | sha256sum -c -
           tar -xJf /tmp/80.tar.xz -C .
+          git checkout -- .github/workflows/daily.yml
           node --test engine/egx-instinct/live/fetch_day.test.mjs
           python3 -m unittest discover -s engine -p 'test_*.py'
           git rm -q .github/workflows/apply-80-temp.yml .github/workflows/80_p1 .github/workflows/80_p2 .github/workflows/80_p3 .github/workflows/80_p4 .github/workflows/80_p5
