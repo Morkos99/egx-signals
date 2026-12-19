@@ -62,6 +62,13 @@
       "liquidity_filter": true,
       "cost_model": "ours"
     },
+    "G51": {
+      "label": "مكونات EGX100 الـ101 بفلتر السيولة وبتاريخ أطول (Yahoo)",
+      "universe": "egx100_101",
+      "liquidity_filter": true,
+      "cost_model": "ours",
+      "long_history": true
+    },
     "S275_noliq": {
       "label": "275 بدون فلتر السيولة",
       "universe": "watchlist_275",

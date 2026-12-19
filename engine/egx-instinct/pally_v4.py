@@ -626,18 +626,42 @@ def existing_comparisons():
     return out
 
 
+# ---------------------------------------------------------------- long-history data (item 78)
+lh_cfg = CFG.get('long_history')
+extra_rows = []
+S_ext = S
+corp_ext = corp_events
+if lh_cfg:
+    extra_p = os.path.join(E, lh_cfg['file'])
+    if os.path.exists(extra_p):
+        op_ex = gzip.open if extra_p.endswith('.gz') else open
+        with op_ex(extra_p, 'rt', encoding='utf-8-sig', newline='') as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    c = float(r['close'])
+                    v = float(r['volume'])
+                    if c > 0:
+                        extra_rows.append((r['date'], r['ticker'], r['open'], r['high'], r['low'], c, v))
+                except (ValueError, KeyError):
+                    continue
+        S_ext, corp_ext = make_series(rows + extra_rows)
+
 # ---------------------------------------------------------------- run
 t0 = time.time()
 signals_cache = {}
 scenario_results = {}
+g51_signals = None
+g51_sim = None
 for name, sc in CFG['scenarios'].items():
     uni = WATCH if sc['universe'] == 'watchlist_275' else EGX100
-    key = (sc['universe'], bool(sc['liquidity_filter']))
+    use_lh = bool(sc.get('long_history'))
+    ser = S_ext if use_lh else S
+    key = (sc['universe'], bool(sc['liquidity_filter']), use_lh)
     if key not in signals_cache:
-        signals_cache[key] = build_signals(uni, bool(sc['liquidity_filter']))
+        signals_cache[key] = build_signals(uni, bool(sc['liquidity_filter']), ser)
     signals, sig_stats = signals_cache[key]
     sim = simulate(signals, uni, 'ours' if sc['cost_model'] == 'ours' else 'pally',
-                   START, END, track_episodes=True)
+                   START, END, track_episodes=True, SER=ser)
     full = metrics(sim, START, END, CAPITAL, sim['episodes'])
     y2026 = metrics(sim, '2026-01-01', END, CAPITAL, sim['episodes'])
     # 2026 base should be 2025 last equity
@@ -655,28 +679,16 @@ for name, sc in CFG['scenarios'].items():
     if name == 'G50':
         g50_signals, g50_sig_stats = signals, sig_stats
         g50_sim = sim
+    if name == 'G51':
+        g51_signals, g51_sig_stats = signals, sig_stats
+        g51_sim = sim
 
 bench = benchmark_stats()
 refs = existing_comparisons()
 
 # ---------------------------------------------------------------- long history check (item 78)
 longhist = None
-lh_cfg = CFG.get('long_history')
-if lh_cfg:
-    extra_p = os.path.join(E, lh_cfg['file'])
-    if os.path.exists(extra_p):
-        op_ex = gzip.open if extra_p.endswith('.gz') else open
-        extra_rows = []
-        with op_ex(extra_p, 'rt', encoding='utf-8-sig', newline='') as fh:
-            for r in csv.DictReader(fh):
-                try:
-                    c = float(r['close'])
-                    v = float(r['volume'])
-                    if c > 0:
-                        extra_rows.append((r['date'], r['ticker'], r['open'], r['high'], r['low'], c, v))
-                except (ValueError, KeyError):
-                    continue
-        S_ext, corp_ext = make_series(rows + extra_rows)
+if lh_cfg and os.path.exists(os.path.join(E, lh_cfg['file'])):
         sig_ext, stats_ext = build_signals(WATCH, True, S_ext)
         sim_ext = simulate(sig_ext, WATCH, 'ours', START, END, True, S_ext)
         full_ext = metrics(sim_ext, START, END, CAPITAL, sim_ext['episodes'])
@@ -853,6 +865,48 @@ paper_group = {
     'strategy': 'pally_v4', 'rules': RULES,
 }
 
+# G51 docs-compatible outputs (EGX100 101 + liquidity filter + long history; no paper)
+g51_periods = {}
+for label, a, b in [('2017-2018', 2017, 2018), ('2019-2023', 2019, 2023),
+                    ('2024-2026', 2024, 2026), ('2017-2026', 2017, 2026)]:
+    g51_periods[label] = fmt_period(g51_sim, a, b)
+g51_trade_rows = []
+for e in g51_sim['episodes']:
+    g51_trade_rows.append({
+        'ticker': e['ticker'], 'entry': e['entryDate'], 'exit': e.get('exitDate') or '',
+        'entryPx': round(e['entryPx'], 4), 'exitPx': round(e.get('exitPx', 0.0), 4),
+        'shares': int(round(e.get('shares', 0))), 'outlay': int(round(e['buy_cost'])),
+        'proceeds': int(round(e.get('sold_proceeds', 0.0))),
+        'pnl': int(round(e.get('pnl', 0.0))), 'pct': round(e.get('pct', 0.0), 2),
+        'sessions': int(e.get('sessions', 0)), 'open': int(e.get('open', 0)),
+    })
+g51_periods['2017-2026']['trades'] = len(g51_trade_rows)
+
+pts51 = []
+for i, x in enumerate(g51_sim['daily']):
+    if i % 5 == 0:
+        pts51.append([x['date'], int(round(x['eq']))])
+if pts51 and pts51[-1][0] != g51_sim['daily'][-1]['date']:
+    pts51.append([g51_sim['daily'][-1]['date'], int(round(g51_sim['daily'][-1]['eq']))])
+curves_51 = {'G51': pts51}
+
+yearly_51 = [{'n': 'G51', 'years': yearly_stats(g51_sim)}]
+RULES51 = RULES + ' | الكون: مكونات EGX100 الـ101 بتاريخ أطول'
+trades_51 = {'G51': {'base': 'Pally v4', 'arm': '51', 'keys': [], 'rules': RULES51,
+                     'periods': g51_periods, 'trades': g51_trade_rows}}
+
+sig51 = []
+for e in g51_sim['episodes']:
+    sig51.append([e['entryDate'], e['ticker'], 1, '', round(e['entryPx'], 4),
+                  round(e.get('pct', 0.0), 2), e.get('exitDate')])
+sig51.sort(key=lambda x: (x[0], x[1]), reverse=True)
+eq_live51 = []
+for i, x in enumerate(g51_sim['daily']):
+    if i % 5 == 0 or i == len(g51_sim['daily']) - 1:
+        eq_live51.append([x['date'], int(round(x['eq']))])
+live_51 = {'G51': {'n': 'G51', 'why': {'monthly': 'مراجعة شهرية'},
+                   'sig': sig51, 'eq': eq_live51}}
+
 # report payload
 report = {
     'strategy': 'Pally v4',
@@ -884,6 +938,14 @@ json.dump(live_50, open(os.path.join(R, 'live_50.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, separators=(',', ':'))
 json.dump(paper_group, open(os.path.join(R, 'pally_v4_paper.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, separators=(',', ':'))
+json.dump(trades_51, open(os.path.join(R, 'trades_51.json'), 'w', encoding='utf-8'),
+          ensure_ascii=False, separators=(',', ':'))
+json.dump(curves_51, open(os.path.join(R, 'curves_51.json'), 'w', encoding='utf-8'),
+          ensure_ascii=False, separators=(',', ':'))
+json.dump(yearly_51, open(os.path.join(R, 'yearly_51.json'), 'w', encoding='utf-8'),
+          ensure_ascii=False, separators=(',', ':'))
+json.dump(live_51, open(os.path.join(R, 'live_51.json'), 'w', encoding='utf-8'),
+          ensure_ascii=False, separators=(',', ':'))
 
 # markdown report
 lines = []
@@ -895,6 +957,11 @@ for n, s in scenario_results.items():
     f, y = s['full'], s['y2026']
     lines.append(f"| {s['label']} | {f['cum']:.1f}% | {f['cagr']:.2f}% | {f['dd']:.2f}% | {f['sharpe']:.2f} | {f['trades']} | {f['avgStocks']:.1f} | {f['exposure']:.1f}% | {f['turnover']:.2f}x | {y['cum']:.1f}% |\n")
 lines.append(f"\nEGX100: العائد الكلي {bench['cum']:.1f}%، CAGR {bench['cagr']:.2f}%، MaxDD {bench['dd']:.2f}%، Sharpe {bench['sharpe']:.2f}.\n")
+g51r = scenario_results.get('G51')
+if g51r:
+    g51f, g51y = g51r['full'], g51r['y2026']
+    lines.append(f"\n### بند 79 — G51 (مكونات EGX100 الـ101 بفلتر السيولة وبتاريخ أطول من Yahoo)\n")
+    lines.append(f"العائد الكلي 2017-2026: {g51f['cum']:.2f}%، CAGR {g51f['cagr']:.2f}%، MaxDD {g51f['dd']:.2f}%، Sharpe {g51f['sharpe']:.2f}، عدد الصفقات {g51f['trades']}، التعرض {g51f['exposure']:.2f}%، متوسط الأسهم {g51f['avgStocks']:.2f}، 2026: {g51y['cum']:.2f}%.\n")
 lines.append('\n## سنة سنة\n')
 years = [str(y) for y in range(2017, 2027)]
 lines.append('| السنة | ' + ' | '.join(scenario_results.keys()) + ' | EGX100 |\n|---|' + '---:|' * (len(scenario_results) + 1) + '\n')
