@@ -15,6 +15,8 @@ import os
 import sys
 
 COLS = ['date', 'ticker', 'open', 'high', 'low', 'close', 'volume']
+FLAG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         'egx-instinct', 'live', 'close_no_auction.csv')
 
 
 def main():
@@ -25,6 +27,14 @@ def main():
 
     rows = list(csv.DictReader(open(prices_path, newline='')))
     have = {(r['ticker'], r['date']) for r in rows}
+
+    # Sidecar for the official-close / no-auction flag. It is data only; prices stay untouched.
+    flag_rows = set()
+    if os.path.exists(FLAG_FILE):
+        for r in csv.DictReader(open(FLAG_FILE, newline='')):
+            if r.get('flag') == 'close_no_auction' and r.get('ticker') and r.get('date'):
+                flag_rows.add((r['date'], r['ticker']))
+    flags_added = 0
 
     # آخر إغلاق قبل تاريخ معيّن، لكل سهم
     hist = {}
@@ -56,20 +66,28 @@ def main():
         t, d = r['ticker'].strip(), r['date'].strip()
         if not t or not d:
             continue
-        if (t, d) in have:
-            continue
         try:
             close = float(r['close'])
-        except ValueError:
+            # A valid bar needs its full OHLC. A close-only row cannot form a candle.
+            for c in COLS[2:]:
+                float(r[c])
+        except (KeyError, ValueError):
             continue
         bad = False
         pv = prev_close(t, d)
         if pv and pv > 0 and abs(close / pv - 1) >= 0.35:
             bad = True
-        if 'FLAG' in str(r.get('status', '')):
+        status = str(r.get('status', ''))
+        if 'FLAG' in status:
             bad = True
         if bad:
             skipped.setdefault(d, []).append(t)
+            continue
+        flag_list = [x.strip() for x in str(r.get('flags', '')).split(';') if x.strip()]
+        if 'close_no_auction' in flag_list and (d, t) not in flag_rows:
+            flag_rows.add((d, t))
+            flags_added += 1
+        if (t, d) in have:
             continue
         row = {'date': d, 'ticker': t}
         for c in COLS[2:]:
@@ -87,10 +105,19 @@ def main():
             for r in add:
                 w.writerow(r)
 
+    os.makedirs(os.path.dirname(FLAG_FILE), exist_ok=True)
+    with open(FLAG_FILE, 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(['date', 'ticker', 'flag'])
+        for d, t in sorted(flag_rows):
+            w.writerow([d, t, 'close_no_auction'])
+    if flags_added:
+        print('close_no_auction flags +%d, total %d' % (flags_added, len(flag_rows)))
+
     days = sorted({r['date'] for r in add})
     print('prices +%d rows for %s' % (len(add), ', '.join(days) if days else '—'))
     for d, names in skipped.items():
-        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        base = os.path.dirname(os.path.abspath(__file__))
         p = os.path.join(base, 'egx-instinct', 'live', 'skipped_' + d + '.txt')
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'w').write('\n'.join(sorted(names)))

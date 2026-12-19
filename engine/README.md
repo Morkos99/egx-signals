@@ -122,6 +122,10 @@ python3 engine/verify_docs.py    # 51 مجموعة + تطابق الصفقات �
 
 دراسة فقط: `engine/egx-instinct/studies/study_pally_v4_components.mjs` (تشغيل: `EGX_WORK="$PWD/.work" node engine/egx-instinct/studies/study_pally_v4_components.mjs`) بتضيف خيارات اختيارية لـ`measure.mjs` (`rank: 'mom121'` و`sizing: 'invvol'`، من غير تغيير أي افتراضي) وتقيس 4 مكونات Pally v4 على كل واحد من الـ49 مسار: كاش تحت SMA200، SMA50>SMA200، زخم 12-1 (كفلتر وكترتيب)، وزن معكوس التقلب — كل واحد لوحده والأربعة مع بعض — على 2017–2026 و2026 لوحدها، بمقارنة مع +343.7% وG09k +513.5%. التقرير في `reports/pally-v4-components.md` (والملف `reports/pally-v4-components.json` بيتكتب جنبه وقت التشغيل). الدراسة مش بتغيّر الـ48 ولا المسار 49 ولا `docs/` ولا التجربة الورقية.
 
+## بند 80 — قراءة الإغلاق الرسمي وفلاج close_no_auction
+
+`engine/egx-instinct/live/fetch_day.mjs` بياخد الإغلاق الرسمي من `CLOSE_PRICE` بس، وأي نسبة تغيّر بتتحسب `CLOSE_PRICE ÷ PREVIOUS_CLOSE − 1` من `live/day_row.mjs`. عمود الفيد `LAST_CHANGE_PRC` مش بيتقري ومش مستخدم في أي مكان. السهم اللي إغلاقه الرسمي بيفضل عند إغلاق اليوم اللي قبله مع إنه اتداول (`close == previous close` و`volume > 0`) بياخد فلاج `close_no_auction` في عمود `flags` في ملف الجلسة `live/days/<date>.csv`. الفلاج بيتجمع في `live/close_no_auction.csv` (date,ticker,flag) كبيانات واضحة. عشان شرط عدم تغيير الـ48 والـ49 والورقي، الفلاج مش بيستبعد صفقات من المحاكاة الحالية؛ قواعد التداول والنتائج المنشورة زي ما هي. التقرير المختصر بيتطبع في التشغيل اليومي وبيظهر في ملخص GitHub. الاختبارات: `node --test engine/egx-instinct/live/fetch_day.test.mjs`.
+
 ## الاعتماديات
 
 مفيش `node_modules`. ملفات `.mjs` بتستورد `fs` و`path` والملفات المحلية بس.

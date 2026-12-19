@@ -62,6 +62,7 @@ if [ -n "$NEWFILE" ]; then
   # 2) ضم الجلسة للأسعار — مع حارس التقسيم وحقوق الاكتتاب
   python3 "$R/engine/merge_prices.py" "$NEWFILE" "$E/prices-eaa362b7.csv"
   python3 "$R/engine/update_cache.py" "$E/prices-eaa362b7.csv"
+  python3 "$R/engine/day_report.py" "$NEWFILE"
 elif [ -n "$MANUAL" ]; then
   for f in $MANUAL; do
     echo "FALLBACK file: $f"

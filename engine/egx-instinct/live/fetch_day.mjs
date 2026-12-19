@@ -5,6 +5,7 @@
 // TradingView stays out: its EGX prices are pre-auction (owner's rule, 11 Dec 2026).
 import fs from 'fs';
 import { execFileSync } from 'child_process';
+import { normalizeAfRow } from './day_row.mjs';
 
 const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
 const UNIV = WORK + '/egx-instinct/prices-eaa362b7.csv';
@@ -24,8 +25,8 @@ const af = new Map();
 for (const r of afRaw) {
   const t = (r.Reuters || '').split('.')[0].trim().toUpperCase();
   if (!t || !universe.has(t)) continue;
-  if (r.CLOSE_PRICE == null) continue;
-  af.set(t, { open: r.OPEN_PRICE, high: r.HIGH_PRICE, low: r.LOW_PRICE, close: r.CLOSE_PRICE, vol: r.TOTAL_VOLUME ?? null, val: r.TOTAL_VALUE ?? null, prev: r.PREVIOUS_CLOSE ?? null, raw: r });
+  if (r.CLOSE_PRICE == null || r.OPEN_PRICE == null || r.HIGH_PRICE == null || r.LOW_PRICE == null) continue;
+  af.set(t, normalizeAfRow(r));
 }
 
 // 2) Official exchange feed (the new EGX site's own backend). One call, every listed stock.
@@ -48,10 +49,11 @@ try {
 // 3) Sanity test on Arab Finance rows; Mubasher is the fallback for the ones that fail.
 const suspicious = [];
 for (const [t, a] of af) {
-  const c = a.close, hi = a.high, lo = a.low, prev = a.prev;
+  const c = a.close, hi = a.high, lo = a.low;
   if (!(c > 0)) { suspicious.push(t); continue; }
   if (Number.isFinite(hi) && Number.isFinite(lo) && (c > hi * 1.001 || c < lo * 0.999)) { suspicious.push(t); continue; }
-  if (Number.isFinite(prev) && prev > 0 && Math.abs(c / prev - 1) > 0.15) suspicious.push(t);
+  // Change is always close / previous close - 1, never the feed's LAST_CHANGE_PRC.
+  if (a.changePct != null && Math.abs(a.changePct) > 15) suspicious.push(t);
 }
 const mub = new Map();
 for (const t of suspicious.slice(0, 60)) {
@@ -79,7 +81,8 @@ for (const t of probe) {
 }
 const mubDate = mubDates.sort().pop() || null;
 const probed = probe.length, agree = mubAgree.length;
-const today = [officialDate, mubDate].filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
+const forcedDate = process.env.EGX_SESSION_DATE || null;
+const today = forcedDate || [officialDate, mubDate].filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
 
 // Never write a session the engine already has, and shout when the two feeds disagree.
 const PRICES = WORK + '/egx-instinct/prices-eaa362b7.csv';
@@ -91,7 +94,7 @@ try {
     if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { lastHave = d; break; }
   }
 } catch {}
-if (lastHave && today <= lastHave) {
+if (!process.env.EGX_REFRESH && lastHave && today <= lastHave) {
   console.log(`SKIP: ${today} is not newer than ${lastHave} already loaded | af ${af.size} | official ${officialDate} | mubasher ${mubDate} | agree ${agree}/${probed}`);
   process.exit(0);
 }
@@ -114,11 +117,13 @@ for (const [t, a] of [...af].sort()) {
     if (status === 'ok') { status = 'FLAG-official'; }
     else status = status + '+official';
   }
-  rows.push([today, t, a.open, a.high, a.low, a.close, a.vol ?? '', a.val ?? '', src, status, o ? o.close : ''].join(','));
+  rows.push([today, t, a.open, a.high, a.low, a.close, a.vol ?? '', a.val ?? '', src, status, o ? o.close : '', a.prev ?? '', a.changePct == null ? '' : a.changePct.toFixed(4), a.flags.join(';')].join(','));
 }
 const file = `${OUTDIR}/${today}.csv`;
-fs.writeFileSync(file, 'date,ticker,open,high,low,close,volume,value,source,status,official_close\n' + rows.join('\n') + '\n');
+fs.writeFileSync(file, 'date,ticker,open,high,low,close,volume,value,source,status,official_close,prev_close,change_pct,flags\n' + rows.join('\n') + '\n');
 const flagged = rows.filter(r => r.includes('FLAG'));
+const noAuction = [...af].filter(([, a]) => a.flags.includes('close_no_auction')).map(([t]) => t);
 console.log(`date ${today} | af ${af.size} | official ${egxOff.size} | suspicious ${suspicious.length} | flagged ${flagged.length} | disagree ${disagree.length} | file ${file}`);
+console.log(`close_no_auction ${noAuction.length}/${af.size}${noAuction.length ? ': ' + noAuction.slice(0, 20).join(',') : ''}`);
 if (flagged.length) console.log(flagged.join('\n'));
 if (disagree.length) console.log('official disagreements:', JSON.stringify(disagree));
