@@ -134,6 +134,7 @@ function render(){
     h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h3>'+g.n+'</h3><span class="pill">'+armName+' '+proc+'</span></div>'+
        '<div style="margin:6px 0">'+keys+'</div>'+
        '<div class="row2"><span class="dim">العائد 2017–2026</span><span class="'+(q.cum>=0?'up':'down')+'"><b>'+pct(q.cum)+'</b></span></div>'+
+       (g.n==='G50'?'<div class="row2" style="display:block"><span class="dim">ملاحظة (بند 78)</span><div class="note" style="margin-top:4px">إعادة قياس بنفس الفلتر والتكاليف لكن بتاريخ أطول لـ12 سهم من الـ33: <b>+1785.47%</b> · CAGR 34.31% · MaxDD −37.71% · Sharpe 1.67 · 717 صفقة. الرقم الرسمي فوق (+1748.0%) هو المعتمد وكل الأسهم على نفس النافذة الزمنية.</div></div>':'')+
        '<div class="row2"><span class="dim">أقصى نزول</span><span>'+q.dd.toFixed(0)+'%</span></div>'+
        '<div class="row2"><span class="dim">نسبة الكسب</span><span>'+q.winRate.toFixed(0)+'%</span></div>'+
        '<div class="row2"><span class="dim">عدد الصفقات</span><span>'+q.trades+'</span></div>'+
