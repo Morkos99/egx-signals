@@ -1,0 +1,27 @@
+name: apply-80-temp
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-80-temp.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply item 80
+        run: |
+          set -euo pipefail
+          cat .github/workflows/80_p1 .github/workflows/80_p2 .github/workflows/80_p3 .github/workflows/80_p4 .github/workflows/80_p5 > /tmp/80.tar.xz
+          echo "faf75e9c67bcedff6f0ea2270801ff78de2e35fff17cd3eabec8b8a3c679edfc  /tmp/80.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/80.tar.xz -C .
+          node --test engine/egx-instinct/live/fetch_day.test.mjs
+          python3 -m unittest discover -s engine -p 'test_*.py'
+          git rm -q .github/workflows/apply-80-temp.yml .github/workflows/80_p1 .github/workflows/80_p2 .github/workflows/80_p3 .github/workflows/80_p4 .github/workflows/80_p5
+          git config user.name 'Morkos99'
+          git config user.email 'morkos.trading@gmail.com'
+          git add -A
+          git commit -m "fix(live): use the official close and flag close_no_auction (item 80)"
+          git push origin HEAD:main
