@@ -1,0 +1,187 @@
+{
+ "ACTF": {
+  "status": "no_yahoo_data"
+ },
+ "AMER": {
+  "status": "extended",
+  "added": 1252,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2010-11-30"
+ },
+ "ARAB": {
+  "status": "extended",
+  "added": 534,
+  "first_added": "2016-11-15",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2016-11-15"
+ },
+ "AIDC": {
+  "status": "no_yahoo_data"
+ },
+ "ASPI": {
+  "status": "extended",
+  "added": 1251,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2010-01-03"
+ },
+ "AIFI": {
+  "status": "extended",
+  "added": 1252,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2013-02-24"
+ },
+ "BONY": {
+  "status": "no_yahoo_data"
+ },
+ "COSG": {
+  "status": "extended",
+  "added": 1252,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2010-01-03"
+ },
+ "POUL": {
+  "status": "extended",
+  "added": 1254,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2010-01-03"
+ },
+ "CNFN": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2018-10-15",
+  "first_our": "2018-10-15"
+ },
+ "EFIH": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2021-10-20",
+  "first_our": "2021-10-20"
+ },
+ "PHAR": {
+  "status": "extended",
+  "added": 2488,
+  "first_added": "2014-01-02",
+  "last_added": "2023-12-31",
+  "first_our": "2024-01-02",
+  "yahoo_first": "2010-01-04"
+ },
+ "NIPH": {
+  "status": "extended",
+  "added": 1253,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-02",
+  "first_our": "2019-01-03",
+  "yahoo_first": "2010-01-03"
+ },
+ "ENGC": {
+  "status": "extended",
+  "added": 1252,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2010-01-03"
+ },
+ "FWRY": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2019-08-14",
+  "first_our": "2019-08-07"
+ },
+ "GDWA": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2021-10-11",
+  "first_our": "2021-10-11"
+ },
+ "GOUR": {
+  "status": "no_yahoo_data"
+ },
+ "IEEC": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2026-01-04",
+  "first_our": "2019-01-02"
+ },
+ "ICFC": {
+  "status": "extended",
+  "added": 85,
+  "first_added": "2018-09-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2018-09-02"
+ },
+ "ISMQ": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2021-11-10",
+  "first_our": "2021-05-30"
+ },
+ "MCRO": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2024-03-07",
+  "first_our": "2022-02-10"
+ },
+ "OFH": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2021-02-17",
+  "first_our": "2021-02-17"
+ },
+ "PRDC": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2021-10-11",
+  "first_our": "2021-10-11"
+ },
+ "TAQA": {
+  "status": "no_yahoo_data"
+ },
+ "RMDA": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2019-12-11",
+  "first_our": "2019-12-11"
+ },
+ "VALU": {
+  "status": "no_yahoo_data"
+ },
+ "VLMR": {
+  "status": "no_yahoo_data"
+ },
+ "VLMRA": {
+  "status": "no_yahoo_data"
+ },
+ "ZMID": {
+  "status": "extended",
+  "added": 1252,
+  "first_added": "2014-01-02",
+  "last_added": "2019-01-01",
+  "first_our": "2019-01-02",
+  "yahoo_first": "2010-01-03"
+ },
+ "ATLC": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2017-12-28",
+  "first_our": "2017-12-28"
+ },
+ "ISPH": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2017-12-12",
+  "first_our": "2017-12-12"
+ },
+ "DSCW": {
+  "status": "extended",
+  "added": 676,
+  "first_added": "2015-02-08",
+  "last_added": "2017-11-13",
+  "first_our": "2017-11-14",
+  "yahoo_first": "2015-02-08"
+ },
+ "MTIE": {
+  "status": "no_earlier_history",
+  "yahoo_first": "2017-04-11",
+  "first_our": "2017-04-11"
+ }
+}

@@ -54,31 +54,40 @@ with opener(p, 'rt', encoding='utf-8-sig', newline='') as fh:
         except (ValueError, KeyError):
             continue
 
+ADJ_LIMIT = 0.30
+
+
+def make_series(rows_in):
+    raw_in = defaultdict(list)
+    for d, t, o, h, l, c, v in rows_in:
+        raw_in[t].append((d, float(o), float(h), float(l), c, v))
+    for t in raw_in:
+        raw_in[t].sort()
+    S_out = {}
+    corp = 0
+    for t, arr in raw_in.items():
+        dates = [x[0] for x in arr]
+        raw_c = [x[4] for x in arr]
+        c = list(raw_c)
+        volumes = [x[5] for x in arr]
+        for i in range(1, len(c)):
+            if c[i - 1] > 0 and abs(c[i] / c[i - 1] - 1) > ADJ_LIMIT:
+                fac = c[i] / c[i - 1]
+                for j in range(i):
+                    c[j] *= fac
+                corp += 1
+        pref = [0.0]
+        for x in c:
+            pref.append(pref[-1] + x)
+        S_out[t] = {'dates': dates, 'idx': {d: i for i, d in enumerate(dates)},
+                    'c': c, 'pref': pref, 'v': volumes, 'raw_c': raw_c}
+    return S_out, corp
+
+
+S, corp_events = make_series(rows)
 raw = defaultdict(list)
 for d, t, o, h, l, c, v in rows:
-    raw[t].append((d, float(o), float(h), float(l), c, v))
-for t in raw:
-    raw[t].sort()
-
-S = {}
-corp_events = 0
-ADJ_LIMIT = 0.30
-for t, arr in raw.items():
-    dates = [x[0] for x in arr]
-    raw_c = [x[4] for x in arr]
-    c = list(raw_c)
-    volumes = [x[5] for x in arr]
-    for i in range(1, len(c)):
-        if c[i - 1] > 0 and abs(c[i] / c[i - 1] - 1) > ADJ_LIMIT:
-            fac = c[i] / c[i - 1]
-            for j in range(i):
-                c[j] *= fac
-            corp_events += 1
-    pref = [0.0]
-    for x in c:
-        pref.append(pref[-1] + x)
-    S[t] = {'dates': dates, 'idx': {d: i for i, d in enumerate(dates)},
-            'c': c, 'pref': pref, 'v': volumes, 'raw_c': raw_c}
+    raw[t].append((d, c)) 
 
 cal = sorted({r[0] for r in rows if r[0] >= '2012-01-01'})
 cal_pos = {d: i for i, d in enumerate(cal)}
@@ -129,8 +138,9 @@ def sma(st, i, k):
 
 
 # ---------------------------------------------------------------- signals
-def build_signals(universe, liq_filter):
-    u = [t for t in universe if t in S]
+def build_signals(universe, liq_filter, SER=None):
+    SER = SER or S
+    u = [t for t in universe if t in SER]
     out = {}
     stats = {'months': 0, 'avg_eligible': 0, 'avg_selected': 0, 'regime_open_months': 0}
     counts_elig = []
@@ -153,7 +163,7 @@ def build_signals(universe, liq_filter):
         last10 = cal[max(0, sig_ci - 9):sig_ci + 1]
         cands = []
         for t in u:
-            st = S[t]
+            st = SER[t]
             ii = st['idx'].get(sig_date)
             if ii is None or st['v'][ii] <= 0:
                 continue
@@ -239,11 +249,12 @@ def price_on(st, d):
     return st['c'][p]
 
 
-def simulate(signals, universe, mode, start_date, end_date, track_episodes=True):
+def simulate(signals, universe, mode, start_date, end_date, track_episodes=True, SER=None):
     """Monthly portfolio simulation.
     mode='ours': 0.18% + 2 EGP, 0.5% slippage, tick grid, whole shares.
     mode='pally': 0.605% per side, fractional shares, no flat fee or tick.
     """
+    SER = SER or S
     rr = CFG['rules']
     costs = CFG['costs']
     fee_pct = costs['commission_pct'] if mode == 'ours' else 0.00605
@@ -292,7 +303,7 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
             cur_val = {}
             eq = cash
             for t, q in shares.items():
-                px = price_on(S[t], d)
+                px = price_on(SER[t], d)
                 if px is None:
                     px = 0.0
                 v = q * px
@@ -312,9 +323,9 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
                 # episodes: close names that left, open names that entered
                 for t in list(shares):
                     if t not in weights:
-                        close_episode(t, d, price_on(S[t], d) or 0.0)
+                        close_episode(t, d, price_on(SER[t], d) or 0.0)
                 for t, w in weights.items():
-                    px = price_on(S[t], d)
+                    px = price_on(SER[t], d)
                     if w > 0 and px and t not in active_ep:
                         notional = neweq * w
                         active_ep[t] = {'ticker': t, 'entryDate': d,
@@ -323,7 +334,7 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
                                         'sold_any': False}
                 new_shares = {}
                 for t, v in tv.items():
-                    px = price_on(S[t], d)
+                    px = price_on(SER[t], d)
                     if px and v > 0:
                         new_shares[t] = v / px
                 shares = new_shares
@@ -336,13 +347,13 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
                 target_val = {t: eq * w for t, w in weights.items()}
                 target_qty = {}
                 for t, v in target_val.items():
-                    px = price_on(S[t], d)
+                    px = price_on(SER[t], d)
                     if px and px > 0 and v > 0:
                         target_qty[t] = int(math.floor(v / px))
                 # sells first
                 for t in list(shares):
                     curq = shares[t]
-                    px = price_on(S[t], d)
+                    px = price_on(SER[t], d)
                     if px is None or px <= 0:
                         continue
                     tq = target_qty.get(t, 0)
@@ -371,7 +382,7 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
                 for t, tq in target_qty.items():
                     curq = shares.get(t, 0)
                     if tq > curq:
-                        px = price_on(S[t], d)
+                        px = price_on(SER[t], d)
                         if px and px > 0:
                             buy_px = tick(px * (1 + slip))
                             buys.append((t, tq - curq, buy_px))
@@ -411,7 +422,7 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
         inv = 0.0
         nstocks = 0
         for t, q in shares.items():
-            px = price_on(S[t], d)
+            px = price_on(SER[t], d)
             if px is not None:
                 inv += q * px
                 if q > 0:
@@ -422,7 +433,7 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
     # mark open episodes at final close (net of exit cost like the engine's open trades)
     last_d = dates[-1]
     for t in list(active_ep):
-        px = price_on(S[t], last_d) or 0.0
+        px = price_on(SER[t], last_d) or 0.0
         if mode == 'ours':
             mark_px = tick(px * (1 - slip))
             notional = active_ep[t]['shares'] * mark_px
@@ -441,7 +452,7 @@ def simulate(signals, universe, mode, start_date, end_date, track_episodes=True)
             close_episode(t, last_d, px, forced=True)
     open_final = {t: {'ticker': t, 'shares': ep['shares'], 'entryDate': ep['entryDate'],
                       'entryPx': ep['entryPx'], 'buy_cost': ep['buy_cost'],
-                      'lastPx': round(price_on(S[t], last_d) or 0.0, 4)}
+                      'lastPx': round(price_on(SER[t], last_d) or 0.0, 4)}
                   for t, ep in active_ep.items()}
     return {'daily': daily, 'episodes': episodes, 'traded': total_traded,
             'orders': total_orders, 'open_final': open_final,
@@ -648,6 +659,77 @@ for name, sc in CFG['scenarios'].items():
 bench = benchmark_stats()
 refs = existing_comparisons()
 
+# ---------------------------------------------------------------- long history check (item 78)
+longhist = None
+lh_cfg = CFG.get('long_history')
+if lh_cfg:
+    extra_p = os.path.join(E, lh_cfg['file'])
+    if os.path.exists(extra_p):
+        op_ex = gzip.open if extra_p.endswith('.gz') else open
+        extra_rows = []
+        with op_ex(extra_p, 'rt', encoding='utf-8-sig', newline='') as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    c = float(r['close'])
+                    v = float(r['volume'])
+                    if c > 0:
+                        extra_rows.append((r['date'], r['ticker'], r['open'], r['high'], r['low'], c, v))
+                except (ValueError, KeyError):
+                    continue
+        S_ext, corp_ext = make_series(rows + extra_rows)
+        sig_ext, stats_ext = build_signals(WATCH, True, S_ext)
+        sim_ext = simulate(sig_ext, WATCH, 'ours', START, END, True, S_ext)
+        full_ext = metrics(sim_ext, START, END, CAPITAL, sim_ext['episodes'])
+        y2026_ext = metrics(sim_ext, '2026-01-01', END, CAPITAL, sim_ext['episodes'])
+        eq2025_ext = [x['eq'] for x in sim_ext['daily'] if x['date'] < '2026-01-01']
+        if eq2025_ext:
+            y2026_ext = metrics(sim_ext, '2026-01-01', END, eq2025_ext[-1], sim_ext['episodes'])
+        yearly_ext = yearly_stats(sim_ext)
+        added = defaultdict(lambda: {'sessions': 0, 'first': '9999-12-31', 'last': ''})
+        for d, t, *_ in extra_rows:
+            a = added[t]
+            a['sessions'] += 1
+            if d < a['first']:
+                a['first'] = d
+            if d > a['last']:
+                a['last'] = d
+        short_set = list(lh_cfg.get('short_tickers', []))
+        extended = []
+        not_extended = []
+        for t in short_set:
+            if t in added:
+                extended.append({'ticker': t, 'added_sessions': added[t]['sessions'],
+                                 'first_added': added[t]['first'], 'last_added': added[t]['last'],
+                                 'first_our': S[t]['dates'][0],
+                                 'added_since_2017': sum(1 for d, tt, *_ in extra_rows
+                                                         if tt == t and d >= '2017-01-01')})
+            else:
+                not_extended.append(t)
+        base_full = scenario_results['G50']['full']
+        longhist = {
+            'file': lh_cfg['file'], 'source': lh_cfg['source'],
+            'tickers_33': short_set,
+            'extra_rows': len(extra_rows),
+            'tickers_extended': extended,
+            'tickers_not_extended': not_extended,
+            'no_yahoo_data_tickers': list(lh_cfg.get('no_yahoo_data_tickers', [])),
+            'no_longer_yahoo_tickers': list(lh_cfg.get('no_longer_yahoo_tickers', [])),
+            'corp_events_added': corp_ext - corp_events,
+            'G50_longhist': {
+                'label': 'G50 بتاريخ أطول (Yahoo للـ33)، بفلتر السيولة',
+                'signals': stats_ext, 'full': full_ext, 'y2026': y2026_ext,
+                'yearly': yearly_ext,
+                'yearly_map': {str(x['y']): x['ret'] for x in yearly_ext},
+            },
+            'comparison': {
+                'baseline': {k: base_full[k] for k in ('cum', 'cagr', 'dd', 'sharpe', 'trades', 'avgStocks', 'exposure')},
+                'longhist': {k: full_ext[k] for k in ('cum', 'cagr', 'dd', 'sharpe', 'trades', 'avgStocks', 'exposure')},
+                'delta': {k: round(full_ext[k] - base_full[k], 2) for k in ('cum', 'cagr', 'dd', 'sharpe', 'trades')},
+                'baseline_2026': scenario_results['G50']['y2026']['cum'],
+                'longhist_2026': y2026_ext['cum'],
+            },
+        }
+
 # G50 docs-compatible outputs
 def fmt_period(sim, y0, y1, base_year=None):
     sd = f'{y0}-01-01'
@@ -784,8 +866,9 @@ report = {
         'egx100_constituents_file': 'egx100_constituents_101.txt',
         'prices_rows': len(rows), 'price_tickers': len(raw),
         'start': START, 'end': END, 'end_note': 'strategy ends at last price session 2026-12-17; EGX100 ends 2026-12-16',
-        'history_note': 'Some EGX100 constituents have shorter history in our price file than Pally Yahoo data; see README/report.',
+        'history_note': 'Some EGX100 constituents have shorter history in our price file than Pally Yahoo data; see README/report. Long-history check for the 33 short ones is in long_history.',
     },
+    'long_history': longhist,
     'generated_seconds': round(time.time() - t0, 2),
 }
 os.makedirs(R, exist_ok=True)
@@ -825,6 +908,28 @@ for k, v in refs.items():
 lines.append(f"\n## Pally المعلن (EGX100 91 سهم بتكاليفه)\n+2997%، CAGR 41.19%، MaxDD -28.34%.\n")
 lines.append(f"\nملاحظة: السيناريو EGX100 بتكاليف Pally أعطى {scenario_results['SEGX100_pallycost']['full']['cum']:.1f}%، CAGR {scenario_results['SEGX100_pallycost']['full']['cagr']:.2f}%، MaxDD {scenario_results['SEGX100_pallycost']['full']['dd']:.2f}%.\n")
 lines.append(f"\nتعديلات الإجراءات الرأسمالية (حركة يومية > 30%): {corp_events} حدث.\n")
+if longhist:
+    lf = longhist['G50_longhist']['full']
+    lc = longhist['comparison']
+    lines.append('\n## بند 78 — تاريخ أطول للـ33 سهم EGX100 القصيرة (Yahoo Finance)\n')
+    lines.append(f"المصدر: {longhist['source']}. الملف `{longhist['file']}`: {longhist['extra_rows']} جلسة إضافية قبل أول تاريخ عندنا لـ{longhist['tickers_extended'] and len(longhist['tickers_extended'])} سهم (الأسعار معدّلة للتوزيعات والإجراءات بـadjclose ومتقاسة على سلسلتنا عند أول جلسة عندنا).\n")
+    lines.append('| السيناريو | العائد الكلي 2017-2026 | CAGR | MaxDD | Sharpe | عدد الصفقات | 2026 |\n|---|---:|---:|---:|---:|---:|---:|\n')
+    b = lc['baseline']
+    lines.append(f"| G50 الأصلي (2017 → 2026-12-17) | {b['cum']:.2f}% | {b['cagr']:.2f}% | {b['dd']:.2f}% | {b['sharpe']:.2f} | {b['trades']} | {lc['baseline_2026']:.2f}% |\n")
+    lines.append(f"| G50 بتاريخ أطول (بعد بند 78) | {lf['cum']:.2f}% | {lf['cagr']:.2f}% | {lf['dd']:.2f}% | {lf['sharpe']:.2f} | {lf['trades']} | {lc['longhist_2026']:.2f}% |\n")
+    lines.append(f"\nالفرق: العائد {lc['delta']['cum']:+.2f} نقطة، CAGR {lc['delta']['cagr']:+.2f} نقطة، MaxDD {lc['delta']['dd']:+.2f} نقطة (موجب = هبوط أكبر)، Sharpe {lc['delta']['sharpe']:+.2f}، الصفقات {lc['delta']['trades']:+d}.\n")
+    lines.append('\n### الأسهم اللي اتضاف لها تاريخ أطول (' + str(len(longhist['tickers_extended'])) + ')\n')
+    for x in longhist['tickers_extended']:
+        lines.append(f"- {x['ticker']}: +{x['added_sessions']} جلسة ({x['first_added']} → {x['last_added']}) قبل أول تاريخ عندنا {x['first_our']}؛ منها {x['added_since_2017']} جلسة من 2017.\n")
+    lines.append('\n### الأسهم اللي لسه مفيش لها تاريخ أطول (' + str(len(longhist['tickers_not_extended'])) + ')\n')
+    lines.append('- مفيش عند Yahoo بيانات خالص (' + str(len(longhist['no_yahoo_data_tickers'])) + '): ' + ', '.join(longhist['no_yahoo_data_tickers']) + '.\n')
+    lines.append('- Yahoo عنده بيانات بس مش أطول من عندنا (' + str(len(longhist['no_longer_yahoo_tickers'])) + '): ' + ', '.join(longhist['no_longer_yahoo_tickers']) + '.\n')
+    lines.append('\nملاحظة: الأرقام المنشورة لـG50 على الموقع (المسار 50) ما اتغيرتش؛ ده قياس إضافي ببيانات أطول للمقارنة.\n')
+    lines.append('\nسنة سنة (G50 الأصلي مقابل G50 بتاريخ أطول):\n')
+    lines.append('| السنة | G50 الأصلي | G50 بتاريخ أطول |\n|---|---:|---:|\n')
+    base_map = scenario_results['G50']['yearly_map']
+    for y in years:
+        lines.append(f"| {y} | {base_map.get(y, 0):.2f}% | {longhist['G50_longhist']['yearly_map'].get(y, 0):.2f}% |\n")
 open(os.path.join(R, 'pally_v4.md'), 'w', encoding='utf-8').write(''.join(lines))
 print('Pally v4 done in %.1fs | scenarios: %s | corp events: %d' % (
     time.time() - t0, ', '.join(scenario_results), corp_events))
@@ -833,3 +938,7 @@ for n, s in scenario_results.items():
     print('  %-18s cum %.1f%% cagr %.2f%% dd %.2f%% sharpe %.2f trades %d 2026 %.1f%%' % (
         n, f['cum'], f['cagr'], f['dd'], f['sharpe'], f['trades'], s['y2026']['cum']))
 print('  benchmark EGX100 cum %.1f%% cagr %.2f%% dd %.2f%%' % (bench['cum'], bench['cagr'], bench['dd']))
+if longhist:
+    lf = longhist['G50_longhist']['full']
+    print('  longhist G50 cum %.2f%% cagr %.2f%% dd %.2f%% sharpe %.2f trades %d 2026 %.2f%%' % (
+        lf['cum'], lf['cagr'], lf['dd'], lf['sharpe'], lf['trades'], longhist['G50_longhist']['y2026']['cum']))

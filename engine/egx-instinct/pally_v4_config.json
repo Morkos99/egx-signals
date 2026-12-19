@@ -37,6 +37,15 @@
     "tick_below_2_egp": 0.001,
     "whole_shares": true
   },
+  "long_history": {
+    "description": "Item 78: longer pre-history for the 33 EGX100 constituents whose history in our price file is short. Source: Yahoo Finance chart API (TICKER.CA daily, adjclose + volume), pre-history only before each ticker's first date in our price file, scaled to join our series.",
+    "file": "yahoo_longhist_33.csv.gz",
+    "source": "Yahoo Finance chart API v8 (TICKER.CA, interval=1d, events=div,split), rows from 2014-01-01 to the day before our first date",
+    "cutoff": "2014-01-01",
+    "short_tickers": ["ACTF", "AMER", "ARAB", "AIDC", "ASPI", "AIFI", "BONY", "COSG", "POUL", "CNFN", "EFIH", "PHAR", "NIPH", "ENGC", "FWRY", "GDWA", "GOUR", "IEEC", "ICFC", "ISMQ", "MCRO", "OFH", "PRDC", "TAQA", "RMDA", "VALU", "VLMR", "VLMRA", "ZMID", "ATLC", "ISPH", "DSCW", "MTIE"],
+    "no_yahoo_data_tickers": ["ACTF", "AIDC", "BONY", "GOUR", "TAQA", "VALU", "VLMR", "VLMRA"],
+    "no_longer_yahoo_tickers": ["CNFN", "EFIH", "FWRY", "GDWA", "IEEC", "ISMQ", "MCRO", "OFH", "PRDC", "RMDA", "ATLC", "ISPH", "MTIE"]
+  },
   "pally_reference": {
     "universe_components": 101,
     "universe_with_data": 91,
