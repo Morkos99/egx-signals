@@ -7,7 +7,7 @@ import { loadUniverse, tradesFor, simulate } from './measure.mjs';
 import { groupSpecs, loadLiveUniverse, WHY } from './groups.mjs';
 
 const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
-const OUT = WORK + '/egx-dashboard/docs/live';
+const OUT = (process.env.EGX_DOCS || (WORK + '/egx-dashboard/docs')) + '/live';
 fs.mkdirSync(OUT, { recursive: true });
 
 const ARM = process.env.ARM || 'base';
