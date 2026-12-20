@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """يفحص الحاجات المطلوب التأكد منها بعد كل تشغيل:
-1) docs/data.json فيه 51 مجموعة (16 أصلية + 16 حماية + 16 ترتيب + المسار 49 + المسار 50 Pally v4 + المسار 51 Pally v4 على EGX100).
+1) docs/data.json فيه 167 مجموعة (16 أصلية + 16 حماية + 16 ترتيب + المسار 49 + G50 + G51 + الـ29 مسار جديد × 4 نسخ).
 2) عدد الصفقات في docs/tr/<group>.json = رقم الصفقات في جدول data.json.
 3) آخر نقطة في كل منحنى في docs/curves.json = العائد في data.json.
 4) data.json وportfolio.json متحدّثين على نفس جلسة الأسعار الأخيرة.
@@ -19,9 +19,12 @@ START = 100000
 
 BASE = ['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08', 'G09', 'G10', 'G11', 'G11b',
         'G01k', 'G06k', 'G09k', 'G10k']
-WANT = BASE + [b + ' حماية' for b in BASE] + [b + ' ترتيب' for b in BASE] + ['G49', 'G50', 'G51']
+ORIG = BASE + [b + ' حماية' for b in BASE] + [b + ' ترتيب' for b in BASE] + ['G49', 'G50', 'G51']
 F = ['F%02d' % i for i in range(1, 30)]
-PAPER_WANT = [n for n in WANT if n != 'G51'] + [f + s for f in F for s in ('', ' حماية', ' ترتيب', ' ترتيب 12 للفائزين')]
+NP3 = [f + s for f in F for s in ('', ' حماية', ' ترتيب', ' ترتيب 12 للفائزين')]
+# بند 30ل: الـ29 مسار × 4 نسخ (116) دخلوا الموقع جنب الباقي
+WANT = ORIG + NP3
+PAPER_WANT = [n for n in ORIG if n != 'G51'] + NP3
 
 
 def last_session():
@@ -42,8 +45,8 @@ def main():
     groups = data['g']
     names = [g['n'] for g in groups]
 
-    if len(groups) != 51:
-        err.append('data.json: %d مجموعة بدل 51' % len(groups))
+    if len(groups) != len(WANT):
+        err.append('data.json: %d مجموعة بدل %d' % (len(groups), len(WANT)))
     missing = [n for n in WANT if n not in names]
     extra = [n for n in names if n not in WANT]
     if missing:
