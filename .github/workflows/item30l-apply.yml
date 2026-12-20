@@ -1,0 +1,41 @@
+name: item 30l paper apply
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/egx-instinct/packtest/pk/src/combo/groups.mjs'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: rebuild paper and live signals
+        run: |
+          set -e
+          EGX_WORK="$PWD" EGX_DOCS="$PWD/docs" node engine/egx-instinct/packtest/pk/src/combo/paper_portfolio.mjs
+          EGX_DOCS="$PWD/docs" node engine/egx-instinct/packtest/pk/src/combo/live_signals.mjs
+          EGX_DOCS="$PWD/docs" ARM=h node engine/egx-instinct/packtest/pk/src/combo/live_signals3.mjs
+          EGX_DOCS="$PWD/docs" ARM=p node engine/egx-instinct/packtest/pk/src/combo/live_signals3.mjs
+          python3 - <<'PY'
+import json, subprocess
+for f in ('signals', 'signals_h', 'signals_p'):
+    old = json.loads(subprocess.check_output(['git', 'show', 'HEAD:docs/live/' + f + '.json']))
+    cur = json.load(open('docs/live/' + f + '.json'))
+    old.update({k: v for k, v in cur.items() if k.startswith('F')})
+    json.dump(old, open('docs/live/' + f + '.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('merged new F groups into signals files')
+PY
+          EGX_SESSION=2026-12-17 python3 engine/verify_docs.py
+      - name: publish data files
+        run: |
+          git config user.name 'Morkos99'
+          git config user.email 'morkos.trading@gmail.com'
+          git add docs/portfolio.json docs/live/signals.json docs/live/signals_h.json docs/live/signals_p.json
+          git commit -m "data: add 116 paper groups for paths F01-F29 [skip ci]"
+          git push
