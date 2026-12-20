@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d13">
-<title>تعريف الاستراتيجيات الـ49 — EGX</title>
+<title>تعريف الاستراتيجيات الـ48 — EGX</title>
 <style>
 :root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--warn:#f59e0b}
 *{box-sizing:border-box}
@@ -36,7 +36,7 @@ h3{margin:0 0 4px;font-size:15px}
 </head>
 <body>
 <header>
-  <h1>تعريف الـ49 <span>EGX</span></h1>
+  <h1>تعريف الـ48 <span>EGX</span></h1>
   <div class="links">
     <a class="go" href="index.html">الداشبورد</a>
     <a class="go" href="compare.html">مقارنة</a>
@@ -53,22 +53,8 @@ h3{margin:0 0 4px;font-size:15px}
     <p style="margin:6px 0 0;font-size:13.5px">كل استراتيجية بتتكون من 2–4 مؤشرات. الصفقة بتتفتح لما <b>كل</b> المفاتيح تدّي شراء، وبتتقفل لما أي مفتاح يخرج من الشراء، أو لما السعر ينزل 25% من أعلى قمة (وقف متحرك). الشرا والبيع على إغلاق اليوم، عمولة 0.18% + 2 جنيه، انزلاق 0.5%، وحد أقصى 10 مراكز.</p>
     <p style="margin:6px 0 0;font-size:13.5px" class="dim">الفروق بين الـ48: (١) المؤشرات نفسها — أصلي / حماية / ترتيب. (٢) حماية = نفس المؤشرات + وقف دخول لما EGX100 يبقى تحت متوسطه 200 لمدة 5 جلسات. (٣) ترتيب = نفس المؤشرات + ترتيب الصفقات بالمكسب المتوقع و12 مكان بدل 10.</p>
   </div>
-  <div class="card" id="g49def">
-    <h3>المسار 49 — ترتيب + فرامل + 12 مركز</h3>
-    <div class="k">تعريف المسار اللي بيضاف جنب الـ48. نفس محرك القياس، مفيش محرك جديد.</div>
-    <div class="row2"><span class="dim">الاستراتيجية الأساسية</span><span>G01k — نفس مفاتيح G01k ومدخلاتها: dcmid + emax_50_200 + radarS + rtx</span></div>
-    <div class="row2"><span class="dim">الدخول</span><span>إغلاق الجلسة اللي بعد ما كل المفاتيح تدّي شراء (1)</span></div>
-    <div class="row2"><span class="dim">الخروج</span><span>أول مفتاح يخرج من الشراء، أو وقف متحرك 25% — الأسبق</span></div>
-    <div class="row2"><span class="dim">ترتيب المرشحين</span><span>زي مسارات «ترتيب»: الأرباح المتوقعة (قرب قمة 200 جلسة + حجم 2× + سعر رخيص)</span></div>
-    <div class="row2"><span class="dim">المراكز</span><span>12 مركز بدل 10، وكل دخول بجزء من 12 من قيمة المحفظة</span></div>
-    <div class="row2"><span class="dim">سقف الوزن</span><span>أقصى وزن للمركز 20% من قيمة المحفظة وقت الدخول</span></div>
-    <div class="row2"><span class="dim">فرامل EGX100</span><span>لو المؤشر تحت متوسط 200 جلسة لمدة 5 جلسات: ممنوع شراء جديد، والبيع شغال عادي</span></div>
-    <div class="row2"><span class="dim">التكاليف</span><span>عمولة 0.18% + 2 جنيه لكل أمر، انزلاق 0.5%، شبكة التيك 0.01 فوق 2 جنيه و0.001 تحتها</span></div>
-    <div class="row2"><span class="dim">البيانات</span><span>نفس مصدر الأسعار ونفس أرضية السيولة 250 ألف جنيه وحد 19.5% لليوم الواحد</span></div>
-    <div class="row2"><span class="dim">التشغيل الورقي</span><span>يبدأ من جلسة 2026-12-13 بـ100 ألف جنيه زي باقي المسارات</span></div>
-  </div>
   <div class="filters">
-    <button data-f="all" class="on">الكل (49)</button>
+    <button data-f="all" class="on">الكل (48)</button>
     <button data-f="base">الأصلي (16)</button>
     <button data-f="h">حماية (16)</button>
     <button data-f="p">ترتيب (16)</button>
@@ -106,7 +92,7 @@ fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.js
 document.querySelectorAll('.filters button').forEach(function(b){b.onclick=function(){
   document.querySelectorAll('.filters button').forEach(function(x){x.classList.remove('on');});
   b.classList.add('on');MODE=b.dataset.f;render();};});
-function armOf(n){if(n==='G49')return 'x';return n.indexOf(' حماية')>0?'h':n.indexOf(' ترتيب')>0?'p':'base';}
+function armOf(n){return n.indexOf(' حماية')>0?'h':n.indexOf(' ترتيب')>0?'p':'base';}
 function baseName(n){return n.replace(' حماية','').replace(' ترتيب','');}
 function render(){
   var by={};D.g.forEach(function(g){by[g.n]=g;});
@@ -114,7 +100,7 @@ function render(){
   D.g.forEach(function(g){
     var arm=armOf(g.n); if(MODE!=='all'&&MODE!==arm) return;
     var proc=''; if(arm!=='base'){var b=by[baseName(g.n)];if(b&&b.p&&b.p['2017-2026']){var d=g.p['2017-2026'].cum-b.p['2017-2026'].cum;proc=(d>=0?'+':'')+d.toFixed(0)+'% عن الأصلي';}}
-    var armName=g.n==='G49'?'المسار 49':arm==='h'?'حماية':arm==='p'?'ترتيب':'أصلي';
+    var armName=arm==='h'?'حماية':arm==='p'?'ترتيب':'أصلي';
     var q=g.p['2017-2026'];
     var keys=(g.k||[]).map(function(k){var x=IND[k];return '<span class="pill i">'+(x?x[0]:k)+'</span>';}).join('');
     var pro=[],con=[];
@@ -134,7 +120,6 @@ function render(){
     h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h3>'+g.n+'</h3><span class="pill">'+armName+' '+proc+'</span></div>'+
        '<div style="margin:6px 0">'+keys+'</div>'+
        '<div class="row2"><span class="dim">العائد 2017–2026</span><span class="'+(q.cum>=0?'up':'down')+'"><b>'+pct(q.cum)+'</b></span></div>'+
-       (g.n==='G50'?'<div class="row2" style="display:block"><span class="dim">ملاحظة (بند 78)</span><div class="note" style="margin-top:4px">إعادة قياس بنفس الفلتر والتكاليف لكن بتاريخ أطول لـ12 سهم من الـ33: <b>+1785.47%</b> · CAGR 34.31% · MaxDD −37.71% · Sharpe 1.67 · 717 صفقة. الرقم الرسمي فوق (+1748.0%) هو المعتمد وكل الأسهم على نفس النافذة الزمنية.</div></div>':'')+
        '<div class="row2"><span class="dim">أقصى نزول</span><span>'+q.dd.toFixed(0)+'%</span></div>'+
        '<div class="row2"><span class="dim">نسبة الكسب</span><span>'+q.winRate.toFixed(0)+'%</span></div>'+
        '<div class="row2"><span class="dim">عدد الصفقات</span><span>'+q.trades+'</span></div>'+
