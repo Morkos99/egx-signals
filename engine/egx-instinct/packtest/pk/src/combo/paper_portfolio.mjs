@@ -9,7 +9,7 @@ import { loadUniverse, tradesFor, simulate, getState } from './measure.mjs';
 import { groupSpecs, loadLiveUniverse, WHY, PAPER_START, CAPITAL, FEE_PCT, FEE_FLAT, LIQUIDITY_FLOOR_EGP, LIQUIDITY_WINDOW_SESSIONS } from './groups.mjs';
 
 const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
-const DOCS = WORK + '/egx-dashboard/docs';
+const DOCS = process.env.EGX_DOCS || (WORK + '/egx-dashboard/docs');
 const START = process.env.PAPER_START || PAPER_START;
 
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -111,6 +111,16 @@ for (const spec of groupSpecs()) {
   console.log(spec.name.padEnd(12), 'pos', pos.length, 'closed', closed.length, 'ignored', ignored.length, 'eq', equity, 'ret', ret + '%');
 }
 
+// G50 is built by pally_v4.py and merge_50.py. Keep the published G50 object exactly as it is
+// when this script runs alone, so adding groups never drops or rewrites path 50.
+const outPath = `${DOCS}/portfolio.json`;
+let oldG50 = null;
+if (fs.existsSync(outPath)) {
+  try { oldG50 = (JSON.parse(fs.readFileSync(outPath, 'utf8')).groups || []).find(g => g.n === 'G50') || null; }
+  catch { oldG50 = null; }
+}
+if (oldG50) groups.push(oldG50);
+
 const out = {
   schema: 2,   // نسخة الملف: التشغيل بيعيد النشر لو النسخة المنشورة أقدم
   start: startDay, startCash: CAPITAL, last_update: lastDay,
@@ -123,5 +133,5 @@ const out = {
   bench, benchRet: benchRet == null ? null : +benchRet.toFixed(2),
   groups,
 };
-fs.writeFileSync(`${DOCS}/portfolio.json`, JSON.stringify(out));
-console.log('portfolio.json', fs.statSync(`${DOCS}/portfolio.json`).size, 'bytes | last session', lastDay);
+fs.writeFileSync(outPath, JSON.stringify(out));
+console.log('portfolio.json', fs.statSync(outPath).size, 'bytes | last session', lastDay);
