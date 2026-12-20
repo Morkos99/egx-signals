@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'engine/egx-instinct/packtest/pk/src/combo/groups.mjs'
+      - '.github/workflows/item30l-apply.yml'
 permissions:
   contents: write
 jobs:
@@ -23,14 +24,14 @@ jobs:
           EGX_DOCS="$PWD/docs" ARM=h node engine/egx-instinct/packtest/pk/src/combo/live_signals3.mjs
           EGX_DOCS="$PWD/docs" ARM=p node engine/egx-instinct/packtest/pk/src/combo/live_signals3.mjs
           python3 - <<'PY'
-import json, subprocess
-for f in ('signals', 'signals_h', 'signals_p'):
-    old = json.loads(subprocess.check_output(['git', 'show', 'HEAD:docs/live/' + f + '.json']))
-    cur = json.load(open('docs/live/' + f + '.json'))
-    old.update({k: v for k, v in cur.items() if k.startswith('F')})
-    json.dump(old, open('docs/live/' + f + '.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-print('merged new F groups into signals files')
-PY
+          import json, subprocess
+          for f in ('signals', 'signals_h', 'signals_p'):
+              old = json.loads(subprocess.check_output(['git', 'show', 'HEAD:docs/live/' + f + '.json']))
+              cur = json.load(open('docs/live/' + f + '.json'))
+              old.update({k: v for k, v in cur.items() if k.startswith('F')})
+              json.dump(old, open('docs/live/' + f + '.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          print('merged new F groups into signals files')
+          PY
           EGX_SESSION=2026-12-17 python3 engine/verify_docs.py
       - name: publish data files
         run: |
