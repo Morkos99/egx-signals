@@ -161,6 +161,10 @@ W = os.environ['EGX_WORK']
 D = W + '/egx-dashboard/docs'
 # منحنى الباك تست لكل مجموعة (نفس تشغيل report_data) — مش من الإشارات الحية
 c=json.load(open(W+'/egx-instinct/report/curves.json'))
+# منحنى G49 بيتكتب هنا كمان: merge_49.py أضافه قبل البلوك ده، وإعادة الكتابة دي كانت بتمسحه.
+c49=W+'/egx-instinct/report/curves_49.json'
+if os.path.exists(c49):
+    c.update(json.load(open(c49)))
 json.dump(c,open(D+'/curves.json','w'),separators=(',',':'))
 print('curves written')
 _d=json.load(open(D+'/data.json'))
