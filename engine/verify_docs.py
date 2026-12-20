@@ -4,7 +4,7 @@
 2) عدد الصفقات في docs/tr/<group>.json = رقم الصفقات في جدول data.json.
 3) آخر نقطة في كل منحنى في docs/curves.json = العائد في data.json.
 4) data.json وportfolio.json متحدّثين على نفس جلسة الأسعار الأخيرة.
-5) المحفظة الورقية: 50 مجموعة (G51 مش داخلها)، وكل مركز/إشارة مقبولة في آخر جلسة موجود في إشارات اللايف
+5) المحفظة الورقية: 166 مجموعة (50 القديمة + 29 مسار × 4)، وكل مركز/إشارة مقبولة في آخر جلسة موجود في إشارات اللايف
    بنفس السعر — يعني الصفحة والمحرك من نفس التشغيل.
 ولو أي حاجة غلط، يخرج بكود 1 عشان الـworkflow يقف قبل النشر.
 """
@@ -20,6 +20,8 @@ START = 100000
 BASE = ['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08', 'G09', 'G10', 'G11', 'G11b',
         'G01k', 'G06k', 'G09k', 'G10k']
 WANT = BASE + [b + ' حماية' for b in BASE] + [b + ' ترتيب' for b in BASE] + ['G49', 'G50', 'G51']
+F = ['F%02d' % i for i in range(1, 30)]
+PAPER_WANT = [n for n in WANT if n != 'G51'] + [f + s for f in F for s in ('', ' حماية', ' ترتيب', ' ترتيب 12 للفائزين')]
 
 
 def last_session():
@@ -84,9 +86,16 @@ def main():
             p = json.load(open(pfile, encoding='utf-8'))
             if p.get('last_update') != sess:
                 err.append('portfolio.json: آخر تحديث %s مش جلسة الأسعار %s' % (p.get('last_update'), sess))
-            if len(p.get('groups', [])) != 50:
-                err.append('portfolio.json: %d مجموعة بدل 50' % len(p.get('groups', [])))
-            if any(g.get('n') == 'G51' for g in p.get('groups', [])):
+            pnames = [g.get('n') for g in p.get('groups', [])]
+            if len(pnames) != len(PAPER_WANT):
+                err.append('portfolio.json: %d مجموعة بدل %d' % (len(pnames), len(PAPER_WANT)))
+            pmissing = [n for n in PAPER_WANT if n not in pnames]
+            pextra = [n for n in pnames if n not in PAPER_WANT]
+            if pmissing:
+                err.append('portfolio.json: مجموعات ناقصة: %s' % ', '.join(pmissing))
+            if pextra:
+                err.append('portfolio.json: مجموعات زيادة: %s' % ', '.join(pextra))
+            if 'G51' in pnames:
                 err.append('portfolio.json: G51 مش المفروض يدخل التجربة الورقية')
             # 5) الإشارات المقبولة في آخر جلسة لازم تطابق إشارات اللايف (نفس السعر)
             sig = json.load(open(os.path.join(D, 'live', 'signals.json'), encoding='utf-8'))
