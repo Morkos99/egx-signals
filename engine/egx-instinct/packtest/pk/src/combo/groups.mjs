@@ -77,9 +77,45 @@ export function armSim(arm, extra = {}) {
   return { ...base, ...extra };
 }
 
-export const SUFFIX = { base: '', h: ' حماية', p: ' ترتيب' };
+export const SUFFIX = { base: '', h: ' حماية', p: ' ترتيب', w: ' ترتيب 12 للفائزين' };
 
-// One spec per published group: 16 base + 16 حماية + 16 ترتيب = 48, plus path 49.
+// The 29 new paths (item 30ل), exactly as new-paths-3-manifest.md defines them. The state key
+// after old_ maps to state_cache/<key>.bin; blackflag_fts uses the same state as old_blackflag
+// (ATR 28 / 5), and the FOMC lnl uses state lnl (k1 = 1.2, the ATR% 120 setting).
+export const NP = {
+  F01: { mode: 'context', keys: ['blackflag', 'ats', 'trendmagic'] },
+  F02: { mode: 'exit', keys: ['frama', 'scalp'], exit: 'apex' },
+  F03: { mode: 'exit', keys: ['lnl', 'scalp'], exit: 'apex' },
+  F04: { mode: 'exit', keys: ['dcmid', 'bayes'], exit: 'apex' },
+  F05: { mode: 'context', keys: ['blackflag', 'apex', 'trendmagic'] },
+  F06: { mode: 'context', keys: ['smctl', 'trendmagic'] },
+  F07: { mode: 'exit', keys: ['rtx', 'scalp'], exit: 'apex' },
+  F08: { mode: 'exit', keys: ['smctl', 'bayes'], exit: 'apex' },
+  F09: { mode: 'context', keys: ['adst', 'bayes', 'apex', 'pac'] },
+  F10: { mode: 'context', keys: ['lnl', 'apex', 'blackflag'] },
+  F11: { mode: 'exit', keys: ['lnl', 'cdst'], exit: 'dcmid' },
+  F12: { mode: 'exit', keys: ['pac', 'bayes'], exit: 'apex' },
+  F13: { mode: 'exit', keys: ['btm', 'scalp'], exit: 'apex' },
+  F14: { mode: 'context', keys: ['atrzl', 'ats', 'pac'] },
+  F15: { mode: 'context', keys: ['atrzl', 'ats', 'radarS'] },
+  F16: { mode: 'context', keys: ['cdst', 'apex', 'blackflag'] },
+  F17: { mode: 'exit', keys: ['rar', 'blackflag'], exit: 'volob' },
+  F18: { mode: 'exit', keys: ['trendmagic', 'scalp'], exit: 'dcmid' },
+  F19: { mode: 'exit', keys: ['btm', 'bayes'], exit: 'apex' },
+  F20: { mode: 'exit', keys: ['frama', 'bayes'], exit: 'apex' },
+  F21: { mode: 'exit', keys: ['lnl80', 'scalp'], exit: 'ats' },
+  F22: { mode: 'context', keys: ['blackflag', 'cdst', 'apex', 'trendmagic'] },
+  F23: { mode: 'context', keys: ['emax_50_200', 'pac'] },
+  F24: { mode: 'exit', keys: ['lnl80', 'andean'], exit: 'blackflag' },
+  F25: { mode: 'context', keys: ['cdst', 'blackflag'] },
+  F26: { mode: 'exit', keys: ['lnl80', 'blackflag'], exit: 'apex' },
+  F27: { mode: 'exit', keys: ['lnl80', 'adst'], exit: 'ats' },
+  F28: { mode: 'exit', keys: ['obvfc', 'scalp'], exit: 'apex' },
+  F29: { mode: 'exit', keys: ['lnl'], exit: 'dcmid' },
+};
+
+// One spec per published group: 16 base + 16 حماية + 16 ترتيب = 48, plus path 49,
+// then the 29 new paths × 4 arms = 116.
 export function groupSpecs() {
   const out = [];
   for (const base of Object.keys(K)) {
@@ -100,5 +136,24 @@ export function groupSpecs() {
     trade: { keys: K.G01k, exitKeys: K.G01k, limitUp: 0.195, variant: 7, rule: 'any', trailPct: 0.25, allowLastEntry: true },
     sim: { ...armSim('h'), slots: 12, rank: 'prof', maxWeight: 0.20, sizeDiv: 12 },
   });
+  // New paths: context holds while every entry key is 1 and exits when any key turns off;
+  // exit paths hold while the one exit key is 1 and ignore the entry keys after entry.
+  // No trailing stop and no time exit (new-paths-3-manifest.md, sections 1-2).
+  for (const [base, def] of Object.entries(NP)) {
+    const isContext = def.mode === 'context';
+    const trade = {
+      keys: def.keys, exitKeys: isContext ? def.keys : [def.exit],
+      limitUp: 0.195, variant: 7, rule: 'any', trailPct: 0.25, allowLastEntry: true,
+    };
+    const arms = [
+      ['base', armSim('base')],
+      ['h', armSim('h')],
+      ['p', armSim('p')],
+      ['w', { ...armSim('p'), sameTicker: 'winnerOnly' }],
+    ];
+    for (const [arm, sim] of arms) {
+      out.push({ name: base + SUFFIX[arm], base, arm: arm === 'w' ? 'p' : arm, trade, sim });
+    }
+  }
   return out;
 }
