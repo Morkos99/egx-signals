@@ -170,6 +170,13 @@ export function classicExitBars(st, rule) {
     sig[0] = mac[0]; const a = 2 / 10;
     for (let i = 1; i < n; i++) sig[i] = mac[i] * a + sig[i - 1] * (1 - a);
     for (let i = 1; i < n; i++) out[i] = (mac[i] < sig[i] && mac[i - 1] >= sig[i - 1]) ? i : -1;
+  } else if (rule === 'low20') {
+    for (let i = 0; i < n; i++) {
+      if (i < 20) continue;
+      let lo = Infinity;
+      for (let j = i - 20; j < i; j++) if (l[j] < lo) lo = l[j];
+      out[i] = c[i] < lo ? i : -1;
+    }
   } else if (rule.startsWith('adx')) {
     const lim = +rule.slice(3);
     const tr = new Float64Array(n), pdm = new Float64Array(n), ndm = new Float64Array(n);
@@ -606,7 +613,7 @@ export function simulate(ctx, trades, opts = {}) {
   if (opts.fromDate) { const i = cal.findIndex(d => d >= opts.fromDate); gStart = i < 0 ? G : i; }
   for (let g = 0; g < G; g++) {
     if (g < gStart) { eq[g] = cash; inv[g] = 0; continue; }
-    if (brakeBelow && g > 0 && brakeBelow[g - 1]) {
+    if (brakeBelow && g > 0 && brakeBelow[g - 1] && !(opts.brake && opts.brake.entryOnly)) {
       const keepFrac = opts.brake.partial != null ? 1 - opts.brake.partial : 0;
       for (let i = open.length - 1; i >= 0; i--) {
         const p = open[i];

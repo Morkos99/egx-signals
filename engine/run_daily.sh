@@ -128,6 +128,7 @@ node -e "const fs=require('fs');const R='${E}/report/';const o=[...JSON.parse(fs
 
 # 4.42) المسار 49: نفس مفاتيح G01k + ترتيب + فرامل + 12 مركز + سقف وزن 20% (نفس دوال measure.mjs)
 node mk_49.mjs >/dev/null
+node mk_np3_plus.mjs >/dev/null
 python3 "$R/engine/egx-dashboard/merge_49.py" >/dev/null
 
 # إشارات اللايف والورقي: كون = كل الأسهم اللي عندها بيانات سعر، والاستبعاد الوحيد سيولة أقل من 250 ألف
@@ -206,6 +207,7 @@ python3 "$R/engine/egx-dashboard/merge_51.py" >/dev/null
 
 # 4.7) بند 30ل — الـ29 مسار جديد (F01–F29) ونسخهم الأربعة، جنب الباقي من غير استبدال
 python3 "$R/engine/merge_np3.py"
+python3 "$R/engine/merge_np3_plus.py" >/dev/null
 
 # 5) إعادة ضغط البيانات — الريبو بيخزّن gz بس
 gzip -9 -c "$E/prices-eaa362b7.csv" > "$E/prices-eaa362b7.csv.gz"
