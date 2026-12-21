@@ -60,6 +60,7 @@ for (const r of afRaw) {
   if (!t || !universe.has(t)) continue;
   afSnapRows.push({
     ticker: t, close: r.CLOSE_PRICE ?? null, prev: r.PREVIOUS_CLOSE ?? null,
+    date: String(r.LAST_TRADE_DATE || '').slice(0, 10),
     lastTrade: r.LAST_TRADE_PRICE ?? null, lastChange: r.LAST_CHANGE_PRC ?? null,
   });
 }
@@ -69,21 +70,12 @@ for (const r of egxRows) {
   if (!t || !universe.has(t)) continue;
   egxSnapRows.push({
     ticker: t, close: r.closePrice ?? null, prev: r.prevClose ?? null,
+    date: String(r.lastTradeDate || '').slice(0, 10),
     lastTrade: r.lastPrice ?? null,
   });
 }
 const afDates = afRaw.map(r => String(r.LAST_TRADE_DATE || '').slice(0, 10)).filter(Boolean).sort();
 const egxDates = egxRows.map(r => String(r.lastTradeDate || '').slice(0, 10)).filter(Boolean).sort();
-fs.writeFileSync(`${SOURCEDIR}/arabfinance.json`, JSON.stringify({
-  source: 'arabfinance', ok: true, error: null,
-  date: afDates.length ? afDates[afDates.length - 1] : null,
-  universe: universe.size, rows: afSnapRows,
-}));
-fs.writeFileSync(`${SOURCEDIR}/egx_official.json`, JSON.stringify({
-  source: 'egx_official', ok: egxErr == null, error: egxErr,
-  date: egxDates.length ? egxDates[egxDates.length - 1] : null,
-  universe: universe.size, rows: egxSnapRows,
-}));
 
 // 3) Sanity test on Arab Finance rows; Mubasher is the fallback for the ones that fail.
 const suspicious = [];
@@ -122,6 +114,20 @@ const mubDate = mubDates.sort().pop() || null;
 const probed = probe.length, agree = mubAgree.length;
 const forcedDate = process.env.EGX_SESSION_DATE || null;
 const today = forcedDate || [officialDate, mubDate].filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
+
+// بند 85: نحفظ لقطتين من المصدرين (الكون بس) بعد ما عرفنا تاريخ الجلسة، عشان crosscheck.py يقارنهم قبل أي دمج.
+// كل صف أراب فاينانس فيه تاريخه؛ crosscheck بيحسب المتداول النهاردة بس (تاريخه = تاريخ الجلسة).
+fs.writeFileSync(`${SOURCEDIR}/arabfinance.json`, JSON.stringify({
+  source: 'arabfinance', ok: true, error: null,
+  date: today, session_date: today,
+  universe: universe.size, rows: afSnapRows,
+}));
+fs.writeFileSync(`${SOURCEDIR}/egx_official.json`, JSON.stringify({
+  source: 'egx_official', ok: egxErr == null, error: egxErr,
+  date: egxDates.length ? egxDates[egxDates.length - 1] : null,
+  session_date: today,
+  universe: universe.size, rows: egxSnapRows,
+}));
 
 // Never write a session the engine already has, and shout when the two feeds disagree.
 const PRICES = WORK + '/egx-instinct/prices-eaa362b7.csv';
