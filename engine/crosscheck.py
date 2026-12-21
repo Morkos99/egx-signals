@@ -116,6 +116,10 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
             pass
     if min_official is None:
         min_official = (universe + 1) // 2 if universe else 0
+    # الحد النسبي: المصدر الرسمي لازم يرجع 95% على الأقل من عدد أسهم الكون اللي أراب فاينانس رجعها
+    # في نفس السحب. الحد الفعلي = الأكبر من الحد المطلق (نصف الكون) و 95% من أراب فاينانس.
+    rel_min = (len(af_valid) * 95 + 99) // 100 if af_valid else 0
+    required_official = max(min_official, rel_min)
 
     fail_reasons = []
     egx_ok = bool(egx_snap.get('ok'))
@@ -124,10 +128,11 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
         fail_reasons.append('المصدر الرسمي فشل: %s' % (egx_err or 'خطأ غير معروف'))
     if len(egx_valid) == 0:
         fail_reasons.append('المصدر الرسمي رجع فاضي (صفر أسهم)')
-    elif min_official and len(egx_valid) < min_official:
+    elif required_official and len(egx_valid) < required_official:
         fail_reasons.append(
-            'المصدر الرسمي رجع %d سهم صالح فقط — أقل من نصف عدد أسهم الكون (%d، الحد الأدنى %d)'
-            % (len(egx_valid), universe, min_official))
+            'المصدر الرسمي رجع %d سهم صالح فقط — أقل من المطلوب %d '
+            '(95%% من أراب فاينانس = %d) أو أقل من نصف عدد أسهم الكون (%d، الحد الأدنى %d)'
+            % (len(egx_valid), required_official, rel_min, universe, min_official))
     if len(shared) == 0:
         fail_reasons.append('مفيش أي سهم مشترك بين المصدرين')
     if diffs:
@@ -138,6 +143,8 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
         'fail_reasons': fail_reasons,
         'universe': universe,
         'min_official': min_official,
+        'rel_min': rel_min,
+        'required_official': required_official,
         'af_count': len(af_valid),
         'egx_count': len(egx_valid),
         'shared_count': len(shared),
@@ -166,8 +173,11 @@ def format_report(res, af_snap=None, egx_snap=None):
                  % (af_date, egx_date))
     lines.append('الكون: %d سهم' % res['universe'])
     lines.append('المصدر الأساسي (CLOSE_PRICE / PREVIOUS_CLOSE): %d سهم صالح' % res['af_count'])
-    lines.append('مصدر التأكيد (closePrice / prevClose): %d سهم صالح (الحد الأدنى المطلوب %d)'
-                 % (res['egx_count'], res['min_official']))
+    ratio = (res['egx_count'] * 100.0 / res['af_count']) if res['af_count'] else 0.0
+    lines.append('مصدر التأكيد (closePrice / prevClose): %d سهم صالح'
+                 % res['egx_count'])
+    lines.append('الحد المطلوب للمصدر الرسمي: %d سهم (95%% من أراب فاينانس = %d، وحد أدنى مطلق نصف الكون = %d) — النسبة الحالية %.1f%%'
+                 % (res['required_official'], res['rel_min'], res['min_official'], ratio))
     lines.append('المشتركون (متداولون في المصدرين): %d سهم' % res['shared_count'])
     lines.append('مطابق في الإغلاق: %d/%d' % (res['close_match'], res['shared_count']))
     lines.append('مطابق في الإغلاق السابق: %d/%d' % (res['prev_match'], res['shared_count']))
