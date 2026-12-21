@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""بند 85 — المقارنة الأوتوماتيك بين مصدرين للأسعار قبل أي دمج أو نشر.
+
+المصدر الأساسي: أراب فاينانس (CLOSE_PRICE للإغلاق و PREVIOUS_CLOSE للإغلاق السابق).
+مصدر التأكيد: البورصة الرسمية (closePrice و prevClose).
+أي فرق في الإغلاق أو الإغلاق السابق لأي سهم مشترك = فشل (كود خروج 1).
+الأعمدة التانية (زي last trade) مش بتتقارن ومينفعش توقف التشغيل.
+الأسهم اللي مش مشتركة بتتحسب وتتكتب «مشتركة لأ» ومش بتوقف التشغيل.
+لو المصدر الرسمي فشل أو فاضي أو أقل من نصف أسهم الكون = فشل بتحذير واضح.
+
+الاستخدام:
+  python3 crosscheck.py <arabfinance.json> <egx_official.json> <report.txt> [--min-official N]
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+TOL = 0.005  # فروق التقريب العشري فقط؛ أي فرق 0.01 جنيه أو أكتر بيتحسب اختلاف
+
+
+def _num(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    if not math.isfinite(v):
+        return None
+    return float(v)
+
+
+def _ticker(v):
+    if not isinstance(v, str):
+        return ''
+    return v.split('.')[0].strip().upper()
+
+
+def load_snapshot(path, source):
+    """يقرأ ملف المصدر. أي خطأ قراءة يرجع snapshot فاشل بدل ما يخفي المشكلة."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            raw = json.load(fh)
+    except Exception as e:
+        return {'source': source, 'ok': False, 'error': 'تعذر قراءة الملف: %s' % e,
+                'universe': 0, 'rows': []}
+    if not isinstance(raw, dict):
+        return {'source': source, 'ok': False, 'error': 'الملف مش JSON object',
+                'universe': 0, 'rows': []}
+    rows = raw.get('rows')
+    if not isinstance(rows, list):
+        raw = dict(raw)
+        raw.update({'ok': False, 'error': raw.get('error') or 'مفيش قائمة rows', 'rows': []})
+    return raw
+
+
+def _valid_row(close, prev):
+    return close is not None and prev is not None and close > 0 and prev > 0
+
+
+def _index(snap):
+    out = {}
+    for r in snap.get('rows') or []:
+        if not isinstance(r, dict):
+            continue
+        t = _ticker(r.get('ticker'))
+        if not t:
+            continue
+        out[t] = {
+            'close': _num(r.get('close')),
+            'prev': _num(r.get('prev')),
+        }
+    return out
+
+
+def _same(a, b):
+    return abs(a - b) <= TOL
+
+
+def compare_snapshots(af_snap, egx_snap, min_official=None):
+    """يقارن المصدرين ويرجع dict بالنتيجة كاملة (بدون كتابة ملفات)."""
+    af = _index(af_snap)
+    egx = _index(egx_snap)
+
+    af_valid = {t: v for t, v in af.items() if _valid_row(v['close'], v['prev'])}
+    egx_valid = {t: v for t, v in egx.items() if _valid_row(v['close'], v['prev'])}
+
+    shared = sorted(set(af_valid) & set(egx_valid))
+    diffs = []
+    close_match = 0
+    prev_match = 0
+    for t in shared:
+        a, o = af_valid[t], egx_valid[t]
+        cd = not _same(a['close'], o['close'])
+        pd = not _same(a['prev'], o['prev'])
+        if not cd:
+            close_match += 1
+        if not pd:
+            prev_match += 1
+        if cd or pd:
+            diffs.append({
+                'ticker': t,
+                'af_close': a['close'], 'egx_close': o['close'],
+                'af_prev': a['prev'], 'egx_prev': o['prev'],
+                'close_diff': cd, 'prev_diff': pd,
+            })
+
+    af_only = sorted(set(af_valid) - set(egx_valid))
+    egx_only = sorted(set(egx_valid) - set(af_valid))
+    both_incomplete = sorted((set(af) & set(egx)) - set(shared))
+    not_shared = sorted(set(af_valid) ^ set(egx_valid))
+
+    universe = 0
+    for snap in (af_snap, egx_snap):
+        try:
+            universe = max(universe, int(snap.get('universe') or 0))
+        except Exception:
+            pass
+    if min_official is None:
+        min_official = (universe + 1) // 2 if universe else 0
+
+    fail_reasons = []
+    egx_ok = bool(egx_snap.get('ok'))
+    egx_err = egx_snap.get('error')
+    if not egx_ok:
+        fail_reasons.append('المصدر الرسمي فشل: %s' % (egx_err or 'خطأ غير معروف'))
+    if len(egx_valid) == 0:
+        fail_reasons.append('المصدر الرسمي رجع فاضي (صفر أسهم)')
+    elif min_official and len(egx_valid) < min_official:
+        fail_reasons.append(
+            'المصدر الرسمي رجع %d سهم صالح فقط — أقل من نصف عدد أسهم الكون (%d، الحد الأدنى %d)'
+            % (len(egx_valid), universe, min_official))
+    if len(shared) == 0:
+        fail_reasons.append('مفيش أي سهم مشترك بين المصدرين')
+    if diffs:
+        fail_reasons.append('فيه %d سهم مشترك عندهم فرق في الإغلاق أو الإغلاق السابق' % len(diffs))
+
+    return {
+        'ok': len(fail_reasons) == 0,
+        'fail_reasons': fail_reasons,
+        'universe': universe,
+        'min_official': min_official,
+        'af_count': len(af_valid),
+        'egx_count': len(egx_valid),
+        'shared_count': len(shared),
+        'close_match': close_match,
+        'prev_match': prev_match,
+        'diffs': diffs,
+        'af_only': af_only,
+        'egx_only': egx_only,
+        'both_incomplete': both_incomplete,
+        'not_shared_count': len(not_shared) + len(both_incomplete),
+    }
+
+
+def _fmt(v):
+    if v is None:
+        return '—'
+    return ('%.4f' % v).rstrip('0').rstrip('.')
+
+
+def format_report(res, af_snap=None, egx_snap=None):
+    af_date = (af_snap or {}).get('date') or '—'
+    egx_date = (egx_snap or {}).get('date') or '—'
+    lines = []
+    lines.append('تقرير مقارنة المصدرين — بند 85')
+    lines.append('تاريخ المصدر الأساسي (أراب فاينانس): %s | تاريخ المصدر الرسمي (البورصة): %s'
+                 % (af_date, egx_date))
+    lines.append('الكون: %d سهم' % res['universe'])
+    lines.append('المصدر الأساسي (CLOSE_PRICE / PREVIOUS_CLOSE): %d سهم صالح' % res['af_count'])
+    lines.append('مصدر التأكيد (closePrice / prevClose): %d سهم صالح (الحد الأدنى المطلوب %d)'
+                 % (res['egx_count'], res['min_official']))
+    lines.append('المشتركون (متداولون في المصدرين): %d سهم' % res['shared_count'])
+    lines.append('مطابق في الإغلاق: %d/%d' % (res['close_match'], res['shared_count']))
+    lines.append('مطابق في الإغلاق السابق: %d/%d' % (res['prev_match'], res['shared_count']))
+    lines.append('عدد الفروق: %d' % len(res['diffs']))
+    lines.append('مشتركة لأ: %d سهم (أراب فاينانس فقط %d | البورصة فقط %d | في المصدرين بناقص قيمة %d)'
+                 % (res['not_shared_count'], len(res['af_only']), len(res['egx_only']),
+                    len(res['both_incomplete'])))
+
+    if res['af_only']:
+        lines.append('مشتركة لأ — أراب فاينانس فقط: ' + ', '.join(res['af_only']))
+    if res['egx_only']:
+        lines.append('مشتركة لأ — البورصة فقط: ' + ', '.join(res['egx_only']))
+    if res['both_incomplete']:
+        lines.append('مشتركة لأ — في المصدرين بس ناقصها إغلاق/إغلاق سابق: '
+                     + ', '.join(res['both_incomplete']))
+
+    if res['diffs']:
+        lines.append('قائمة الفروق:')
+        for d in res['diffs']:
+            parts = []
+            if d['close_diff']:
+                parts.append('الإغلاق: أراب فاينانس=%s | البورصة=%s'
+                             % (_fmt(d['af_close']), _fmt(d['egx_close'])))
+            if d['prev_diff']:
+                parts.append('الإغلاق السابق: أراب فاينانس=%s | البورصة=%s'
+                             % (_fmt(d['af_prev']), _fmt(d['egx_prev'])))
+            lines.append('  - %s — %s' % (d['ticker'], ' | '.join(parts)))
+    else:
+        lines.append('قائمة الفروق: (فاضية)')
+
+    if res['ok']:
+        lines.append('النتيجة: PASS — المصدران متفقان 100%')
+    else:
+        lines.append('النتيجة: FAIL — ' + '؛ '.join(res['fail_reasons']))
+    return '\n'.join(lines)
+
+
+def run_crosscheck(af_path, egx_path, report_path=None, min_official=None, af_source='arabfinance',
+                   egx_source='egx_official'):
+    af_snap = load_snapshot(af_path, af_source)
+    egx_snap = load_snapshot(egx_path, egx_source)
+    res = compare_snapshots(af_snap, egx_snap, min_official=min_official)
+    report = format_report(res, af_snap, egx_snap)
+    if report_path:
+        try:
+            with open(report_path, 'w', encoding='utf-8') as fh:
+                fh.write(report + '\n')
+        except Exception as e:
+            res = dict(res)
+            res['ok'] = False
+            res['fail_reasons'] = list(res['fail_reasons']) + ['تعذر كتابة تقرير المقارنة: %s' % e]
+            report = format_report(res, af_snap, egx_snap)
+    return res['ok'], report, res
+
+
+def _write_summary(report):
+    path = os.environ.get('GITHUB_STEP_SUMMARY')
+    if not path:
+        return
+    try:
+        with open(path, 'a', encoding='utf-8') as fh:
+            fh.write('### مقارنة المصدرين (بند 85)\n\n```\n' + report + '\n```\n')
+    except Exception:
+        pass
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='مقارنة أراب فاينانس مع البورصة الرسمية')
+    ap.add_argument('af_json')
+    ap.add_argument('official_json')
+    ap.add_argument('report')
+    ap.add_argument('--min-official', type=int, default=0)
+    args = ap.parse_args(argv)
+    ok, report, _ = run_crosscheck(
+        args.af_json, args.official_json, args.report,
+        min_official=args.min_official or None)
+    print(report)
+    _write_summary(report)
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
