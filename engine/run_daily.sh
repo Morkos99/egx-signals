@@ -31,7 +31,7 @@ DONE=0
 LAST_FAIL=""
 i=1
 while [ "$i" -le 3 ]; do
-  TMPOUT="$W/fetch_day.out.$$"
+  TMPOUT="/tmp/fetch_day.out.$$"
   RC=0
   node fetch_day.mjs > "$TMPOUT" 2>&1 || RC=$?
   OUT=$(cat "$TMPOUT" | tee /dev/stderr | tail -20)
