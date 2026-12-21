@@ -10,7 +10,9 @@ import { normalizeAfRow } from './day_row.mjs';
 const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
 const UNIV = WORK + '/egx-instinct/prices-eaa362b7.csv';
 const OUTDIR = WORK + '/egx-instinct/live/days';
+const SOURCEDIR = WORK + '/egx-instinct/live/sources';
 fs.mkdirSync(OUTDIR, { recursive: true });
+fs.mkdirSync(SOURCEDIR, { recursive: true });
 
 const universe = new Set();
 for (const line of fs.readFileSync(UNIV, 'utf8').trim().split('\n').slice(1)) {
@@ -31,11 +33,14 @@ for (const r of afRaw) {
 
 // 2) Official exchange feed (the new EGX site's own backend). One call, every listed stock.
 const egxOff = new Map();
+let egxRows = [];
+let egxErr = null;
 try {
   const raw = curl(['-H', 'x-egx-bff-request: 1', '-H', 'Accept: application/json',
     'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=500&SortBy=value&SortDescending=true']);
   const j = JSON.parse(raw);
-  for (const r of (j?.data?.data || [])) {
+  egxRows = j?.data?.data || [];
+  for (const r of egxRows) {
     const t = (r.reuters || '').split('.')[0].trim().toUpperCase();
     if (!t) continue;
     egxOff.set(t, {
@@ -44,7 +49,41 @@ try {
       date: (r.lastTradeDate || '').slice(0, 10), name: r.name, isin: r.isin,
     });
   }
-} catch (e) { console.error('official feed failed:', e.message); }
+} catch (e) { egxErr = e.message; console.error('official feed failed:', e.message); }
+
+// بند 85: نحفظ لقطة من المصدرين (الكون بس) عشان engine/crosscheck.py يقارنهم قبل أي دمج.
+// أراب فاينانس: CLOSE_PRICE و PREVIOUS_CLOSE بس. البورصة: closePrice و prevClose بس.
+// last trade بيتحفظ للمعلومة ومش بيتقارن ومينفعش يوقف التشغيل.
+const afSnapRows = [];
+for (const r of afRaw) {
+  const t = (r.Reuters || '').split('.')[0].trim().toUpperCase();
+  if (!t || !universe.has(t)) continue;
+  afSnapRows.push({
+    ticker: t, close: r.CLOSE_PRICE ?? null, prev: r.PREVIOUS_CLOSE ?? null,
+    lastTrade: r.LAST_TRADE_PRICE ?? null, lastChange: r.LAST_CHANGE_PRC ?? null,
+  });
+}
+const egxSnapRows = [];
+for (const r of egxRows) {
+  const t = (r.reuters || '').split('.')[0].trim().toUpperCase();
+  if (!t || !universe.has(t)) continue;
+  egxSnapRows.push({
+    ticker: t, close: r.closePrice ?? null, prev: r.prevClose ?? null,
+    lastTrade: r.lastPrice ?? null,
+  });
+}
+const afDates = afRaw.map(r => String(r.LAST_TRADE_DATE || '').slice(0, 10)).filter(Boolean).sort();
+const egxDates = egxRows.map(r => String(r.lastTradeDate || '').slice(0, 10)).filter(Boolean).sort();
+fs.writeFileSync(`${SOURCEDIR}/arabfinance.json`, JSON.stringify({
+  source: 'arabfinance', ok: true, error: null,
+  date: afDates.length ? afDates[afDates.length - 1] : null,
+  universe: universe.size, rows: afSnapRows,
+}));
+fs.writeFileSync(`${SOURCEDIR}/egx_official.json`, JSON.stringify({
+  source: 'egx_official', ok: egxErr == null, error: egxErr,
+  date: egxDates.length ? egxDates[egxDates.length - 1] : null,
+  universe: universe.size, rows: egxSnapRows,
+}));
 
 // 3) Sanity test on Arab Finance rows; Mubasher is the fallback for the ones that fail.
 const suspicious = [];
