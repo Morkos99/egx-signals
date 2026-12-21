@@ -7,6 +7,8 @@ engine/egx-instinct/report/
 engine/egx-instinct/live/days/
 !engine/egx-instinct/live/days/.gitkeep
 engine/egx-instinct/live/skipped_*.txt
+engine/egx-instinct/live/sources/
+engine/crosscheck_report.txt
 engine/egx-instinct/packtest/pk/src/combo/state_cache/*.bin
 engine/egx-instinct/packtest/pk/src/combo/state_cache/lnl*.bin
 engine/egx-instinct/packtest/pk/src/combo/.tmp/

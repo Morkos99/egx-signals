@@ -134,12 +134,14 @@ jobs:
             echo 'no new session: recompute skipped by design'
           fi
 
+      # أي فشل في daily pipeline (ومنها CROSSCHECK FAIL) لازم يوقف كل الخطوات اللي بعدها:
+      # مفيش تحقق ولا commit ولا push ولا نشر. success() مكتوبة بالصراحة عشان الضمان يبان.
       - name: verify published data
-        if: steps.guard.outputs.go == 'yes'
+        if: success() && steps.guard.outputs.go == 'yes'
         run: python3 engine/verify_docs.py
 
       - name: publish = commit docs
-        if: steps.guard.outputs.go == 'yes'
+        if: success() && steps.guard.outputs.go == 'yes'
         run: |
           git config user.name 'Morkos99'
           git config user.email 'morkos.trading@gmail.com'
@@ -154,7 +156,7 @@ jobs:
 
       # بعد النشر: كل ملف منشور لازم يطابق اللي عندنا بايت ببايت، وإلا التشغيل يفشل.
       - name: verify published bytes
-        if: steps.guard.outputs.go == 'yes'
+        if: success() && steps.guard.outputs.go == 'yes'
         env:
           EGX_WORK: /mnt/archil/buffy/work
         run: python3 engine/verify_publish.py
