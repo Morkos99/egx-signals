@@ -107,6 +107,65 @@ def test_official_below_half_universe_fails(tmp_path):
     ok, report, res = _run(tmp_path, af, egx)
     assert ok is False
     assert 'أقل من نصف' in report
+    assert res['min_official'] == 5
+    assert res['rel_min'] == 10
+    assert res['required_official'] == 10
+
+
+def test_official_below_95pct_of_af_fails(tmp_path):
+    # الحد المطلق (نصف الكون) مش هو المشكلة هنا؛ المشكلة إن الرسمي 94% من أراب فاينانس.
+    af_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(100)]
+    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(94)]
+    af = _snap(af_rows, universe=150)
+    egx = _snap(egx_rows, source='egx_official', universe=150)
+    ok, report, res = _run(tmp_path, af, egx)
+    assert ok is False
+    assert res['rel_min'] == 95
+    assert res['min_official'] == 75
+    assert res['required_official'] == 95
+    assert '95%' in report and '94.0%' in report
+    assert 'أقل من المطلوب 95' in report
+
+
+def test_official_exactly_95pct_of_af_passes(tmp_path):
+    af_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(100)]
+    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(95)]
+    af = _snap(af_rows, universe=150)
+    egx = _snap(egx_rows, source='egx_official', universe=150)
+    ok, report, res = _run(tmp_path, af, egx)
+    assert ok is True
+    assert res['required_official'] == 95
+    assert 'النتيجة: PASS' in report
+
+
+def test_official_below_half_universe_even_at_95pct_fails(tmp_path):
+    # 95% نسبيا مطلوبة، بس الحد الأدنى المطلق (نصف الكون) برضه لازم يتحقق.
+    af_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(10)]
+    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(10)]
+    af = _snap(af_rows, universe=40)
+    egx = _snap(egx_rows, source='egx_official', universe=40)
+    ok, report, res = _run(tmp_path, af, egx)
+    assert ok is False
+    assert res['min_official'] == 20
+    assert res['rel_min'] == 10
+    assert res['required_official'] == 20
+    assert 'أقل من المطلوب 20' in report
+
+
+def test_summary_written_on_pass(tmp_path, monkeypatch):
+    af = _snap([{'ticker': 'COMI', 'close': 126.49, 'prev': 125.5}])
+    egx = _snap([{'ticker': 'COMI', 'close': 126.49, 'prev': 125.5}], source='egx_official')
+    afp = _write(tmp_path, 'af.json', af)
+    egxp = _write(tmp_path, 'egx.json', egx)
+    rp = str(tmp_path / 'report.txt')
+    summary = tmp_path / 'summary.md'
+    monkeypatch.setenv('GITHUB_STEP_SUMMARY', str(summary))
+    rc = m.main([afp, egxp, rp])
+    assert rc == 0
+    text = summary.read_text(encoding='utf-8')
+    assert 'مقارنة المصدرين (بند 85)' in text
+    assert 'مطابق في الإغلاق: 1/1' in text
+    assert 'النتيجة: PASS' in text
 
 
 def test_last_trade_diff_does_not_fail(tmp_path):
