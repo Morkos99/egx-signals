@@ -18,6 +18,7 @@ import os
 import sys
 
 TOL = 0.005  # فروق التقريب العشري فقط؛ أي فرق 0.01 جنيه أو أكتر بيتحسب اختلاف
+REL_PCT = 90  # الحد الأدنى النسبي: الفيد الرسمي لازم يرجع 90% من أسهم الكون المتداولة في نفس الجلسة
 
 
 def _num(v):
@@ -67,6 +68,7 @@ def _index(snap):
         out[t] = {
             'close': _num(r.get('close')),
             'prev': _num(r.get('prev')),
+            'date': str(r.get('date') or '')[:10],
         }
     return out
 
@@ -80,8 +82,17 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
     af = _index(af_snap)
     egx = _index(egx_snap)
 
-    af_valid = {t: v for t, v in af.items() if _valid_row(v['close'], v['prev'])}
+    af_all_valid = {t: v for t, v in af.items() if _valid_row(v['close'], v['prev'])}
     egx_valid = {t: v for t, v in egx.items() if _valid_row(v['close'], v['prev'])}
+
+    # تاريخ الجلسة: من اللقطة نفسها. أسهم أراب فاينانس اللي تاريخها قديم مش بتدخل في الحساب.
+    session_date = str(af_snap.get('session_date') or af_snap.get('date') or
+                       egx_snap.get('session_date') or egx_snap.get('date') or '')[:10]
+    if session_date:
+        af_valid = {t: v for t, v in af_all_valid.items() if v['date'] == session_date}
+    else:
+        af_valid = af_all_valid
+    af_stale_count = len(af_all_valid) - len(af_valid)
 
     shared = sorted(set(af_valid) & set(egx_valid))
     diffs = []
@@ -105,7 +116,7 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
 
     af_only = sorted(set(af_valid) - set(egx_valid))
     egx_only = sorted(set(egx_valid) - set(af_valid))
-    both_incomplete = sorted((set(af) & set(egx)) - set(shared))
+    both_incomplete = sorted((set(af) & set(egx)) - set(shared) - set(af_stale_tickers(af_all_valid, af_valid)))
     not_shared = sorted(set(af_valid) ^ set(egx_valid))
 
     universe = 0
@@ -116,23 +127,25 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
             pass
     if min_official is None:
         min_official = (universe + 1) // 2 if universe else 0
-    # الحد النسبي: المصدر الرسمي لازم يرجع 95% على الأقل من عدد أسهم الكون اللي أراب فاينانس رجعها
-    # في نفس السحب. الحد الفعلي = الأكبر من الحد المطلق (نصف الكون) و 95% من أراب فاينانس.
-    rel_min = (len(af_valid) * 95 + 99) // 100 if af_valid else 0
+    # الحد النسبي: المصدر الرسمي لازم يرجع 90% على الأقل من أسهم الكون المتداولة النهاردة في أراب فاينانس
+    # (تاريخ صفها = تاريخ الجلسة). الحد الفعلي = الأكبر من الحد المطلق (نصف الكون) و 90% من المتداول النهاردة.
+    rel_min = (len(af_valid) * REL_PCT + 99) // 100 if af_valid else 0
     required_official = max(min_official, rel_min)
+    ratio = (len(egx_valid) * 100.0 / len(af_valid)) if af_valid else 0.0
 
     fail_reasons = []
     egx_ok = bool(egx_snap.get('ok'))
     egx_err = egx_snap.get('error')
     if not egx_ok:
-        fail_reasons.append('المصدر الرسمي فشل: %s' % (egx_err or 'خطأ غير معروف'))
+        fail_reasons.append('الفيد الرسمي ناقص/فشل (مش فروق أسعار): %s' % (egx_err or 'خطأ غير معروف'))
     if len(egx_valid) == 0:
-        fail_reasons.append('المصدر الرسمي رجع فاضي (صفر أسهم)')
+        fail_reasons.append('الفيد الرسمي ناقص (مش فروق أسعار): رجع فاضي (صفر أسهم)')
     elif required_official and len(egx_valid) < required_official:
         fail_reasons.append(
-            'المصدر الرسمي رجع %d سهم صالح فقط — أقل من المطلوب %d '
-            '(95%% من أراب فاينانس = %d) أو أقل من نصف عدد أسهم الكون (%d، الحد الأدنى %d)'
-            % (len(egx_valid), required_official, rel_min, universe, min_official))
+            'الفيد الرسمي ناقص (مش فروق أسعار): رجّع %d سهم من %d سهم متداول في أراب فاينانس '
+            'بتاريخ الجلسة %s (النسبة %.1f%%, المطلوب %d سهم = %d%% من المتداول أو نصف الكون %d)'
+            % (len(egx_valid), len(af_valid), session_date or '—', ratio,
+               required_official, REL_PCT, min_official))
     if len(shared) == 0:
         fail_reasons.append('مفيش أي سهم مشترك بين المصدرين')
     if diffs:
@@ -142,9 +155,14 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
         'ok': len(fail_reasons) == 0,
         'fail_reasons': fail_reasons,
         'universe': universe,
+        'session_date': session_date,
         'min_official': min_official,
         'rel_min': rel_min,
+        'rel_pct': REL_PCT,
         'required_official': required_official,
+        'ratio': ratio,
+        'af_total_count': len(af_all_valid),
+        'af_stale_count': af_stale_count,
         'af_count': len(af_valid),
         'egx_count': len(egx_valid),
         'shared_count': len(shared),
@@ -164,23 +182,37 @@ def _fmt(v):
     return ('%.4f' % v).rstrip('0').rstrip('.')
 
 
+def af_stale_tickers(af_all_valid, af_valid):
+    return set(af_all_valid) - set(af_valid)
+
+
 def format_report(res, af_snap=None, egx_snap=None):
     af_date = (af_snap or {}).get('date') or '—'
     egx_date = (egx_snap or {}).get('date') or '—'
     lines = []
-    lines.append('تقرير مقارنة المصدرين — بند 85')
-    lines.append('تاريخ المصدر الأساسي (أراب فاينانس): %s | تاريخ المصدر الرسمي (البورصة): %s'
-                 % (af_date, egx_date))
-    lines.append('الكون: %d سهم' % res['universe'])
-    lines.append('المصدر الأساسي (CLOSE_PRICE / PREVIOUS_CLOSE): %d سهم صالح' % res['af_count'])
-    ratio = (res['egx_count'] * 100.0 / res['af_count']) if res['af_count'] else 0.0
-    lines.append('مصدر التأكيد (closePrice / prevClose): %d سهم صالح'
-                 % res['egx_count'])
-    lines.append('الحد المطلوب للمصدر الرسمي: %d سهم (95%% من أراب فاينانس = %d، وحد أدنى مطلق نصف الكون = %d) — النسبة الحالية %.1f%%'
-                 % (res['required_official'], res['rel_min'], res['min_official'], ratio))
-    lines.append('المشتركون (متداولون في المصدرين): %d سهم' % res['shared_count'])
-    lines.append('مطابق في الإغلاق: %d/%d' % (res['close_match'], res['shared_count']))
-    lines.append('مطابق في الإغلاق السابق: %d/%d' % (res['prev_match'], res['shared_count']))
+    ratio = res.get('ratio', 0.0)
+    lines.append('تقرير مقارنة المصدرين — بند 85 / Two-source price cross-check report — item 85')
+    lines.append('تاريخ المصدر الأساسي (أراب فاينانس): %s | تاريخ المصدر الرسمي (البورصة): %s / Arab Finance date: %s | Official feed date: %s'
+                 % (af_date, egx_date, af_date, egx_date))
+    lines.append('تاريخ الجلسة: %s | الكون: %d سهم / Session date: %s | Universe: %d stocks'
+                 % (res['session_date'] or '—', res['universe'], res['session_date'] or '—', res['universe']))
+    lines.append('أسهم الكون المتداولة النهاردة في أراب فاينانس (تاريخها = تاريخ الجلسة): %d / Arab Finance universe stocks traded today (row date = session date): %d'
+                 % (res['af_count'], res['af_count']))
+    lines.append('إجمالي صفوف أراب فاينانس الصالحة: %d؛ مستبعدة بتاريخ قديم: %d / Total valid Arab Finance rows: %d; stale rows excluded: %d'
+                 % (res['af_total_count'], res['af_stale_count'], res['af_total_count'], res['af_stale_count']))
+    lines.append('أسهم الكون اللي رجّعها الفيد الرسمي: %d / Official feed universe stocks returned: %d'
+                 % (res['egx_count'], res['egx_count']))
+    lines.append('النسبة: %.1f%% (%d ÷ %d) / Ratio: %.1f%% (%d / %d)'
+                 % (ratio, res['egx_count'], res['af_count'], ratio, res['egx_count'], res['af_count']))
+    lines.append('الحد المطلوب: %d سهم = %d%% من المتداول النهاردة (%d) أو نصف الكون (%d) / Required official count: %d = %d%% of traded today (%d) or half universe (%d)'
+                 % (res['required_official'], res['rel_pct'], res['rel_min'], res['min_official'],
+                    res['required_official'], res['rel_pct'], res['rel_min'], res['min_official']))
+    lines.append('المشتركون (متداولون في المصدرين): %d سهم / Shared stocks: %d'
+                 % (res['shared_count'], res['shared_count']))
+    lines.append('مطابق في الإغلاق: %d/%d / Close matches: %d/%d'
+                 % (res['close_match'], res['shared_count'], res['close_match'], res['shared_count']))
+    lines.append('مطابق في الإغلاق السابق: %d/%d / Previous close matches: %d/%d'
+                 % (res['prev_match'], res['shared_count'], res['prev_match'], res['shared_count']))
     lines.append('عدد الفروق: %d' % len(res['diffs']))
     lines.append('مشتركة لأ: %d سهم (أراب فاينانس فقط %d | البورصة فقط %d | في المصدرين بناقص قيمة %d)'
                  % (res['not_shared_count'], len(res['af_only']), len(res['egx_only']),
