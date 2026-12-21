@@ -22,6 +22,8 @@ fi
 
 # 1) جلب اليوم — 3 محاولات بفاصل 120 ثانية. لو كلهم فشلوا: فولباك من manual-prices/
 # ولو الـfetch قال SKIP (الجلسة اللي عند المصدر مسجلة عندنا خلاص) بنوقف المحاولات على طول.
+# بند 85: بعد كل سحب ناجح بنقارن أراب فاينانس مع البورصة الرسمية (engine/crosscheck.py).
+# أي فرق في إغلاق أو إغلاق سابق لسهم مشترك = وقف فوري (كود 1) بدون retry ولا فولباك ولا نشر.
 cd "$E/live"
 DAY=""
 NEWFILE=""
@@ -29,8 +31,23 @@ DONE=0
 LAST_FAIL=""
 i=1
 while [ "$i" -le 3 ]; do
-  OUT=$(node fetch_day.mjs 2>&1 | tee /dev/stderr | tail -20) || true
+  TMPOUT="$W/fetch_day.out.$$"
+  RC=0
+  node fetch_day.mjs > "$TMPOUT" 2>&1 || RC=$?
+  OUT=$(cat "$TMPOUT" | tee /dev/stderr | tail -20)
+  rm -f "$TMPOUT"
   echo "$OUT"
+  if [ "$RC" -eq 0 ]; then
+    if CC=$(python3 "$R/engine/crosscheck.py" "$E/live/sources/arabfinance.json" "$E/live/sources/egx_official.json" "$R/engine/crosscheck_report.txt" 2>&1); then
+      printf '%s\n' "$CC"
+    else
+      printf '%s\n' "$CC"
+      echo "CROSSCHECK FAIL: المصدرين مش متفقين — التشغيل وقف، مفيش commit ولا publish"
+      exit 1
+    fi
+  else
+    echo "FETCH ERROR: fetch_day.mjs خرج بكود $RC"
+  fi
   DAY=$(echo "$OUT" | sed -n 's/^session \([0-9-]*\):.*/\1/p' | head -1)
   if [ -n "$DAY" ] && [ -f "$E/live/days/$DAY.csv" ]; then
     NEWFILE=$E/live/days/$DAY.csv
