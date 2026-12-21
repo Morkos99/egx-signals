@@ -10,9 +10,10 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 
-def _snap(rows, source='arabfinance', ok=True, error=None, date='2026-12-20', universe=2):
+def _snap(rows, source='arabfinance', ok=True, error=None, date='2026-12-20', universe=2, session_date=None):
+    rows = [dict(r, date=r.get('date', date)) for r in rows]
     return {'source': source, 'ok': ok, 'error': error, 'date': date,
-            'universe': universe, 'rows': rows}
+            'session_date': session_date or date, 'universe': universe, 'rows': rows}
 
 
 def _write(tmp_path, name, obj):
@@ -88,6 +89,7 @@ def test_official_empty_fails(tmp_path):
     ok, report, res = _run(tmp_path, af, egx)
     assert ok is False
     assert 'فاضي' in report
+    assert 'الفيد الرسمي ناقص' in report
     assert 'النتيجة: FAIL' in report
 
 
@@ -96,7 +98,7 @@ def test_official_failed_fails(tmp_path):
     egx = _snap([], source='egx_official', ok=False, error='timeout')
     ok, report, res = _run(tmp_path, af, egx)
     assert ok is False
-    assert 'المصدر الرسمي فشل' in report and 'timeout' in report
+    assert 'الفيد الرسمي ناقص/فشل' in report and 'timeout' in report
 
 
 def test_official_below_half_universe_fails(tmp_path):
@@ -106,40 +108,69 @@ def test_official_below_half_universe_fails(tmp_path):
                 source='egx_official', universe=10)
     ok, report, res = _run(tmp_path, af, egx)
     assert ok is False
-    assert 'أقل من نصف' in report
+    assert 'نصف الكون 5' in report
     assert res['min_official'] == 5
-    assert res['rel_min'] == 10
-    assert res['required_official'] == 10
+    assert res['rel_min'] == 9
+    assert res['required_official'] == 9
+    assert 'الفيد الرسمي ناقص' in report
 
 
-def test_official_below_95pct_of_af_fails(tmp_path):
-    # الحد المطلق (نصف الكون) مش هو المشكلة هنا؛ المشكلة إن الرسمي 94% من أراب فاينانس.
+def test_official_89pct_of_traded_fails(tmp_path):
+    # 89% أقل من 90%: الفيد الرسمي ناقص، مش فروق أسعار.
     af_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(100)]
-    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(94)]
-    af = _snap(af_rows, universe=150)
-    egx = _snap(egx_rows, source='egx_official', universe=150)
+    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(89)]
+    af = _snap(af_rows, universe=2)
+    egx = _snap(egx_rows, source='egx_official', universe=2)
     ok, report, res = _run(tmp_path, af, egx)
     assert ok is False
-    assert res['rel_min'] == 95
-    assert res['min_official'] == 75
-    assert res['required_official'] == 95
-    assert '95%' in report and '94.0%' in report
-    assert 'أقل من المطلوب 95' in report
+    assert res['rel_min'] == 90
+    assert res['min_official'] == 1
+    assert res['required_official'] == 90
+    assert res['ratio'] == 89.0
+    assert '89.0%' in report and '90%' in report
+    assert 'الفيد الرسمي ناقص' in report
+    assert 'مش فروق أسعار' in report
+    assert res['diffs'] == []
 
 
-def test_official_exactly_95pct_of_af_passes(tmp_path):
+def test_official_90pct_of_traded_passes(tmp_path):
     af_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(100)]
-    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(95)]
-    af = _snap(af_rows, universe=150)
-    egx = _snap(egx_rows, source='egx_official', universe=150)
+    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(90)]
+    af = _snap(af_rows, universe=2)
+    egx = _snap(egx_rows, source='egx_official', universe=2)
     ok, report, res = _run(tmp_path, af, egx)
     assert ok is True
-    assert res['required_official'] == 95
+    assert res['required_official'] == 90
+    assert res['ratio'] == 90.0
+    assert '90.0%' in report
     assert 'النتيجة: PASS' in report
 
 
-def test_official_below_half_universe_even_at_95pct_fails(tmp_path):
-    # 95% نسبيا مطلوبة، بس الحد الأدنى المطلق (نصف الكون) برضه لازم يتحقق.
+def test_stale_af_rows_excluded_from_count(tmp_path):
+    # 50 صف قديم في أراب فاينانس لازم يتستبعدوا من الحساب؛ العدد المتداول النهاردة 100 بس.
+    today_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5, 'date': '2026-12-20'}
+                  for i in range(100)]
+    stale_rows = [{'ticker': 'S%03d' % i, 'close': 7.0, 'prev': 7.0, 'date': '2026-11-01'}
+                  for i in range(50)]
+    egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5, 'date': '2026-12-20'}
+                for i in range(90)]
+    af = _snap(today_rows + stale_rows, date='2026-12-20', session_date='2026-12-20', universe=2)
+    egx = _snap(egx_rows, source='egx_official', date='2026-12-20',
+                session_date='2026-12-20', universe=2)
+    ok, report, res = _run(tmp_path, af, egx)
+    assert ok is True
+    assert res['session_date'] == '2026-12-20'
+    assert res['af_total_count'] == 150
+    assert res['af_stale_count'] == 50
+    assert res['af_count'] == 100
+    assert res['required_official'] == 90
+    assert res['ratio'] == 90.0
+    assert 'مستبعدة بتاريخ قديم: 50' in report
+    assert 'النتيجة: PASS' in report
+
+
+def test_official_below_half_universe_even_at_90pct_fails(tmp_path):
+    # 90% نسبيا مطلوبة، بس الحد الأدنى المطلق (نصف الكون) برضه لازم يتحقق.
     af_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(10)]
     egx_rows = [{'ticker': 'T%03d' % i, 'close': 10.0, 'prev': 9.5} for i in range(10)]
     af = _snap(af_rows, universe=40)
@@ -147,9 +178,10 @@ def test_official_below_half_universe_even_at_95pct_fails(tmp_path):
     ok, report, res = _run(tmp_path, af, egx)
     assert ok is False
     assert res['min_official'] == 20
-    assert res['rel_min'] == 10
+    assert res['rel_min'] == 9
     assert res['required_official'] == 20
-    assert 'أقل من المطلوب 20' in report
+    assert 'الفيد الرسمي ناقص' in report
+    assert 'المطلوب 20' in report
 
 
 def test_summary_written_on_pass(tmp_path, monkeypatch):
