@@ -16,6 +16,40 @@ export function isCloseNoAuction({ close, prev, volume }) {
   return Math.abs(c - p) < 1e-9 && v > 0;
 }
 
+// ── توقيت القاهرة وبوابة إغلاق المزاد ────────────────────────────────────────
+export function cairoDateTime(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(now);
+  const p = {};
+  for (const part of parts) if (part.type !== 'literal') p[part.type] = part.value;
+  return { date: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}${p.minute}`, time: `${p.hour}:${p.minute}` };
+}
+
+export function latestTradeDate(dates) {
+  const valid = (dates || [])
+    .map(d => String(d || '').trim().slice(0, 10))
+    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+  return valid.length ? valid[valid.length - 1] : null;
+}
+
+// لازم LAST_TRADE_DATE من أراب فاينانس = تاريخ النهاردة في القاهرة، والساعة بعد 15:00،
+// عشان ده معناه إن المزاد خلص والإغلاق المنشور هو CLOSE_PRICE. قبل كده نتخطى من غير نشر.
+export function closingSessionStatus({ cairoDate, cairoHM, afDate, forcedDate = null }) {
+  if (forcedDate) return { ok: true, reason: '' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cairoDate || '')) return { ok: false, reason: 'تعذر تحديد تاريخ القاهرة' };
+  if (!cairoHM || cairoHM <= '1500') {
+    return { ok: false, reason: `الساعة ${cairoHM || '—'} القاهرة — السوق لسه مفتوح/المزاد لسه مخلصش (مسموح بعد 15:00)` };
+  }
+  if (!afDate) return { ok: false, reason: 'مفيش LAST_TRADE_DATE من أراب فاينانس' };
+  if (afDate !== cairoDate) {
+    return { ok: false, reason: `LAST_TRADE_DATE من أراب فاينانس = ${afDate} ومش تاريخ جلسة النهاردة ${cairoDate}` };
+  }
+  return { ok: true, reason: '' };
+}
+
 export function normalizeAfRow(r) {
   const close = Number(r.CLOSE_PRICE);
   const prev = Number(r.PREVIOUS_CLOSE);

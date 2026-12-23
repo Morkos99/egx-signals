@@ -5,7 +5,7 @@
 // TradingView stays out: its EGX prices are pre-auction (owner's rule, 11 Dec 2026).
 import fs from 'fs';
 import { execFileSync } from 'child_process';
-import { normalizeAfRow } from './day_row.mjs';
+import { normalizeAfRow, cairoDateTime, latestTradeDate, closingSessionStatus } from './day_row.mjs';
 
 const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
 const UNIV = WORK + '/egx-instinct/prices-eaa362b7.csv';
@@ -74,7 +74,8 @@ for (const r of egxRows) {
     lastTrade: r.lastPrice ?? null,
   });
 }
-const afDates = afRaw.map(r => String(r.LAST_TRADE_DATE || '').slice(0, 10)).filter(Boolean).sort();
+const afDates = afSnapRows.map(r => String(r.date || '').slice(0, 10)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+const afDate = latestTradeDate(afDates);
 const egxDates = egxRows.map(r => String(r.lastTradeDate || '').slice(0, 10)).filter(Boolean).sort();
 
 // 3) Sanity test on Arab Finance rows; Mubasher is the fallback for the ones that fail.
@@ -113,7 +114,10 @@ for (const t of probe) {
 const mubDate = mubDates.sort().pop() || null;
 const probed = probe.length, agree = mubAgree.length;
 const forcedDate = process.env.EGX_SESSION_DATE || null;
-const today = forcedDate || [officialDate, mubDate].filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
+const cairoNow = cairoDateTime();
+// تاريخ الجلسة لازم يكون تاريخ النهاردة في القاهرة؛ وبوابة الإغلاق تحت بتتأكد إن
+// LAST_TRADE_DATE من أراب فاينانس = التاريخ ده والساعة بعد 15:00 (المزاد خلص).
+const today = forcedDate || cairoNow.date;
 
 // بند 85: نحفظ لقطتين من المصدرين (الكون بس) بعد ما عرفنا تاريخ الجلسة، عشان crosscheck.py يقارنهم قبل أي دمج.
 // كل صف أراب فاينانس فيه تاريخه؛ crosscheck بيحسب المتداول النهاردة بس (تاريخه = تاريخ الجلسة).
@@ -143,8 +147,17 @@ if (!process.env.EGX_REFRESH && lastHave && today <= lastHave) {
   console.log(`SKIP: ${today} is not newer than ${lastHave} already loaded | af ${af.size} | official ${officialDate} | mubasher ${mubDate} | agree ${agree}/${probed}`);
   process.exit(0);
 }
+// بند إغلاق المزاد: ممنوع نكتب/ننشر جلسة النهاردة قبل ما آخر LAST_TRADE_DATE من أراب فاينانس
+// يساوي تاريخ النهاردة في القاهرة وبعد 15:00. لو مش متحقق نتخطى من غير نشر ونجرب في التشغيل اللي بعده.
+const closeStatus = closingSessionStatus({
+  cairoDate: cairoNow.date, cairoHM: cairoNow.hm, afDate, forcedDate,
+});
+if (!closeStatus.ok) {
+  console.log(`WAIT: ${closeStatus.reason} | af ${afDate || '—'} | official ${officialDate || '—'} | mubasher ${mubDate || '—'} | last ${lastHave || '—'}`);
+  process.exit(0);
+}
 if (probed && agree < Math.ceil(probed * 0.6)) console.log(`WARN: arab finance looks stale — agrees with Mubasher on only ${agree}/${probed} probes`);
-console.log(`session ${today}: official ${officialDate} | mubasher ${mubDate} | agree ${agree}/${probed}`);
+console.log(`session ${today}: official ${officialDate} | mubasher ${mubDate} | af ${afDate} | cairo ${cairoNow.date} ${cairoNow.time} | agree ${agree}/${probed}`);
 const rows = [];
 const disagree = [];
 for (const [t, a] of [...af].sort()) {

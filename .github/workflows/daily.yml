@@ -2,11 +2,13 @@ name: daily engine
 on:
   schedule:
     # GitHub cron بالـUTC، والقاهرة بتتغير بين الشتا (UTC+2) والصيف (UTC+3).
-    # فبنحط الـcron للاتنين، والحارس تحت بيتأكد إن ساعة القاهرة فعلاً 17:45 (أو إعادة 18:45/20:45).
-    #   17:45 القاهرة (الأساسي): 15:45 UTC شتا / 14:45 UTC صيف
-    #   18:45 القاهرة (إعادة):   16:45 UTC شتا / 15:45 UTC صيف
-    #   20:45 القاهرة (إعادة):   18:45 UTC شتا / 17:45 UTC صيف
-    # الشرط: الأسعار والإشارات لازم تتنشر قبل 21:00 القاهرة، والتنفيذ بإغلاق اليوم اللي بعده.
+    # فبنحط محاولات كفاية. الحارس تحت مبقاش بيرفض الوقت المتأخر: أي تشغيل بعد إغلاق السوق
+    # (بعد 15:00 القاهرة) بيشتغل طالما جلسة النهاردة لسه مش منشورة، حتى لو اتأخر بعد 21:00.
+    # وبيتخطى بس لو السوق لسه مفتوح (15:00 أو قبلها) أو الجلسة منشورة خلاص (منع التكرار).
+    #   17:45 القاهرة: 15:45 UTC شتا / 14:45 UTC صيف
+    #   18:45 القاهرة: 16:45 UTC شتا / 15:45 UTC صيف
+    #   20:45 القاهرة: 18:45 UTC شتا / 17:45 UTC صيف
+    # بوابة fetch_day نفسها بتتأكد إن LAST_TRADE_DATE من أراب فاينانس = تاريخ النهاردة وإن الأسعار CLOSE_PRICE.
     # التشغيل بعد الأول بيدخل على نفس البيانات: الدمج بيتجاهل المكرر، فمفيش صفوف زيادة.
     - cron: '45 14 * * 0-4'  # 17:45 القاهرة في الصيف
     - cron: '45 15 * * 0-4'  # 17:45 القاهرة في الشتا / 18:45 في الصيف
@@ -42,51 +44,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: event guard - Cairo schedule (17:45 primary, retries 18:45/20:45)
+      - name: event guard - after market close and today's session unpublished
         id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          echo "now UTC:   $(date -u '+%F %H:%M')"
-          echo "now Cairo: $(TZ=Africa/Cairo date '+%F %H:%M %Z')"
-          echo "event: ${{ github.event_name }}"
-          # التشغيل اليدوي (workflow_dispatch/push) بيشتغل عادي من غير حارس الساعة.
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "${{ github.event_name }} - من غير فحص الساعة"
-            echo "go=yes" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          NOW_UTC=$(date -u +%H%M)
-          CAIRO_HM=$(TZ=Africa/Cairo date +%H%M)
-          CAIRO_DOW=$(TZ=Africa/Cairo date +%w)
-          echo "Cairo day: $CAIRO_DOW ($CAIRO_HM)"
-          # فحوص التشغيل المجدول بتوقيت القاهرة (عشان الصيف والشتا):
-          #   1) اليوم أحد–خميس (0–4).
-          #   2) الساعة 17:45 (الأساسي) أو 18:45 / 20:45 (إعادات) — بنسمح بتأخير بدء لحد 15 دقيقة.
-          #   3) النشر لازم يخلص قبل 21:00 القاهرة.
-          # لو أي فحص فشل: خروج من غير شغل، والسبب بالأرقام في اللوج وفي ملخص التشغيل.
-          WHY=""
-          if [ "$CAIRO_DOW" -gt 4 ]; then
-            WHY="اليوم $CAIRO_DOW في القاهرة ومش يوم جلسة (الأحد–الخميس)"
-          elif [ "$CAIRO_HM" -ge 2100 ]; then
-            WHY="الساعة $CAIRO_HM بالقاهرة ومش قبل 21:00"
-          else
-            SLOT=""
-            for S in 1745 1845 2045; do
-              MINS=$(( 10#$CAIRO_HM - 10#$S ))
-              if [ "$MINS" -ge 0 ] && [ "$MINS" -le 15 ]; then SLOT=$S; fi
-            done
-            if [ -z "$SLOT" ]; then
-              WHY="الساعة $CAIRO_HM بالقاهرة مش 17:45 ولا إعادة 18:45/20:45 — مش موعد تشغيل"
-            fi
-          fi
-          if [ -z "$WHY" ]; then
-            echo "go=yes" >> "$GITHUB_OUTPUT"
-            echo "SCHEDULE GO: $NOW_UTC UTC = $CAIRO_HM القاهرة (slot $SLOT)"
-          else
-            echo "go=no" >> "$GITHUB_OUTPUT"
-            echo "::notice::تخطي مقصود: $WHY"
-            echo '### تخطي مقصود' >> "$GITHUB_STEP_SUMMARY"
-            echo "تخطي: $WHY. مفيش حساب ومفيش نشر في التشغيل ده." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          python3 engine/daily_guard.py \
+            --event "$EVENT_NAME" \
+            --prices engine/egx-instinct/prices-eaa362b7.csv.gz \
+            --github-output "$GITHUB_OUTPUT" \
+            --summary "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v4
         if: steps.guard.outputs.go == 'yes'
@@ -116,6 +83,7 @@ jobs:
           python3 -m playwright install --with-deps chromium
 
       - name: daily pipeline
+        id: pipeline
         if: steps.guard.outputs.go == 'yes'
         env:
           TZ: Africa/Cairo
@@ -123,7 +91,18 @@ jobs:
         run: |
           if [ "$RAW_FORCE" = "yes" ]; then export EGX_FORCE=1; else export EGX_FORCE=0; fi
           echo "EGX_FORCE=[$EGX_FORCE]"
+          set +e
           sh engine/run_daily.sh
+          DAILY_RC=$?
+          set -e
+          if [ "$DAILY_RC" = "42" ]; then
+            echo 'wait=yes' >> "$GITHUB_OUTPUT"
+            echo 'WAIT_SKIP: استنى إغلاق المزاد/تاريخ الجلسة — مفيش نشر في التشغيل ده'
+            exit 0
+          fi
+          if [ "$DAILY_RC" -ne 0 ]; then
+            exit "$DAILY_RC"
+          fi
           if [ "$EGX_FORCE" = "1" ]; then
             if [ ! -f engine/egx-instinct/report/trades_all.json ]; then
               echo 'NO RECOMPUTE: report/trades_all.json مش موجود - المحرك خرج قبل الحسابات'
@@ -137,11 +116,11 @@ jobs:
       # أي فشل في daily pipeline (ومنها CROSSCHECK FAIL) لازم يوقف كل الخطوات اللي بعدها:
       # مفيش تحقق ولا commit ولا push ولا نشر. success() مكتوبة بالصراحة عشان الضمان يبان.
       - name: verify published data
-        if: success() && steps.guard.outputs.go == 'yes'
+        if: success() && steps.guard.outputs.go == 'yes' && steps.pipeline.outputs.wait != 'yes'
         run: python3 engine/verify_docs.py
 
       - name: publish = commit docs
-        if: success() && steps.guard.outputs.go == 'yes'
+        if: success() && steps.guard.outputs.go == 'yes' && steps.pipeline.outputs.wait != 'yes'
         run: |
           git config user.name 'Morkos99'
           git config user.email 'morkos.trading@gmail.com'
@@ -156,7 +135,7 @@ jobs:
 
       # بعد النشر: كل ملف منشور لازم يطابق اللي عندنا بايت ببايت، وإلا التشغيل يفشل.
       - name: verify published bytes
-        if: success() && steps.guard.outputs.go == 'yes'
+        if: success() && steps.guard.outputs.go == 'yes' && steps.pipeline.outputs.wait != 'yes'
         env:
           EGX_WORK: /mnt/archil/buffy/work
         run: python3 engine/verify_publish.py

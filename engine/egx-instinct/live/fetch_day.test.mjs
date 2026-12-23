@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeAfRow, pctChange } from './day_row.mjs';
+import { normalizeAfRow, pctChange, latestTradeDate, closingSessionStatus, cairoDateTime } from './day_row.mjs';
 
 const raw = (over = {}) => ({
   Reuters: 'TEST.CA',
@@ -55,4 +55,29 @@ test('no auction needs a traded session: zero volume is not flagged', () => {
 test('pctChange returns null when previous close is missing or zero', () => {
   assert.equal(pctChange(10, null), null);
   assert.equal(pctChange(10, 0), null);
+});
+
+test('latestTradeDate ignores stale rows and picks the newest session date', () => {
+  assert.equal(latestTradeDate(['2026-12-22', '2026-11-01', '', null, '2026-12-23']), '2026-12-23');
+  assert.equal(latestTradeDate([]), null);
+});
+
+test('closing gate: allows only after 15:00 Cairo when LAST_TRADE_DATE equals Cairo today', () => {
+  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: '2026-12-23' }).ok, true);
+  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1500', afDate: '2026-12-23' }).ok, false);
+  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: '2026-12-22' }).ok, false);
+  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: null }).ok, false);
+});
+
+test('closing gate: still allows late night after 21:00 Cairo', () => {
+  const st = closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '2300', afDate: '2026-12-23' });
+  assert.equal(st.ok, true);
+});
+
+test('cairoDateTime uses Africa/Cairo date and 24h time', () => {
+  // 2026-12-23 21:30 UTC = 2026-12-23 23:30 Cairo (UTC+2 in winter)
+  const c = cairoDateTime(new Date('2026-12-23T21:30:00Z'));
+  assert.equal(c.date, '2026-12-23');
+  assert.equal(c.hm, '2330');
+  assert.equal(c.time, '23:30');
 });

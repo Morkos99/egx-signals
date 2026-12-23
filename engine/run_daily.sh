@@ -37,6 +37,20 @@ while [ "$i" -le 3 ]; do
   OUT=$(cat "$TMPOUT" | tee /dev/stderr | tail -20)
   rm -f "$TMPOUT"
   echo "$OUT"
+  # WAIT: الجلسة لسه مقفلتش أو تاريخ آخر إغلاق مش النهاردة. نتخطى من غير crosscheck/نشر
+  # بكود 42 عشان daily.yml يعرف إن ده تخطي مؤقت مش فشل، والتشغيل الجاي يحاول تاني.
+  WAIT_MSG=$(printf '%s\n' "$OUT" | sed -n 's/^WAIT: //p' | head -1)
+  if [ "$RC" -eq 0 ] && [ -n "$WAIT_MSG" ]; then
+    echo "WAIT_SKIP: الجلسة لسه مش جاهزة — مفيش أسعار ناقصة هتتنشر؛ التشغيل الجاي هيحاول تاني"
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+      {
+        echo '### تخطي مؤقت — استنى إغلاق المزاد'
+        echo "$WAIT_MSG"
+        echo 'مفيش أسعار ناقصة اتنشرت في التشغيل ده. التشغيل الجاي هيحاول تاني.'
+      } >> "$GITHUB_STEP_SUMMARY"
+    fi
+    exit 42
+  fi
   if [ "$RC" -eq 0 ]; then
     if CC=$(python3 "$R/engine/crosscheck.py" "$E/live/sources/arabfinance.json" "$E/live/sources/egx_official.json" "$R/engine/crosscheck_report.txt" 2>&1); then
       printf '%s\n' "$CC"
