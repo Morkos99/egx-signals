@@ -19,6 +19,7 @@ import fs from 'fs';
 import path from 'path';
 import { loadBarsCached } from './data_cache.mjs';
 import { prepStock, SLIP, START } from './lib.mjs';
+import { loadConfirmedActions, loadListedShares, buildRightsWindows, isRightsBlocked, buildDividendEvents } from './corporate_actions.mjs';
 
 const DIR = import.meta.dirname;
 export const LIQUIDITY_FLOOR = 250000;
@@ -201,6 +202,11 @@ export function classicExitBars(st, rule) {
 
 export function tradesFor(ctx, { keys, exitKeys = null, rule = 'all', variant = 1, sigExit = false, limitUp = 0.195, deferLockedExit = true, kExit = null, holdBars = null, trailIdx = 4, minHold = 5, maxHold = 60, trailPct = 0.25, closeTrail = false, classic = null, allowLastEntry = false }) {
   const S = keys.map(k => getState(ctx, k));
+  // بند 12: يوم استحقاق التوزيع النقدي نقارن بإغلاق أمس ناقص التوزيع (مش بنوقف البيع).
+  const divCash = new Map();
+  for (const a of loadConfirmedActions(process.env.EGX_CORP_ACTIONS || undefined)) {
+    if (a.type === 'cash_dividend' && Number(a.cash_per_share) > 0) divCash.set(a.ticker + '|' + a.ex_date, Number(a.cash_per_share));
+  }
   const X = exitKeys ? exitKeys.map(k => getState(ctx, k)) : null;
   const out = [];
   for (let si = 0; si < ctx.stocks.length; si++) {
@@ -244,7 +250,9 @@ export function tradesFor(ctx, { keys, exitKeys = null, rule = 'all', variant = 
       const cur = allAt(ii);
       if (cur === 1 && prev !== 1) {
         const e = ii + 1;
-        const upMove = st.bars[e][4] / st.bars[e - 1][4] - 1;
+        const cash = divCash.get(st.t + '|' + st.bars[e][0]) || 0;
+        const prevRef = st.bars[e - 1][4] - cash;
+        const upMove = st.bars[e][4] / (prevRef > 0 ? prevRef : st.bars[e - 1][4]) - 1;
         if (!bad[e] && !(limitUp > 0 && upMove >= limitUp)) {
           let x = -1, open = false, xSig = null, xTrail = null;   // xSig/xTrail: diagnostics only, x is unchanged
           if (sigExit) { const a = nxB ? nxB[e] : -1; if (a < 0 || a + 1 >= n) { x = n - 1; open = true; } else x = a + 1; }
@@ -511,7 +519,7 @@ export function simulate(ctx, trades, opts = {}) {
   const eq = new Float64Array(G), inv = new Float64Array(G);
   let cash = SPEC.START;
   const open = [], closed = [];
-  const blocked = { slots: 0, cash: 0, dup: 0, same: 0, market: 0, univ: 0, total: 0, list: [] };
+  const blocked = { slots: 0, cash: 0, dup: 0, same: 0, market: 0, univ: 0, rights: 0, total: 0, list: [] };
   const maxPer = opts.maxPerTicker != null ? opts.maxPerTicker : (opts.onePerTicker ? 1 : 0);
   const openCount = new Map();
   const sizing = opts.sizing || null;
@@ -580,6 +588,19 @@ export function simulate(ctx, trades, opts = {}) {
   const liq = { entries: 0, constrained: 0, smaller: 0, sumRatioConstrained: 0, sumRatioAll: 0, blockedLiq: 0, sumSize0: 0, sumSize: 0 };
   const atrAll = sizing === 'atr' ? ensureAtr(ctx) : null;
   const invVolAll = sizing === 'invvol' ? ensureVol(ctx, 60) : null;
+  // بند 12: إجراءات الشركات المؤكدة فقط. غياب الملف/الخطأ = مفيش تعديل (زي السلوك القديم).
+  const corpActions = opts.corporateActions || loadConfirmedActions(opts.corporateActionsPath || process.env.EGX_CORP_ACTIONS || undefined);
+  const rightsWins = buildRightsWindows(corpActions, cal, opts.listedShares || loadListedShares());
+  const divEvents = buildDividendEvents(corpActions);
+  const divExByDay = new Map();
+  for (const e of divEvents) {
+    const exIdx = cal.indexOf(e.exDate);
+    let payIdx = cal.indexOf(e.paymentDate);
+    if (exIdx >= 0 && payIdx < 0) { payIdx = cal.findIndex(d => d >= e.paymentDate); }
+    if (exIdx < 0 || payIdx < 0) continue;
+    if (!divExByDay.has(exIdx)) divExByDay.set(exIdx, []);
+    divExByDay.get(exIdx).push({ ...e, payIdx });
+  }
   const g2i = sizing === 'atr' || sizing === 'invvol' ? ensureG2I(ctx) : null;
   const medAtr = new Float64Array(G).fill(NaN);
   const medVol = new Float64Array(G).fill(NaN);
@@ -611,8 +632,22 @@ export function simulate(ctx, trades, opts = {}) {
   // Sessions before it stay flat cash, so no entry, exit or mark before the start date.
   let gStart = 0;
   if (opts.fromDate) { const i = cal.findIndex(d => d >= opts.fromDate); gStart = i < 0 ? G : i; }
+  const divReceivables = new Map(); // payIdx -> total cash
   for (let g = 0; g < G; g++) {
     if (g < gStart) { eq[g] = cash; inv[g] = 0; continue; }
+    // استحقاق التوزيع النقدي: المراكز المفتوحة قبل بداية يوم الاستحقاق فقط، والكاش يوم الدفع.
+    const divEx = divExByDay.get(g);
+    if (divEx) {
+      for (const e of divEx) {
+        let qty = 0;
+        for (const p of open) if (p.ticker === e.ticker) qty += p.shares;
+        if (qty > 0) divReceivables.set(e.payIdx, (divReceivables.get(e.payIdx) || 0) + qty * e.cash);
+      }
+    }
+    if (divReceivables.has(g)) {
+      cash += divReceivables.get(g);
+      divReceivables.delete(g);
+    }
     if (brakeBelow && g > 0 && brakeBelow[g - 1] && !(opts.brake && opts.brake.entryOnly)) {
       const keepFrac = opts.brake.partial != null ? 1 - opts.brake.partial : 0;
       for (let i = open.length - 1; i >= 0; i--) {
@@ -659,6 +694,7 @@ export function simulate(ctx, trades, opts = {}) {
     if (list) for (const t of list) {
       const st = ctx.stocks[t.si];
       if (brakeBelow && brakeBelow[g]) { blocked.brake = (blocked.brake || 0) + 1; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'brake' }); t.blocked = 'brake'; continue; }
+      if (isRightsBlocked(rightsWins, st.t, cal[g])) { blocked.rights = (blocked.rights || 0) + 1; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'rights' }); t.blocked = 'rights'; continue; }
       if (eligSets) {
         const es = eligSets.get(cal[g]);
         if (!es || !es.has(st.t)) { blocked.univ++; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'univ' }); t.blocked = 'univ'; continue; }

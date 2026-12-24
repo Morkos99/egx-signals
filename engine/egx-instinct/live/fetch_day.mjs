@@ -54,6 +54,19 @@ try {
 // بند 85: نحفظ لقطة من المصدرين (الكون بس) عشان engine/crosscheck.py يقارنهم قبل أي دمج.
 // أراب فاينانس: CLOSE_PRICE و PREVIOUS_CLOSE بس. البورصة: closePrice و prevClose بس.
 // last trade بيتحفظ للمعلومة ومش بيتقارن ومينفعش يوقف التشغيل.
+// بند 12: لقطة LISTED_SHARES (لو الفيد بيرجعها) لمعرفة تاريخ إدراج أسهم الحقوق.
+const listedShares = new Map();
+for (const r of afRaw) {
+  const t = (r.Reuters || '').split('.')[0].trim().toUpperCase();
+  const n = Number(r.LISTED_SHARES ?? r.ListedShares ?? r.listed_shares ?? NaN);
+  if (t && universe.has(t) && Number.isFinite(n) && n > 0) listedShares.set(t, n);
+}
+for (const r of egxRows) {
+  const t = (r.reuters || '').split('.')[0].trim().toUpperCase();
+  const n = Number(r.listedShares ?? r.listed_shares ?? r.LISTED_SHARES ?? NaN);
+  if (t && universe.has(t) && Number.isFinite(n) && n > 0 && !listedShares.has(t)) listedShares.set(t, n);
+}
+
 const afSnapRows = [];
 for (const r of afRaw) {
   const t = (r.Reuters || '').split('.')[0].trim().toUpperCase();
@@ -177,6 +190,26 @@ for (const [t, a] of [...af].sort()) {
   }
   rows.push([today, t, a.open, a.high, a.low, a.close, a.vol ?? '', a.val ?? '', src, status, o ? o.close : '', a.prev ?? '', a.changePct == null ? '' : a.changePct.toFixed(4), a.flags.join(';')].join(','));
 }
+// احفظ/زد صفوف LISTED_SHARES في ملف تاريخي بسيط للقراءة في الباكست (date,ticker,listed_shares).
+if (listedShares.size) {
+  try {
+    const LF = WORK + '/egx-instinct/listed_shares.csv';
+    let have = new Set();
+    if (fs.existsSync(LF)) {
+      for (const line of fs.readFileSync(LF, 'utf8').trim().split(/\r?\n/).slice(1)) {
+        const p = line.split(','); if (p[0] && p[1]) have.add(p[0] + '|' + p[1]);
+      }
+    } else {
+      fs.writeFileSync(LF, 'date,ticker,listed_shares\n');
+    }
+    const add = [];
+    for (const [t, n] of [...listedShares].sort()) {
+      if (!have.has(today + '|' + t)) add.push([today, t, n].join(','));
+    }
+    if (add.length) fs.appendFileSync(LF, add.join('\n') + '\n');
+  } catch (e) { console.error('listed shares snapshot failed:', e.message); }
+}
+
 const file = `${OUTDIR}/${today}.csv`;
 fs.writeFileSync(file, 'date,ticker,open,high,low,close,volume,value,source,status,official_close,prev_close,change_pct,flags\n' + rows.join('\n') + '\n');
 const flagged = rows.filter(r => r.includes('FLAG'));
