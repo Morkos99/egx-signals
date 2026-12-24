@@ -42,6 +42,7 @@ export const WHY = {
   liq: 'سيولة قليلة',
   liqfloor: 'سيولة أقل من 250 ألف (متوسط 60 جلسة)',
   brake: 'حماية التراجع',
+  rights: 'حقوق اكتتاب: ممنوع شراء لحد إدراج الأسهم الجديدة',
 };
 
 // Mark repaired / zero-volume bars, exactly as every live script did before.

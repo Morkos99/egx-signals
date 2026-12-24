@@ -89,17 +89,40 @@ if [ -z "$NEWFILE" ]; then
   fi
 fi
 
+# بند 12: تحديث إجراءات الشركات من الإفصاحات الرسمية قبل الدمج.
+# أي فشل في القراءة/الشبكة لا يوقف التشغيل اليومي؛ نكمل بملف الإجراءات القديم.
+if [ -n "$NEWFILE" ] || [ -n "$MANUAL" ]; then
+  python3 "$R/engine/corporate_actions.py" update \
+    --store "$R/engine/corporate_actions.json" \
+    --prices "$E/prices-eaa362b7.csv" || echo "WARN: تحديث إجراءات الشركات فشل — نكمل بملف الإجراءات القديم"
+fi
+
+export EGX_CORP_ACTIONS="$R/engine/corporate_actions.json"
+
 if [ -n "$NEWFILE" ]; then
   # 2) ضم الجلسة للأسعار — مع حارس التقسيم وحقوق الاكتتاب
   python3 "$R/engine/merge_prices.py" "$NEWFILE" "$E/prices-eaa362b7.csv"
+  # 2.5) تطبيق الإجراءات المؤكدة على التاريخ والكاش (المبدئي لا يتطبق)
+  python3 "$R/engine/apply_corporate_actions.py" \
+    --store "$R/engine/corporate_actions.json" \
+    --prices "$E/prices-eaa362b7.csv" --cache-dir "$C"
   python3 "$R/engine/update_cache.py" "$E/prices-eaa362b7.csv"
   python3 "$R/engine/day_report.py" "$NEWFILE"
+  python3 "$R/engine/corporate_actions.py" report \
+    --store "$R/engine/corporate_actions.json" \
+    --prices "$E/prices-eaa362b7.csv" --session "$(awk -F, 'NR>1 && $1>m {m=$1} END{print m}' "$E/prices-eaa362b7.csv")" || true
 elif [ -n "$MANUAL" ]; then
   for f in $MANUAL; do
     echo "FALLBACK file: $f"
     python3 "$R/engine/merge_prices.py" "$f" "$E/prices-eaa362b7.csv"
   done
+  python3 "$R/engine/apply_corporate_actions.py" \
+    --store "$R/engine/corporate_actions.json" \
+    --prices "$E/prices-eaa362b7.csv" --cache-dir "$C"
   python3 "$R/engine/update_cache.py" "$E/prices-eaa362b7.csv"
+  python3 "$R/engine/corporate_actions.py" report \
+    --store "$R/engine/corporate_actions.json" \
+    --prices "$E/prices-eaa362b7.csv" || true
 elif [ "${EGX_FORCE:-0}" = "1" ]; then
   echo "FORCE: إعادة حساب على نفس البيانات من غير جلسة جديدة"
 elif [ "$DONE" = "1" ]; then

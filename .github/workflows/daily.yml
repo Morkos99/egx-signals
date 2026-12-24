@@ -124,8 +124,9 @@ jobs:
         run: |
           git config user.name 'Morkos99'
           git config user.email 'morkos.trading@gmail.com'
-          git add -A docs engine/last_run.json
+          git add -A docs engine/last_run.json engine/corporate_actions.json
           git add engine/egx-instinct/prices-eaa362b7.csv.gz engine/egx-instinct/elig3.csv.gz engine/egx-instinct/packtest/pk/src/combo/bars_cache.json engine/egx-instinct/packtest/pk/src/combo/bars_cache.bin engine/egx-instinct/live/close_no_auction.csv
+          if [ -f engine/egx-instinct/listed_shares.csv ]; then git add engine/egx-instinct/listed_shares.csv; fi
           if git diff --cached --quiet; then
             echo 'no change'
           else

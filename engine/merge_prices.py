@@ -14,16 +14,20 @@ import csv
 import os
 import sys
 
+from corporate_actions import load_confirmed_actions, action_for_day, adjusted_reference
+
 COLS = ['date', 'ticker', 'open', 'high', 'low', 'close', 'volume']
-FLAG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                         'egx-instinct', 'live', 'close_no_auction.csv')
+HERE = os.path.dirname(os.path.abspath(__file__))
+FLAG_FILE = os.path.join(HERE, 'egx-instinct', 'live', 'close_no_auction.csv')
+CA_FILE = os.environ.get('EGX_CORP_ACTIONS', os.path.join(HERE, 'corporate_actions.json'))
 
 
-def main():
-    if len(sys.argv) != 3:
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if len(argv) != 2:
         print('usage: merge_prices.py <snapshot.csv> <prices.csv>')
         return 2
-    snap_path, prices_path = sys.argv[1], sys.argv[2]
+    snap_path, prices_path = argv[0], argv[1]
 
     rows = list(csv.DictReader(open(prices_path, newline='')))
     have = {(r['ticker'], r['date']) for r in rows}
@@ -51,6 +55,9 @@ def main():
         i = bisect.bisect_left(dates, day)
         return hist[ticker][i - 1][1] if i > 0 else None
 
+    # بند 12: الإجراءات المؤكدة فقط بتفسر هبوط ما قبل تاريخ الاستحقاق؛ المبدئي لا يعفي من الحارس.
+    corp_actions = load_confirmed_actions(CA_FILE)
+    info_alerts = []
     snap = list(csv.DictReader(open(snap_path, newline='')))
     if snap:
         missing = [c for c in COLS if c not in snap[0]]
@@ -75,7 +82,21 @@ def main():
             continue
         bad = False
         pv = prev_close(t, d)
-        if pv and pv > 0 and abs(close / pv - 1) >= 0.35:
+        ca = action_for_day(corp_actions, t, d)
+        ref = adjusted_reference(pv, ca)
+        if pv and pv > 0 and ref and ref > 0:
+            move = close / ref - 1
+            # >20% unexplained drop is excluded; a confirmed documented action explains it.
+            if ca is None and (move <= -0.20 or move >= 0.35):
+                bad = True
+            open_px = float(r['open'])
+            gap = open_px / ref - 1
+            if abs(gap) >= 0.10:
+                info_alerts.append('INFO-OPEN-FAR: %s %s افتتاح %.4f vs مرجع %.4f (%+.1f%%)%s' % (
+                    d, t, open_px, ref, gap * 100, ' — إجراء موثق' if ca else ''))
+            if ca is None and move <= -0.20:
+                info_alerts.append('INFO-DROP20: %s %s هبوط %.1f%% بدون إجراء موثق — مستبعد' % (d, t, move * 100))
+        elif pv and pv > 0 and abs(close / pv - 1) >= 0.35:
             bad = True
         status = str(r.get('status', ''))
         if 'FLAG' in status:
@@ -117,11 +138,12 @@ def main():
     days = sorted({r['date'] for r in add})
     print('prices +%d rows for %s' % (len(add), ', '.join(days) if days else '—'))
     for d, names in skipped.items():
-        base = os.path.dirname(os.path.abspath(__file__))
-        p = os.path.join(base, 'egx-instinct', 'live', 'skipped_' + d + '.txt')
+        p = os.path.join(os.path.dirname(FLAG_FILE), 'skipped_' + d + '.txt')
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'w').write('\n'.join(sorted(names)))
         print('SPLIT-ALERT: excluded from %s: %s' % (d, ','.join(sorted(names))))
+    for line in info_alerts:
+        print(line)
     return 0
 
 
