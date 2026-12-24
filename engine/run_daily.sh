@@ -236,6 +236,9 @@ python3 "$R/engine/egx-instinct/pally_v4.py" >/dev/null
 python3 "$R/engine/egx-dashboard/merge_50.py" >/dev/null
 python3 "$R/engine/egx-dashboard/merge_51.py" >/dev/null
 
+# 4.65) تدقيق مستقل للمحفظة الورقية قبل النشر — أي مجموعة فيها تكرار أو فوق الحد أو كاش مش متسق توقف التشغيل
+python3 "$R/engine/audit_paper.py" >/dev/null
+
 # 4.7) بند 30ل — الـ29 مسار جديد (F01–F29) ونسخهم الأربعة، جنب الباقي من غير استبدال
 python3 "$R/engine/merge_np3.py"
 python3 "$R/engine/merge_np3_plus.py" >/dev/null

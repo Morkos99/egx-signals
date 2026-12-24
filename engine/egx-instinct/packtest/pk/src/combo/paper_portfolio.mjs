@@ -41,48 +41,56 @@ const benchRet = benchStart && benchLast ? (benchLast / benchStart - 1) * 100 : 
 const groups = [];
 for (const spec of groupSpecs()) {
   const tr = tradesFor(ctx, spec.trade);
-  const sim = simulate(ctx, tr, { ...spec.sim, fromDate: START });
+  // One paper account must never hold the same stock twice, and a full account must keep its
+  // slots. The engine option does both checks at entry, before any cash is spent.
+  const sim = simulate(ctx, tr, { ...spec.sim, fromDate: START, maxPerTicker: spec.sim.maxPerTicker != null ? spec.sim.maxPerTicker : 1 });
   const pos = [], closed = [], accepted = [], ignored = [];
   const enteredByDay = new Map(), exitedByDay = new Map();
   const states = spec.trade.keys.map(k => getState(ctx, k));
 
+  // Every entered trade, including those still open. sim.closed holds one record per entry.
   for (const t of sim.closed) {
-    if (t.entryG < gStart) continue;
+    if (t.entryG < gStart || t.partial) continue;
     const st = ctx.stocks[t.si];
     const entryPx = +t.entryPx.toFixed(4);
-    const cost = t.entryPx * t.shares;
-    const costAll = cost * (1 + FEE_PCT) + FEE_FLAT;
-    const sigBar = t.trade ? t.trade.e - 1 : -1;   // sim.closed carries the bar in .trade
+    const sigBar = t.trade ? t.trade.e - 1 : -1;
     const fired = sigBar >= 0 ? spec.trade.keys.filter((k, ki) => states[ki][t.si][sigBar] === 1) : [];
     accepted.push([t.entryDate, st.t, entryPx, fired]);
     if (!enteredByDay.has(t.entryDate)) enteredByDay.set(t.entryDate, []);
     enteredByDay.get(t.entryDate).push(st.t);
 
-    if (t.open) {
-      const cur = ctx.closeG[t.si][lastG];
-      pos.push({
-        ticker: st.t, entryDate: t.entryDate, entryPx, shares: t.shares,
-        cost: +costAll.toFixed(0),
-        lastPx: +cur.toFixed(4),
-        pnl: +(t.shares * cur - costAll).toFixed(0),
-        pct: +((cur / t.entryPx - 1) * 100).toFixed(2),
-        sessions: Math.max(0, t.exitG - t.entryG),
-        days: Math.max(0, daysBetween(t.entryDate, lastDay)),
-      });
-    } else {
-      const pnl = t.proceeds - costAll;
-      let reason = 'signal';
-      if (t.brake) reason = 'brake';
-      else if (t.xTrail != null) reason = (t.xSig != null && t.xSig <= t.xTrail) ? 'signal' : 'stop';
-      closed.push({
-        ticker: st.t, entryDate: t.entryDate, exitDate: t.closeDate,
-        entryPx, exitPx: +t.exitPx.toFixed(4), shares: t.shares,
-        pct: +t.pct.toFixed(2), pnl: +pnl.toFixed(0), reason,
-        sessions: Math.max(0, t.exitG - t.entryG),
-      });
-      if (!exitedByDay.has(t.closeDate)) exitedByDay.set(t.closeDate, []);
-      exitedByDay.get(t.closeDate).push(st.t);
-    }
+    if (t.open) continue;   // open positions are built from sim.openPositions below
+    const costAll = t.outlay * (1 + FEE_PCT) + FEE_FLAT;
+    const pnl = t.proceeds - costAll;
+    let reason = 'signal';
+    if (t.brake) reason = 'brake';
+    else if (t.xTrail != null) reason = (t.xSig != null && t.xSig <= t.xTrail) ? 'signal' : 'stop';
+    closed.push({
+      ticker: st.t, entryDate: t.entryDate, exitDate: t.closeDate,
+      entryPx, exitPx: +t.exitPx.toFixed(4), shares: t.shares,
+      pct: +t.pct.toFixed(2), pnl: +pnl.toFixed(0), reason,
+      sessions: Math.max(0, t.exitG - t.entryG),
+    });
+    if (!exitedByDay.has(t.closeDate)) exitedByDay.set(t.closeDate, []);
+    exitedByDay.get(t.closeDate).push(st.t);
+  }
+
+  // The real open list at the last close. Its market value must add up to sim.inv[lastG].
+  for (const p of sim.openPositions) {
+    if (p.entryG < gStart) continue;
+    const st = ctx.stocks[p.si];
+    const cur = ctx.closeG[p.si][lastG];
+    const costAll = p.outlay * (1 + FEE_PCT) + FEE_FLAT;
+    const value = p.shares * cur;
+    pos.push({
+      ticker: st.t, entryDate: p.entryDate, entryPx: +p.entryPx.toFixed(4), shares: p.shares,
+      cost: +costAll.toFixed(0), value: +value.toFixed(0),
+      lastPx: +cur.toFixed(4),
+      pnl: +(value - costAll).toFixed(0),
+      pct: +((cur / p.entryPx - 1) * 100).toFixed(2),
+      sessions: Math.max(0, lastG - p.entryG),
+      days: Math.max(0, daysBetween(p.entryDate, lastDay)),
+    });
   }
 
   for (const b of sim.blocked.list) {
