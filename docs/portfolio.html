@@ -68,6 +68,7 @@ function cls(v){return v>=0?'up':'down';}
 fetch('portfolio.json?v='+Date.now()).then(function(r){return r.json();}).then(function(p){P=p;draw();});
 
 function equityOf(g){
+  if(typeof g.equity==='number') return g.equity;
   if(g.pos&&g.pos.length) return g.pos.reduce(function(s,x){return s+(x.lastPx||x.entryPx)*x.shares;},g.cash);
   return g.cash;
 }
