@@ -29,7 +29,11 @@ export const LIQUIDITY_WINDOW = 250;
 
 // EGX legal price grid (owner's rule, 10 Dec 2026): 0.01 EGP at or above 2 EGP, 0.001 EGP below 2.
 // Every order price (entry and exit) is snapped to the grid; market values keep the raw close.
-export const TICK = (p) => { const s = p >= 2 ? 0.01 : 0.001; return Math.round(p / s) * s; };
+export const TICK = (p) => {
+  const s = p >= 2 ? 0.01 : 0.001;
+  // 1e-9 absorbs binary floating point just below a half tick (1.0005 / 0.001 = 1000.4999...).
+  return +(Math.floor(p / s + 0.5 + 1e-9) * s).toFixed(3);
+};
 export const SPEC = {
   START, SLIP, SLOTS: 10,
   WINDOW: [2017, 2026], TUNE: [2017, 2023], RANK: [2024, 2026],
@@ -516,7 +520,7 @@ export function simulate(ctx, trades, opts = {}) {
     if (RANK === 'alpha') list.sort((a, b) => (ctx.stocks[a.si].t < ctx.stocks[b.si].t ? -1 : ctx.stocks[a.si].t > ctx.stocks[b.si].t ? 1 : 0));
     else list.sort((a, b) => { const d = scoreOf(b) - scoreOf(a); if (d !== 0 && Number.isFinite(d)) return d; return (ctx.stocks[a.si].t < ctx.stocks[b.si].t ? -1 : 1); });
   }
-  const eq = new Float64Array(G), inv = new Float64Array(G);
+  const eq = new Float64Array(G), inv = new Float64Array(G), openCounts = new Uint16Array(G);
   let cash = SPEC.START;
   const open = [], closed = [];
   const blocked = { slots: 0, cash: 0, dup: 0, same: 0, market: 0, univ: 0, rights: 0, total: 0, list: [] };
@@ -682,7 +686,10 @@ export function simulate(ctx, trades, opts = {}) {
     }
     for (let i = open.length - 1; i >= 0; i--) {
       const p = open[i];
-      if (p.exitG === g) {
+      // An open position whose exit bar is the last calendar bar is not sold before the
+      // last bar's entries: it is still held and must keep its slot. The final loop below
+      // records it as open at the same mark, so backtest equity and trade statistics do not move.
+      if (p.exitG === g && !(p.open && g === G - 1)) {
         const proceeds = p.shares * p.exitPx - fee(p.shares * p.exitPx);
         cash += proceeds;
         closed.push({ ...p, proceeds, pct: (p.exitPx / p.entryPx - 1) * 100, closeDate: cal[g], closeYear: +cal[g].slice(0, 4) });
@@ -772,12 +779,17 @@ export function simulate(ctx, trades, opts = {}) {
     }
     eq[g] = cash + markTo(g);
     inv[g] = eq[g] - cash;
+    openCounts[g] = open.length;
   }
   for (const p of open) {
     const proceeds = p.shares * p.exitPx - fee(p.shares * p.exitPx);
     closed.push({ ...p, proceeds, pct: (p.exitPx / p.entryPx - 1) * 100, closeDate: cal[G - 1], closeYear: +cal[G - 1].slice(0, 4), open: true });
   }
-  return { eq, inv, closed, blocked, cal, G, capG, liq };
+  return {
+    eq, inv, closed, blocked, cal, G, capG, liq, openCounts,
+    openPositions: open.map(p => ({ ...p })),
+    maxOpen: openCounts.reduce((m, v) => Math.max(m, v), 0),
+  };
 }
 
 function yearMarks(cal) {
