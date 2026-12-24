@@ -104,19 +104,23 @@ def main():
                 err.append('portfolio.json: مجموعات زيادة: %s' % ', '.join(pextra))
             if 'G51' in pnames:
                 err.append('portfolio.json: G51 مش المفروض يدخل التجربة الورقية')
-            # 5) الإشارات المقبولة في آخر جلسة لازم تطابق إشارات اللايف (نفس السعر)
+            # 5) الإشارات المقبولة في آخر جلسة لازم تكون موجودة في إشارات اللايف من نفس التشغيل،
+            #    والسعر يطابق لما اللايف كاتبها دخول. اللايف بيحسب حساب الباك تست من 2017،
+            #    والورقي بيحسب حساب بيبدأ 13/12 بـ100 ألف، فسهم ممكن يبقى دخول في الورقي
+            #    ومرفوض في اللايف بسبب مشترك (slot/cash/liqfloor). المهم إن الإشارة نفسها
+            #    ظاهرة على الصفحة بنفس اليوم، ومش إن قرار الحسابين واحد.
             sig = json.load(open(os.path.join(D, 'live', 'signals.json'), encoding='utf-8'))
             for g in p.get('groups', []):
-                live = {(s[1], s[0]): s[4] for s in sig.get(g['n'], {}).get('sig', []) if s[2] == 1}
+                rows = {(s[1], s[0]): s for s in sig.get(g['n'], {}).get('sig', [])}
                 for a in g.get('accepted', []):
                     date, ticker, px = a[0], a[1], a[2]
                     if date != sess:
                         continue
-                    lpx = live.get((ticker, date))
-                    if lpx is None:
+                    row = rows.get((ticker, date))
+                    if row is None:
                         err.append('%s: %s مقبول في %s ومش موجود في إشارات اللايف' % (g['n'], ticker, date))
-                    elif abs(float(lpx) - float(px)) > 1e-9:
-                        err.append('%s: %s سعر الورقي %s وسعر اللايف %s' % (g['n'], ticker, px, lpx))
+                    elif row[2] == 1 and row[4] is not None and abs(float(row[4]) - float(px)) > 1e-9:
+                        err.append('%s: %s سعر الورقي %s وسعر اللايف %s' % (g['n'], ticker, px, row[4]))
 
     if err:
         print('VERIFY FAILED (%d):' % len(err))
