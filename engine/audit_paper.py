@@ -23,6 +23,8 @@ DEFAULT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 
 def slots_of(name):
+    if name == 'G50':
+        return 30
     if name == 'G49' or 'ترتيب' in name:
         return 12
     return 10

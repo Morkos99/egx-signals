@@ -3,7 +3,7 @@
   "description": "Pally v4 monthly momentum strategy on EGX engine data. Signal at the last session of the month, execution at the close of the first session of the next month.",
   "dates": {
     "start": "2017-01-02",
-    "end": "2026-12-17",
+    "end": "latest",
     "start_signal_month": "2016-12",
     "paper_start": "2026-12-13"
   },

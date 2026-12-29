@@ -24,7 +24,7 @@ DOCS = os.path.join(ROOT, 'docs')
 CFG_PATH = os.path.join(E, 'pally_v4_config.json')
 CFG = json.load(open(CFG_PATH, encoding='utf-8'))
 START = CFG['dates']['start']
-END = CFG['dates']['end']
+END = CFG['dates'].get('end') or 'latest'
 PAPER_START = CFG['dates']['paper_start']
 START_SIGNAL = CFG['dates']['start_signal_month']
 CAPITAL = 100000.0
@@ -53,6 +53,9 @@ with opener(p, 'rt', encoding='utf-8-sig', newline='') as fh:
                 rows.append((r['date'], r['ticker'], r['open'], r['high'], r['low'], c, v))
         except (ValueError, KeyError):
             continue
+
+if END == 'latest':
+    END = max(r[0] for r in rows)
 
 ADJ_LIMIT = 0.30
 
@@ -809,7 +812,15 @@ live_50 = {'G50': {'n': 'G50', 'why': {'monthly': 'مراجعة شهرية'},
                    'sig': sig, 'eq': eq_live}}
 
 # G50 paper group from PAPER_START (100,000 cash until the next monthly rebalance)
-paper_sim = simulate(g50_signals, WATCH, 'ours', PAPER_START, END, track_episodes=True)
+# Seed the paper account with the monthly signal already in force on the launch
+# session: a monthly strategy launched mid-cycle must hold the current target
+# portfolio instead of sitting in cash until the next month-end rebalance.
+paper_signals = dict(g50_signals)
+prior = [k for k in sorted(paper_signals) if k <= PAPER_START]
+if prior:
+    paper_signals[PAPER_START] = dict(paper_signals[prior[-1]])
+    paper_signals[PAPER_START]['seed'] = True
+paper_sim = simulate(paper_signals, WATCH, 'ours', PAPER_START, END, track_episodes=True)
 paper_daily = paper_sim['daily']
 last_day = paper_daily[-1]['date']
 pos = []
@@ -844,11 +855,15 @@ for e in paper_sim['episodes']:
         continue
     exited_by_day[e['exitDate']].append(e['ticker'])
 # entries that happened during paper period: reconstruct from episode entryDate (only if >= paper start)
+seen_accepted = set()
 for e in paper_sim['episodes']:
     if e['entryDate'] >= PAPER_START:
         entered_by_day[e['entryDate']].append(e['ticker'])
-        if e['entryDate'] == last_day:
+        key = (e['entryDate'], e['ticker'])
+        if key not in seen_accepted:
+            seen_accepted.add(key)
             accepted.append([e['entryDate'], e['ticker'], round(e['entryPx'], 4), []])
+accepted.sort(key=lambda x: (x[0], x[1]))
 eq_p = []
 log_p = []
 for x in paper_daily:
