@@ -1,6 +1,38 @@
 {
   "schema": 1,
-  "updated_at": null,
-  "actions": [],
+  "updated_at": "2026-12-31T23:21:19+00:00",
+  "actions": [
+    {
+      "id": "ELEC|rights|2026-12-30",
+      "ticker": "ELEC",
+      "type": "rights",
+      "ex_date": "2026-12-30",
+      "payment_date": null,
+      "factor": 0.568322,
+      "cash_per_share": null,
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299629",
+          "source_id": "https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299629",
+          "disclosure_id": "299629",
+          "title": "الكابلات الكهربائية المصرية (ELEC.CA) - حق اكتتاب"
+        },
+        {
+          "url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=299629",
+          "source_id": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=299629",
+          "disclosure_id": "299629",
+          "title": "Electro Cable Egypt (ELEC.CA) - Right Issue"
+        }
+      ],
+      "disclosure_ids": [
+        "299629"
+      ],
+      "raw_terms": "الكابلات الكهربائية المصرية (ELEC.CA) - حق اكتتاب",
+      "created_at": "2026-12-31T23:21:04+00:00",
+      "updated_at": "2026-12-31T23:21:04+00:00",
+      "confirmed_at": "2026-12-31T23:21:04+00:00"
+    }
+  ],
   "seen": []
 }
