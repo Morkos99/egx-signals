@@ -73,6 +73,49 @@ def check_data_and_summary():
         for r in yg.get('years', []):
             if r.get('dd') is None or r['dd'] < 0:
                 bad('yearly.json %s %s dd=%r' % (yg['n'], r.get('y'), r.get('dd')))
+
+    # بند 142: كل مجموعة في data.json لها صف في yearly.json، ومجموع سنواتها يطابق العائد الكلي.
+    yearly_by = {x['n']: x for x in yearly}
+    curve_years = {n: sorted({d[:4] for d, _ in pts}) for n, pts in curves.items()}
+    year_first, year_last = {}, {}
+    for pts in curves.values():
+        for d, _ in pts:
+            y = d[:4]
+            if y not in year_first or d < year_first[y]:
+                year_first[y] = d
+            if y not in year_last or d > year_last[y]:
+                year_last[y] = d
+    for g in data['g']:
+        n = g['n']
+        yg = yearly_by.get(n)
+        if not yg or not yg.get('years'):
+            bad('yearly.json missing group %s' % n)
+            continue
+        got = [str(r.get('y')) for r in yg['years']]
+        if got != curve_years.get(n):
+            bad('yearly.json %s years %r != curve years %r' % (n, got, curve_years.get(n)))
+        comp = 1.0
+        for r in yg['years']:
+            if not isinstance(r.get('ret'), (int, float)):
+                bad('yearly.json %s %s ret missing' % (n, r.get('y')))
+                comp = None
+                break
+            comp *= 1 + r['ret'] / 100.0
+        if comp is not None:
+            total = (comp - 1) * 100
+            cum = g['p']['2017-2026']['cum']
+            if abs(total - cum) > max(1.0, abs(cum) * 0.005):
+                bad('yearly.json %s compounded years %.2f != data cum %.2f' % (n, total, cum))
+        first = yg['years'][0]
+        if n in curves:
+            fd = curves[n][0][0]
+            fy = fd[:4]
+            if year_first.get(fy) and fd > year_first[fy] and not first.get('partial'):
+                bad('yearly.json %s first year %s must be marked partial' % (n, fy))
+            ld = curves[n][-1][0]
+            ly = ld[:4]
+            if year_last.get(ly) and ld < year_last[ly] and not yg['years'][-1].get('partial'):
+                bad('yearly.json %s last year %s must be marked partial' % (n, ly))
     for src in ('engine/np3/data.json', 'engine/np3/summary.json'):
         obj = json.load(open(os.path.join(ROOT, src), encoding='utf-8'))
         items = obj.get('g', []) if isinstance(obj, dict) and 'g' in obj else list(obj.values())
@@ -174,6 +217,12 @@ def check_site_sources():
         bad('signals.html group list must come from live/signals.json')
     if 'x[0]===lastEq' not in sig:
         bad('signals.html last-session count must use the last eq session')
+
+    cmp_html = open(os.path.join(D, 'compare.html'), encoding='utf-8').read()
+    if 'YEARLY.forEach' not in cmp_html or 'var years={}' not in cmp_html:
+        bad('compare.html year table must build from the full yearly.json')
+    if 'Y.map(function(g)' not in idx:
+        bad('index.html yearly selector must list every group in yearly.json')
 
     live = open(os.path.join(D, 'live.html'), encoding='utf-8').read()
     if 'egx100.json' not in live or 'idxYearReturns' not in live:
