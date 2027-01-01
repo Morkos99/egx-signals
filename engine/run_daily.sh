@@ -260,7 +260,14 @@ python3 "$R/engine/egx-dashboard/merge_50.py" >/dev/null
 python3 "$R/engine/egx-dashboard/merge_51.py" >/dev/null
 
 # 4.65) تدقيق مستقل للمحفظة الورقية قبل النشر — أي مجموعة فيها تكرار أو فوق الحد أو كاش مش متسق توقف التشغيل
-python3 "$R/engine/audit_paper.py" >/dev/null
+# المخرج لازم يظهر في اللوج دايمًا عشان سبب الفشل يبان.
+if AUDIT_OUT=$(python3 "$R/engine/audit_paper.py" 2>&1); then
+  printf '%s\n' "$AUDIT_OUT"
+else
+  printf '%s\n' "$AUDIT_OUT"
+  echo "AUDIT FAIL: audit_paper.py لقى مشاكل — التشغيل وقف قبل النشر"
+  exit 1
+fi
 
 # 4.7) بند 30ل — الـ29 مسار جديد (F01–F29) ونسخهم الأربعة، جنب الباقي من غير استبدال
 python3 "$R/engine/merge_np3.py"

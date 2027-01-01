@@ -46,6 +46,10 @@ for (const spec of groupSpecs()) {
   const sim = simulate(ctx, tr, { ...spec.sim, fromDate: START, maxPerTicker: spec.sim.maxPerTicker != null ? spec.sim.maxPerTicker : 1 });
   const pos = [], closed = [], accepted = [], ignored = [];
   const enteredByDay = new Map(), exitedByDay = new Map();
+  // A trade with open:true is still held only if it is in sim.openPositions. A stock whose
+  // own last bar is before the calendar's last session can be closed early and still carry
+  // open:true; that one must be listed in closed, not skipped.
+  const stillOpen = new Set(sim.openPositions.map(p => p.si + '|' + p.entryG));
   const states = spec.trade.keys.map(k => getState(ctx, k));
 
   // Every entered trade, including those still open. sim.closed holds one record per entry.
@@ -59,7 +63,7 @@ for (const spec of groupSpecs()) {
     if (!enteredByDay.has(t.entryDate)) enteredByDay.set(t.entryDate, []);
     enteredByDay.get(t.entryDate).push(st.t);
 
-    if (t.open) continue;   // open positions are built from sim.openPositions below
+    if (t.open && stillOpen.has(t.si + '|' + t.entryG)) continue;   // open positions are built from sim.openPositions below
     const costAll = t.outlay * (1 + FEE_PCT) + FEE_FLAT;
     const pnl = t.proceeds - costAll;
     let reason = 'signal';
