@@ -6,8 +6,10 @@
 //                      max 10 open positions, size = equity/10 at entry, cash check enforced,
 //                      a signal that finds no slot or no cash is BLOCKED and counted, never queued.
 //                      signals in bar order, ties alphabetical by ticker, exits before entries.
-//   entry/exit (3):    entry at the close of the bar after the signal, close*(1+0.005);
-//                      exit at the close, close*(1-0.005); zero fees; no leverage.
+//   entry/exit (3):    signal is read on the close of bar i; entry is executed on the close of the NEXT
+//                      session (bar i+1) at close*(1+0.005), snapped to the tick grid. Exit is also
+//                      executed at the close of the session after its signal/stop bar, close*(1-0.005).
+//                      No price from the signal session or earlier is used for the fill.
 //   MTM (4.5):         equity(d) = cash + sum(shares * close(d)) every day.
 //   returns (4.7):     cumulative = last/100000-1; a year's return = (closing-opening)/opening.
 //   drawdown (4.8):    from the running peak of the continuous daily MTM curve; daysUnderPeak in calendar days.
@@ -632,8 +634,9 @@ export function simulate(ctx, trades, opts = {}) {
     medAtr[g] = v; return v;
   };
   const markTo = g => { let v = 0; for (const p of open) v += p.shares * closeG[p.si][g]; return v; };
-  // fromDate: start a fresh account on that session (live/paper starts 2026-12-13 with 100,000 cash).
-  // Sessions before it stay flat cash, so no entry, exit or mark before the start date.
+  // fromDate: start a fresh account on the first session on or after that date (live/paper reads it from
+  // docs/portfolio.json). Sessions before it stay flat cash, and an entry whose signal bar is before the
+  // start session is ignored, so the first day is flat 100,000 cash with no old positions.
   let gStart = 0;
   if (opts.fromDate) { const i = cal.findIndex(d => d >= opts.fromDate); gStart = i < 0 ? G : i; }
   const divReceivables = new Map(); // payIdx -> total cash
@@ -656,7 +659,7 @@ export function simulate(ctx, trades, opts = {}) {
       const keepFrac = opts.brake.partial != null ? 1 - opts.brake.partial : 0;
       for (let i = open.length - 1; i >= 0; i--) {
         const p = open[i];
-        const px = closeG[p.si][g] * (1 - SPEC.SLIP);
+        const px = opts.tick === false ? closeG[p.si][g] * (1 - SPEC.SLIP) : TICK(closeG[p.si][g] * (1 - SPEC.SLIP));
         const sellShares = keepFrac > 0 ? p.shares * (1 - keepFrac) : p.shares;
         const proceeds = sellShares * px - fee(sellShares * px);
         cash += proceeds;
@@ -700,6 +703,8 @@ export function simulate(ctx, trades, opts = {}) {
     const list = byEntry.get(g);
     if (list) for (const t of list) {
       const st = ctx.stocks[t.si];
+      // A fresh account (fromDate) never opens a trade whose signal was generated before its first session.
+      if (gStart > 0 && (t.e <= 0 || gIdx[t.si][t.e - 1] < gStart)) continue;
       if (brakeBelow && brakeBelow[g]) { blocked.brake = (blocked.brake || 0) + 1; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'brake' }); t.blocked = 'brake'; continue; }
       if (isRightsBlocked(rightsWins, st.t, cal[g])) { blocked.rights = (blocked.rights || 0) + 1; blocked.total++; blocked.list.push({ ticker: st.t, date: cal[g], why: 'rights' }); t.blocked = 'rights'; continue; }
       if (eligSets) {

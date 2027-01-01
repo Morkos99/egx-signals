@@ -1,16 +1,27 @@
-// paper_portfolio.mjs — the live paper account for all 48 published groups.
-// Starts on 2026-12-13 with 100,000 EGP cash per group and buys real positions on that session,
-// using the SAME rules, the same universe and the same money model as the live signal sheet:
-// 0.18% + 2 EGP per order, 0.5% slippage, whole shares, 10 slots, tick grid, 250,000 EGP liquidity floor
-// on the last 60 sessions (window 60, owner 14 Dec 2026).
+// paper_portfolio.mjs — the live paper account for all published groups.
+// The start session and start cash are read from docs/portfolio.json (its `start` is the first
+// session on or after that date in the price calendar). No start date is hardcoded here.
+// Same rules, universe and money model as the live signal sheet:
+// signal read at the session close, fill at the NEXT session close with 0.5% slippage snapped to the
+// EGX tick grid, 0.18% + 2 EGP per order, whole shares, 10 slots, 250,000 EGP liquidity floor on the
+// last 60 sessions (window 60, owner 14 Dec 2026).
 // Writes docs/portfolio.json, the single file the portfolio page reads.
 import fs from 'fs';
 import { loadUniverse, tradesFor, simulate, getState } from './measure.mjs';
-import { groupSpecs, loadLiveUniverse, WHY, PAPER_START, CAPITAL, FEE_PCT, FEE_FLAT, LIQUIDITY_FLOOR_EGP, LIQUIDITY_WINDOW_SESSIONS } from './groups.mjs';
+import { groupSpecs, loadLiveUniverse, WHY, CAPITAL, FEE_PCT, FEE_FLAT, LIQUIDITY_FLOOR_EGP, LIQUIDITY_WINDOW_SESSIONS } from './groups.mjs';
 
 const WORK = process.env.EGX_WORK || '/mnt/archil/buffy/work';
 const DOCS = process.env.EGX_DOCS || (WORK + '/egx-dashboard/docs');
-const START = process.env.PAPER_START || PAPER_START;
+const outPath = `${DOCS}/portfolio.json`;
+
+let oldData = null;
+if (fs.existsSync(outPath)) {
+  try { oldData = JSON.parse(fs.readFileSync(outPath, 'utf8')); } catch { oldData = null; }
+}
+const oldG50 = oldData ? (oldData.groups || []).find(g => g.n === 'G50') || null : null;
+const START = process.env.PAPER_START || (oldData && oldData.start);
+if (!START) throw new Error('portfolio.json: start date is missing — the paper account cannot start without it');
+const CAP = (oldData && oldData.startCash) || CAPITAL;
 
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
@@ -19,16 +30,55 @@ const cal = ctx.cal;
 const G = ctx.G;
 const lastG = G - 1;
 const lastDay = cal[lastG];
+// START may be the cutoff date; the first real session on or after it is the account's first day.
 let gStart = cal.findIndex(d => d >= START);
-if (gStart < 0) gStart = 0;
-const startDay = cal[gStart];
+let startDay = gStart >= 0 ? cal[gStart] : START;
 
-// EGX100 level on one session (last close at or before that date)
+// EGX100 level: the backup series plus the latest published sessions in docs/egx100.json.
+function loadIndex() {
+  const map = new Map();
+  for (const [d, v] of ctx.egx) map.set(String(d), +v);
+  const ep = `${DOCS}/egx100.json`;
+  if (fs.existsSync(ep)) {
+    try { for (const [d, v] of JSON.parse(fs.readFileSync(ep, 'utf8'))) map.set(String(d), +v); } catch {}
+  }
+  return [...map.entries()].filter(([, v]) => Number.isFinite(v)).sort((a, b) => a[0] < b[0] ? -1 : 1);
+}
+const index = loadIndex();
 function indexLevel(day) {
   let v = null;
-  for (const r of ctx.egx) { if (r[0] > day) break; v = r[1]; }
+  for (const r of index) { if (r[0] > day) break; v = r[1]; }
   return v;
 }
+
+const rules = {
+  capital: CAP, feePct: FEE_PCT, feeFlat: FEE_FLAT, slippagePct: 0.5,
+  tickAbove2: 0.01, tickBelow2: 0.001,
+  execution: 'signal at the session close; buy/sell at the next session close with slippage, snapped to tick',
+  slots: 10, liquidityFloorEgp: LIQUIDITY_FLOOR_EGP, liquidityWindowSessions: LIQUIDITY_WINDOW_SESSIONS,
+  universe: `كل الأسهم اللي عندها بيانات سعر — الاستبعاد الوحيد سيولة أقل من 250 ألف (متوسط ${LIQUIDITY_WINDOW_SESSIONS} جلسة)`,
+};
+
+// Before the first session of the new account (no price session on/after START yet):
+// write a flat, armed state with no old positions or trades.
+if (gStart < 0) {
+  const groups = groupSpecs().map(spec => ({
+    n: spec.name, arm: spec.arm, keys: spec.trade.keys,
+    cash: CAP, equity: CAP, ret: 0, pos: [], closed: [], accepted: [], ignored: [],
+    eq: [], log: [], vsBench: null, lastDay,
+  }));
+  if (oldG50) groups.push(oldG50);
+  const out = {
+    schema: 2, start: START, startCash: CAP, last_update: lastDay,
+    note: 'محفظة ورقية حية — لسه مبداتش: أول جلسة في الأسعار بعد تاريخ البداية هي أول يوم',
+    rules, bench: [], benchRet: 0, groups,
+  };
+  fs.mkdirSync(DOCS, { recursive: true });
+  fs.writeFileSync(outPath, JSON.stringify(out));
+  console.log(`portfolio armed: start ${START} — no price session yet (last session ${lastDay})`);
+  process.exit(0);
+}
+
 const benchStart = indexLevel(startDay);
 const bench = [];
 for (let g = gStart; g < G; g++) {
@@ -43,7 +93,7 @@ for (const spec of groupSpecs()) {
   const tr = tradesFor(ctx, spec.trade);
   // One paper account must never hold the same stock twice, and a full account must keep its
   // slots. The engine option does both checks at entry, before any cash is spent.
-  const sim = simulate(ctx, tr, { ...spec.sim, fromDate: START, maxPerTicker: spec.sim.maxPerTicker != null ? spec.sim.maxPerTicker : 1 });
+  const sim = simulate(ctx, tr, { ...spec.sim, fromDate: startDay, maxPerTicker: spec.sim.maxPerTicker != null ? spec.sim.maxPerTicker : 1 });
   const pos = [], closed = [], accepted = [], ignored = [];
   const enteredByDay = new Map(), exitedByDay = new Map();
   // A trade with open:true is still held only if it is in sim.openPositions. A stock whose
@@ -112,7 +162,7 @@ for (const spec of groupSpecs()) {
   }
   const equity = Math.round(sim.eq[lastG]);
   const cash = Math.round(sim.eq[lastG] - sim.inv[lastG]);
-  const ret = +((sim.eq[lastG] / CAPITAL - 1) * 100).toFixed(2);
+  const ret = +((sim.eq[lastG] / CAP - 1) * 100).toFixed(2);
 
   groups.push({
     n: spec.name, arm: spec.arm, keys: spec.trade.keys,
@@ -125,25 +175,16 @@ for (const spec of groupSpecs()) {
 
 // G50 is built by pally_v4.py and merge_50.py. Keep the published G50 object exactly as it is
 // when this script runs alone, so adding groups never drops or rewrites path 50.
-const outPath = `${DOCS}/portfolio.json`;
-let oldG50 = null;
-if (fs.existsSync(outPath)) {
-  try { oldG50 = (JSON.parse(fs.readFileSync(outPath, 'utf8')).groups || []).find(g => g.n === 'G50') || null; }
-  catch { oldG50 = null; }
-}
 if (oldG50) groups.push(oldG50);
 
 const out = {
   schema: 2,   // نسخة الملف: التشغيل بيعيد النشر لو النسخة المنشورة أقدم
-  start: startDay, startCash: CAPITAL, last_update: lastDay,
+  start: startDay, startCash: CAP, last_update: lastDay,
   note: 'محفظة ورقية حية — كل مجموعة بتشتري وتبيع بنفس قواعد المحرك',
-  rules: {
-    capital: CAPITAL, feePct: FEE_PCT, feeFlat: FEE_FLAT, slippagePct: 0.5,
-    slots: 10, liquidityFloorEgp: LIQUIDITY_FLOOR_EGP, liquidityWindowSessions: LIQUIDITY_WINDOW_SESSIONS,
-    universe: `كل الأسهم اللي عندها بيانات سعر — الاستبعاد الوحيد سيولة أقل من 250 ألف (متوسط ${LIQUIDITY_WINDOW_SESSIONS} جلسة)` ,
-  },
+  rules,
   bench, benchRet: benchRet == null ? null : +benchRet.toFixed(2),
   groups,
 };
+fs.mkdirSync(DOCS, { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(out));
-console.log('portfolio.json', fs.statSync(outPath).size, 'bytes | last session', lastDay);
+console.log('portfolio.json', fs.statSync(outPath).size, 'bytes | start', startDay, '| last session', lastDay);

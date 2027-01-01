@@ -34,6 +34,8 @@ def audit(path):
     p = json.load(open(path, encoding='utf-8'))
     start_cash = p.get('startCash') or 100000
     last_update = p.get('last_update')
+    # Armed but not started: the account start is after the last price session, so it must be flat.
+    armed = bool(p.get('start') and last_update and p['start'] > last_update)
     problems = []
     names = set()
 
@@ -52,6 +54,15 @@ def audit(path):
             bad(g, 'arm غير معروف: %r' % g.get('arm'))
         if n != 'G50' and not g.get('keys'):
             bad(g, 'keys فاضية')
+
+        if armed:
+            if any(g.get(k) for k in ('pos', 'closed', 'accepted', 'ignored', 'eq', 'log')):
+                bad(g, 'الحساب لسه مبداش وفيه بيانات قديمة')
+            if abs((g.get('cash') or 0) - start_cash) > 0.01 or abs((g.get('equity') or 0) - start_cash) > 0.01:
+                bad(g, 'الحساب لسه مبداش والكاش/حقوق الملكية مش %.0f' % start_cash)
+            if (g.get('ret') or 0) != 0:
+                bad(g, 'الحساب لسه مبداش والعائد مش صفر')
+            continue
 
         pos = g.get('pos') or []
         closed = g.get('closed') or []

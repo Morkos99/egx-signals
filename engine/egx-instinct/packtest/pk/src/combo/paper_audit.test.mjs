@@ -82,3 +82,34 @@ test('cash + market value equals equity on every session', () => {
   const mv = sim.openPositions.reduce((s, p) => s + p.shares * ctx.closeG[p.si][last], 0);
   assert.ok(Math.abs((sim.eq[last] - sim.inv[last]) + mv - sim.eq[last]) < 1e-6);
 });
+
+test('fresh account: first day is flat 100,000 and a pre-start signal is not traded', () => {
+  const ctx = makeCtx(2);
+  // trade 0: signal on bar 2 (before start bar 3), entry bar 3 -> must be skipped.
+  // trade 1: signal on bar 3 (first start session), entry bar 4 -> allowed.
+  const tr = [trade(0, 3, 5), trade(1, 4, 5)];
+  const sim = simulate(ctx, tr, { slots: 10, fixedSize: 10000, wholeShares: true, maxPerTicker: 1, fromDate: DATES[3], feePct: 0.0018, feeFlat: 2 });
+  assert.equal(sim.eq[3], 100000);
+  assert.equal(sim.openPositions.length, 1);
+  assert.equal(sim.openPositions[0].ticker, 'T01');
+  assert.equal(sim.openPositions[0].entryDate, DATES[4]);
+});
+
+test('entry price is the next session close plus slippage snapped to the tick grid', () => {
+  const ctx = makeCtx(1);
+  const tr = [trade(0, 2, 4)];
+  const sim = simulate(ctx, tr, { slots: 10, fixedSize: 10000, wholeShares: true, feePct: 0.0018, feeFlat: 2 });
+  const p = sim.closed[0];
+  assert.equal(p.entryPx, TICK(ctx.closeG[0][2] * 1.005));
+  assert.equal(p.exitPx, TICK(ctx.closeG[0][4] * 0.995));
+});
+
+test('a zero-volume session is marked bad, so buying or selling cannot use it', async () => {
+  const { markBad } = await import('./groups.mjs');
+  const ctx = makeCtx(1);
+  ctx.stocks[0].bars[2][5] = 0;
+  ctx.stocks[0].c = ctx.closeG[0];
+  markBad(ctx);
+  assert.equal(ctx.stocks[0].bad[2], 1);
+  assert.equal(ctx.stocks[0].bad[1], 0);
+});

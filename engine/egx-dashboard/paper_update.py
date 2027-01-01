@@ -31,7 +31,9 @@ def load_prices():
 def main():
     pfile = os.path.join(DOCS, 'portfolio.json')
     st = json.load(open(pfile))
-    start = st.get('start') or '2026-12-13'
+    start = st.get('start')
+    if not start:
+        raise SystemExit('portfolio.json: start date is missing')
     cap = st.get('startCash') or 100000
     px = load_prices()
     days = sorted(px)

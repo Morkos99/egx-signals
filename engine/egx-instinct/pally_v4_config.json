@@ -4,8 +4,7 @@
   "dates": {
     "start": "2017-01-02",
     "end": "latest",
-    "start_signal_month": "2016-12",
-    "paper_start": "2026-12-13"
+    "start_signal_month": "2016-12"
   },
   "universe": {
     "watchlist_file": "watchlist_275.txt",

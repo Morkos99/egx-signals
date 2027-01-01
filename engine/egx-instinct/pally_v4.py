@@ -25,7 +25,16 @@ CFG_PATH = os.path.join(E, 'pally_v4_config.json')
 CFG = json.load(open(CFG_PATH, encoding='utf-8'))
 START = CFG['dates']['start']
 END = CFG['dates'].get('end') or 'latest'
-PAPER_START = CFG['dates']['paper_start']
+# Paper start is read from docs/portfolio.json (written by paper_portfolio.mjs); never hardcoded.
+_portfolio_path = os.path.join(DOCS, 'portfolio.json')
+PAPER_START = None
+if os.path.exists(_portfolio_path):
+    try:
+        PAPER_START = json.load(open(_portfolio_path, encoding='utf-8')).get('start')
+    except Exception:
+        PAPER_START = None
+if not PAPER_START:
+    raise SystemExit('portfolio.json: start date is missing')
 START_SIGNAL = CFG['dates']['start_signal_month']
 CAPITAL = 100000.0
 
@@ -811,17 +820,17 @@ for i, x in enumerate(g50_sim['daily']):
 live_50 = {'G50': {'n': 'G50', 'why': {'monthly': 'مراجعة شهرية'},
                    'sig': sig, 'eq': eq_live}}
 
-# G50 paper group from PAPER_START (100,000 cash until the next monthly rebalance)
-# Seed the paper account with the monthly signal already in force on the launch
-# session: a monthly strategy launched mid-cycle must hold the current target
-# portfolio instead of sitting in cash until the next month-end rebalance.
-paper_signals = dict(g50_signals)
-prior = [k for k in sorted(paper_signals) if k <= PAPER_START]
-if prior:
-    paper_signals[PAPER_START] = dict(paper_signals[prior[-1]])
-    paper_signals[PAPER_START]['seed'] = True
+# G50 paper group from PAPER_START (read from docs/portfolio.json). A fresh account starts flat
+# with 100,000 cash and only takes monthly signals dated on or after its first session; a signal
+# from before the start is never seeded into it.
+# Only monthly rebalances whose signal session is on or after the paper start are traded.
+# That keeps the first session of the new account flat at 100,000 with no pre-start signal.
+paper_signals = {k: v for k, v in g50_signals.items()
+                 if k >= PAPER_START and (v.get('signal_date') or k) >= PAPER_START}
 paper_sim = simulate(paper_signals, WATCH, 'ours', PAPER_START, END, track_episodes=True)
 paper_daily = paper_sim['daily']
+if not paper_daily:
+    raise SystemExit('pally_v4: no sessions between paper start %s and %s' % (PAPER_START, END))
 last_day = paper_daily[-1]['date']
 pos = []
 for t, ep in paper_sim['open_final'].items():

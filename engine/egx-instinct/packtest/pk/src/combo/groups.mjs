@@ -8,7 +8,6 @@
 // other cap removes a name. The backtest keeps its own universe (elig3) and its own 250-session window.
 export const LIQUIDITY_FLOOR_EGP = 250000;
 export const LIQUIDITY_WINDOW_SESSIONS = 60;
-export const PAPER_START = '2026-12-13';
 export const CAPITAL = 100000;
 export const FEE_PCT = 0.0018;
 export const FEE_FLAT = 2;
@@ -51,7 +50,8 @@ export function markBad(ctx) {
     const bad = new Uint8Array(st.n);
     for (let i = 0; i < st.n; i++) {
       const b = st.bars[i];
-      if (b[5] === 0 && b[1] === b[2] && b[2] === b[3] && b[3] === b[4]) bad[i] = 1;
+      // A zero-volume session cannot be traded (suspended or no trades), even if a feed filled a non-flat bar.
+      if (b[5] === 0) bad[i] = 1;
       if (st.bad && st.bad[i]) bad[i] = 1;
     }
     st.bad = bad;
