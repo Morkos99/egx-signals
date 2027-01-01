@@ -241,7 +241,7 @@ _d=json.load(open(D+'/data.json'))
 _out={}
 for g in _d['g']:
     pp=g['p']; key='2017-2026' if '2017-2026' in pp else list(pp)[-1]; q=pp[key]
-    _out[g['n']]={'tr':q.get('trades'),'wr':q.get('winRate'),'best':q.get('bestPct'),'worst':q.get('worstPct'),'dd':q.get('dd'),'cum':q.get('cum'),'pk':key}
+    _out[g['n']]={'tr':q.get('trades'),'wr':q.get('winRate'),'best':q.get('bestPct'),'worst':q.get('worstPct'),'dd':abs(q.get('dd') or 0),'cum':q.get('cum'),'pk':key,'notop3':q.get('cumWithoutTop3'),'exp':q.get('exposure')}
 json.dump(_out,open(D+'/summary.json','w'),separators=(',',':'))
 print('summary written')
 PY2

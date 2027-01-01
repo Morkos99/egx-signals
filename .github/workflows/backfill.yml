@@ -43,6 +43,10 @@ jobs:
           TZ: Africa/Cairo
         run: sh engine/backfill.sh
 
+      - name: site numbers test
+        if: success()
+        run: python3 engine/test_site_numbers.py
+
       - name: verify published data
         if: success()
         run: python3 engine/verify_docs.py

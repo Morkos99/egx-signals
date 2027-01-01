@@ -71,7 +71,7 @@ button.ghost{background:var(--card);color:var(--txt);border-color:var(--line);fo
     <div class="k">الأفضل في الفترة</div>
     <div class="v up" id="best">—</div>
     <div class="row"><span>الأضعف</span><span class="down" id="worst">—</span></div>
-    <div class="row"><span>متوسط الـ16 استراتيجية</span><span id="avg">—</span></div>
+    <div class="row"><span>متوسط كل الاستراتيجيات</span><span id="avg">—</span></div>
     <div class="row"><span>الفترة</span><span id="span" dir="ltr">—</span></div>
   </div>
 
@@ -82,12 +82,13 @@ button.ghost{background:var(--card);color:var(--txt);border-color:var(--line);fo
 var CUR=null, SEL=localStorage.getItem('egx-pick')||'';
 function money(v){return Math.round(v).toLocaleString('en-US')}
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
+function defaultFrom(last){if(!last)return '';var d=new Date(last);d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,10);}
 var PK='egx-pick';
 
 fetch('curves.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
   CUR=c;
   var dates=c['G01'].map(function(p){return p[0]});
-  document.getElementById('from').value=localStorage.getItem('egx-from')||'2026-12-13';
+  document.getElementById('from').value=localStorage.getItem('egx-from')||defaultFrom(dates[dates.length-1]);
   document.getElementById('to').value=localStorage.getItem('egx-to')||'';
   render();
 });
@@ -109,7 +110,7 @@ function ddFrom(arr,d,t){
   return mdd;
 }
 function render(){
-  var d=document.getElementById('from').value||'2026-12-13';
+  var d=document.getElementById('from').value||defaultFrom(CUR['G01'][CUR['G01'].length-1][0]);
   var t=document.getElementById('to').value||null;
   localStorage.setItem('egx-from',d);
   localStorage.setItem('egx-to',t||'');

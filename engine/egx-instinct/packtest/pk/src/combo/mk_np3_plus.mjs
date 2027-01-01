@@ -91,7 +91,7 @@ function rowFor(name, keys, exitKeys, variant, rule, simExtra, classic) {
     const sim2 = simulate(ctx, tr.filter(t => !gone.has(t.si + ':' + t.e)), simOpts);
     const m2 = metrics(ctx, sim2, [a, b]);
     periods[label] = {
-      cum: +m.cum.toFixed(1), dd: +m.dd.toFixed(1), trades: m.trades, winRate: +m.winRate.toFixed(1),
+      cum: +m.cum.toFixed(1), dd: +Math.abs(m.dd).toFixed(1), trades: m.trades, winRate: +m.winRate.toFixed(1),
       meanPct: +m.meanPct.toFixed(2), bestPct: +m.bestPct.toFixed(2), worstPct: +m.worstPct.toFixed(2),
       geo: +m.geo.toFixed(1), exposure: +m.avgExposure.toFixed(0), lastEquity: Math.round(m.lastEquity),
       medianSessions: med(closed.map(t => calIdx.get(t.closeDate) - calIdx.get(t.entryDate))),
@@ -109,7 +109,8 @@ function rowFor(name, keys, exitKeys, variant, rule, simExtra, classic) {
   const pts = [];
   for (let i = 0; i < sim.G; i += 5) pts.push([sim.cal[i], Math.round(sim.eq[i])]);
   if (pts.length && pts[pts.length - 1][0] !== sim.cal[sim.G - 1]) pts.push([sim.cal[sim.G - 1], Math.round(sim.eq[sim.G - 1])]);
-  const summary = { tr: full.trades, wr: +full.winRate.toFixed(1), best: +full.bestPct.toFixed(2), worst: +full.worstPct.toFixed(2), dd: +full.dd.toFixed(1), cum: +full.cum.toFixed(1), pk: '2017-2026' };
+  const summary = { tr: full.trades, wr: +full.winRate.toFixed(1), best: +full.bestPct.toFixed(2), worst: +full.worstPct.toFixed(2), dd: +Math.abs(full.dd).toFixed(1), cum: +full.cum.toFixed(1), pk: '2017-2026',
+    notop3: periods['2017-2026'].cumWithoutTop3, exp: periods['2017-2026'].exposure };
   const compact = trades.map(t => [t.ticker, t.entry, t.exit, t.entryPx, t.exitPx, t.shares, t.outlay, t.proceeds, t.pnl, t.pct, t.sessions, t.open]);
   return {
     data: { n: name, k: keys, r: rule, p: periods, t: compact },

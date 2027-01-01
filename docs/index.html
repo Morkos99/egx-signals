@@ -85,7 +85,20 @@ select{background:#0d1723;color:var(--txt);border:1px solid var(--line);border-r
 </main>
 <script>
 var D=null,Y=null,CACHE={},CURTR=null;
-var EGX100={2017:57.2,2018:-10.6,2019:-10.0,2020:41.8,2021:5.1,2022:27.3,2023:90.1,2024:42.3,2025:55.3,2026:30.8};
+var EGX100={},I100=[];
+function idxYearReturns(){
+  var out={},arr=I100||[];
+  for(var y=2017;y<=2026;y++){
+    var first=null,last=null,prev=null;
+    for(var i=0;i<arr.length;i++){
+      var d=arr[i][0];
+      if(+d.slice(0,4)===y){ if(first===null)first=arr[i][1]; last=arr[i][1]; }
+      if(d<y+'-01-01') prev=arr[i][1];
+    }
+    if(last!==null){ var base=prev!==null?prev:first; out[y]=100*(last/base-1); }
+  }
+  return out;
+}
 function pct(v){return '<span class="num">'+((v>=0?'+':'')+Number(v).toFixed(1)+'%')+'</span>';}
 function cls(v){return v>=0?'up':'down';}
 function money(v){return Number(v).toLocaleString('en-US');}
@@ -99,13 +112,14 @@ function price(v){
 
 fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){D=d;meta();drawStats();drawGroups();setupTrades();});
 fetch('yearly.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(y){Y=y.map(function(g){return {n:g.n,y:(g.years||[]).map(function(r){return [r.y,r.ret,r.eq,r.n,r.win,r.dd];})};});meta();drawYearly();});
+fetch('egx100.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){I100=j||[];EGX100=idxYearReturns();var ys=document.getElementById('ysel');if(ys)renderYear(ys.value);});
 drawMethod();
 
 function meta(){
   if(!D)return;
   var max='0';
   D.g.forEach(function(g){(g.t||[]).forEach(function(x){if(String(x[1])>max)max=String(x[1]);if(x[2]&&String(x[2])>max)max=String(x[2]);});});
-  document.getElementById('lastSess').textContent=max;
+  document.getElementById('lastSess').textContent=D.u||max;
   document.getElementById('lastUp').textContent=D.u||'—';
   document.getElementById('nGroups').textContent=D.g.length;
   var n=0,ok=false;
@@ -114,14 +128,14 @@ function meta(){
 }
 
 function drawStats(){
-  var h='<div class="scroll"><table><thead><tr><th>المجموعة</th><th>2017–18</th><th>2019–23</th><th>2024–26</th><th>أكبر تراجع</th><th>صفقات</th></tr></thead><tbody>';
+  var h='<div class="scroll"><table><thead><tr><th>المجموعة</th><th>2017–18</th><th>2019–23</th><th>2024–26</th><th>أكبر تراجع 2017–26</th><th>صفقات</th></tr></thead><tbody>';
   D.g.forEach(function(g){
     var c=g.p['2017-2018']||{},a=g.p['2019-2023']||{},b=g.p['2024-2026']||{};
     h+='<tr class="g" data-go="'+g.n+'"><td><b>'+g.n+'</b></td>'+
       '<td class="'+cls(c.cum||0)+'">'+pct(c.cum||0)+'</td>'+
       '<td class="'+cls(a.cum||0)+'">'+pct(a.cum||0)+'</td>'+
       '<td class="'+cls(b.cum||0)+'">'+pct(b.cum||0)+'</td>'+
-      '<td class="down">'+pct(-(a.dd||0))+'</td>'+
+      '<td class="down">'+pct(-((g.p['2017-2026']||{}).dd||0))+'</td>'+
       '<td class="dim">'+((c.trades||0)+(a.trades||0)+(b.trades||0))+'</td></tr>';
   });
   h+='</tbody></table></div><p class="note">اضغط على أي مجموعة تشوف تفاصيلها وصفقاتها. النتائج تاريخية وليست توصية.</p>';
@@ -170,7 +184,7 @@ function drawGroups(){
         '<div class="row"><span>صفقات</span><span>'+s.trades+'</span></div>'+
         '<div class="row"><span>نسبة الربح</span><span>'+s.winRate.toFixed(1)+'%</span></div>'+
         '<div class="row"><span>متوسط الاحتفاظ</span><span>'+(s.medianSessions||0)+' جلسة</span></div>'+
-        (s.cumWithoutTop3!==undefined?'<div class="row"><span>بدون أفضل 3</span><span>'+pct(s.cumWithoutTop3)+'</span></div>':'')+'</div>';
+        (s.cumWithoutTop3!=null?'<div class="row"><span>بدون أفضل 3</span><span>'+pct(s.cumWithoutTop3)+'</span></div>':'')+'</div>';
     });
     h+='</div></div>';
   });
