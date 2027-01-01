@@ -240,6 +240,117 @@ def test_dry_run_and_future_action_not_applied(tmp_path):
     assert prices.read_text(encoding='utf-8') == before
 
 
+ELEC_FIX = os.path.join(HERE, 'test_fixtures', 'corporate_actions_elec')
+ELEC_AR = 'https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299629'
+ELEC_EN = 'https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=299629'
+
+
+def test_parse_elec_official_rights_two_sources_confirmed():
+    with open(os.path.join(ELEC_FIX, 'elec_ar.html'), encoding='utf-8') as fh:
+        raw_ar = fh.read()
+    with open(os.path.join(ELEC_FIX, 'elec_en.html'), encoding='utf-8') as fh:
+        raw_en = fh.read()
+    lookup = lambda t, ex: 1.56
+    o1 = ca.parse_disclosure_html(raw_ar, ELEC_AR, tickers={'ELEC'}, price_lookup=lookup)
+    o2 = ca.parse_disclosure_html(raw_en, ELEC_EN, tickers={'ELEC'}, price_lookup=lookup)
+    for o in (o1, o2):
+        assert o['ticker'] == 'ELEC' and o['type'] == 'rights'
+        assert o['ex_date'] == '2026-12-30'
+        assert o['factor'] == 0.568322
+        assert not ca.validate_observation(o)
+    store = {'schema': 1, 'actions': [], 'seen': []}
+    changed, issues, prov = ca.merge_observations(store, [o1])
+    assert changed and not issues and len(prov) == 1
+    assert store['actions'][0]['status'] == 'provisional'
+    store = {'schema': 1, 'actions': [], 'seen': []}
+    changed, issues, prov = ca.merge_observations(store, [o1, o2])
+    assert changed and not issues and not prov
+    assert store['actions'][0]['status'] == 'confirmed'
+    assert len(store['actions'][0]['sources']) == 2
+
+
+def test_update_page_urls_fetches_pages_and_updates_store(tmp_path, monkeypatch):
+    store_path = tmp_path / 'corporate_actions.json'
+    prices = tmp_path / 'prices.csv'
+    prices.write_text(
+        'date,ticker,open,high,low,close,volume\n'
+        '2026-12-28,ELEC,1.62,1.64,1.57,1.58,100\n'
+        '2026-12-29,ELEC,1.58,1.58,1.53,1.56,100\n', encoding='utf-8')
+    pages = {}
+    for url, name in ((ELEC_AR, 'elec_ar.html'), (ELEC_EN, 'elec_en.html')):
+        with open(os.path.join(ELEC_FIX, name), encoding='utf-8') as fh:
+            pages[url] = fh.read()
+    monkeypatch.setattr(ca, '_http_get', lambda url, timeout=20: pages[url])
+    args = type('A', (), {
+        'store': str(store_path), 'prices': str(prices), 'fixtures': None,
+        'index_url': None, 'page_url': [ELEC_AR, ELEC_EN], 'max_pages': 25,
+        'aliases': None, 'strict': False,
+    })()
+    assert ca.update_command(args) == 0
+    s = json.loads(store_path.read_text(encoding='utf-8'))
+    assert [a['id'] for a in s['actions']] == ['ELEC|rights|2026-12-30']
+    a = s['actions'][0]
+    assert a['status'] == 'confirmed' and a['factor'] == 0.568322
+    assert len(a['sources']) == 2
+    # after the action is applied, the retroactive adjustment must not change its factor on re-read
+    a['applied_at'] = '2026-12-31T00:00:00+00:00'
+    ca.save_store(str(store_path), s)
+    prices.write_text(
+        'date,ticker,open,high,low,close,volume\n'
+        '2026-12-28,ELEC,0.9207,0.9320,0.8922,0.8979,100\n'
+        '2026-12-29,ELEC,0.8979,0.8979,0.8695,0.8866,100\n', encoding='utf-8')
+    before = store_path.read_text(encoding='utf-8')
+    assert ca.update_command(args) == 0
+    s2 = json.loads(store_path.read_text(encoding='utf-8'))
+    assert s2['actions'][0]['factor'] == 0.568322
+    assert len(s2['actions'][0]['sources']) == 2
+    assert store_path.read_text(encoding='utf-8') == before
+
+
+def test_apply_elec_rights_retroactive_before_ex_date(tmp_path):
+    prices = tmp_path / 'prices.csv'
+    cache_dir = tmp_path / 'cache'
+    prices.write_text(
+        'date,ticker,open,high,low,close,volume\n'
+        '2026-12-28,ELEC,1.62,1.64,1.57,1.58,100\n'
+        '2026-12-29,ELEC,1.58,1.58,1.53,1.56,100\n'
+        '2026-12-30,ELEC,0.89,1.04,0.88,1.04,100\n', encoding='utf-8')
+    os.makedirs(cache_dir, exist_ok=True)
+    dates = ['2026-12-28', '2026-12-29', '2026-12-30']
+    bins = bytearray()
+    for vals in ([1.62, 1.64, 1.57, 1.58, 100], [1.58, 1.58, 1.53, 1.56, 100],
+                 [0.89, 1.04, 0.88, 1.04, 100]):
+        bins += struct.pack('<5d', *vals)
+    with open(os.path.join(cache_dir, 'bars_cache.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'meta': {'lastBar': '2026-12-30'}, 'tickers': [
+            {'t': 'ELEC', 'n': '', 'dates': dates, 'flags': []}]}, fh)
+    with open(os.path.join(cache_dir, 'bars_cache.bin'), 'wb') as fh:
+        fh.write(bytes(bins))
+    store_path = tmp_path / 'corporate_actions.json'
+    with open(os.path.join(ELEC_FIX, 'elec_ar.html'), encoding='utf-8') as fh:
+        raw_ar = fh.read()
+    with open(os.path.join(ELEC_FIX, 'elec_en.html'), encoding='utf-8') as fh:
+        raw_en = fh.read()
+    o1 = ca.parse_disclosure_html(raw_ar, ELEC_AR, tickers={'ELEC'}, price_lookup=lambda t, ex: 1.56)
+    o2 = ca.parse_disclosure_html(raw_en, ELEC_EN, tickers={'ELEC'}, price_lookup=lambda t, ex: 1.56)
+    store = {'schema': 1, 'actions': [], 'seen': []}
+    ca.merge_observations(store, [o1, o2])
+    ca.save_store(str(store_path), store)
+    res = apply_ca.apply_actions(str(store_path), str(prices), str(cache_dir), as_of='2026-12-30')
+    assert res['applied'] == ['ELEC|rights|2026-12-30']
+    assert res['prices_rows'] == 2 and res['cache_bars'] == 2
+    lines = prices.read_text(encoding='utf-8').splitlines()
+    el28 = [l for l in lines if l.startswith('2026-12-28,ELEC,')][0].split(',')
+    el29 = [l for l in lines if l.startswith('2026-12-29,ELEC,')][0].split(',')
+    el30 = [l for l in lines if l.startswith('2026-12-30,ELEC,')][0].split(',')
+    assert float(el28[5]) == pytest.approx(1.58 * 0.568322, abs=1e-4)
+    assert float(el29[5]) == pytest.approx(1.56 * 0.568322, abs=1e-4)
+    assert float(el30[5]) == 1.04
+    buf = (cache_dir / 'bars_cache.bin').read_bytes()
+    assert struct.unpack_from('<5d', buf, 0)[3] == pytest.approx(1.58 * 0.568322, abs=1e-4)
+    assert struct.unpack_from('<5d', buf, 80)[3] == 1.04
+
+
 def test_merge_prices_guard_documented_vs_unexplained(tmp_path, monkeypatch):
     prices = tmp_path / 'prices.csv'
     prices.write_text(

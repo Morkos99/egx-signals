@@ -33,6 +33,7 @@ SCHEMA = 1
 TYPES = ('bonus_split', 'rights', 'cash_dividend')
 AR_INDIC = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')
 UUID_RE = re.compile(r'NewsDetails\.aspx\?NewsID=(\d+)', re.I)
+NUM_PATTERN = r'[0-9]+(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:[.,][0-9]+)?'
 DATE_RE = re.compile(r'(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}|\d{1,2}-\d{1,2}-\d{4})')
 
 
@@ -89,13 +90,25 @@ def _find_labeled_date(text, labels):
     return None
 
 
+def _parse_num(s):
+    s = str(s).strip()
+    if ',' in s and '.' in s:
+        s = s.replace(',', '')
+    elif ',' in s:
+        parts = s.split(',')
+        if len(parts) > 1 and all(len(p) == 3 for p in parts[1:]):
+            s = s.replace(',', '')
+        else:
+            s = s.replace(',', '.')
+    return float(s)
+
+
 def _labeled_number(text, labels, allow_percent=False):
     joined = '|'.join(labels)
-    pat = re.compile(r'(?:%s)\s*(?:[:：=]|هو|هي|\s)+\s*([0-9]+(?:[.,][0-9]+)?)' % joined, re.I)
+    pat = re.compile(r'(?:%s)\s*(?:[:：=]|هو|هي|\s)+\s*(?:EGP|LE|L\.E\.|جنيه(?:ات)?|جم|قرش)?\s*(%s)' % (joined, NUM_PATTERN), re.I)
     for m in pat.finditer(text):
-        v = m.group(1).replace(',', '.')
         try:
-            f = float(v)
+            f = _parse_num(m.group(1))
         except ValueError:
             continue
         tail = text[m.end():m.end() + 12]
@@ -107,6 +120,14 @@ def _labeled_number(text, labels, allow_percent=False):
         if f > 0:
             return f
     return None
+
+
+def next_egx_trading_day(iso_date):
+    d = datetime.strptime(parse_date_value(iso_date), '%Y-%m-%d').date()
+    d = date.fromordinal(d.toordinal() + 1)
+    while d.weekday() in (4, 5):  # الجمعة والسبت
+        d = date.fromordinal(d.toordinal() + 1)
+    return d.isoformat()
 
 
 def _metadata_value(raw, name):
@@ -159,7 +180,7 @@ def find_ticker(raw, text, tickers=None, aliases=None):
 
 def classify(text):
     low = text.lower()
-    is_rights = any(k in text for k in ('حق اكتتاب', 'حقوق اكتتاب', 'اكتتاب')) or any(k in low for k in ('rights issue', 'rights offering'))
+    is_rights = any(k in text for k in ('حق اكتتاب', 'حقوق اكتتاب', 'اكتتاب')) or any(k in low for k in ('rights issue', 'rights offering', 'right issue', 'right offering'))
     is_bonus = any(k in text for k in ('منحة', 'أسهم مجانية', 'اسهم مجانية', 'تجزئة', 'تقسيم', 'زيادة رأس المال')) or \
                any(k in low for k in ('bonus', 'stock split', 'share split', 'capital increase'))
     is_cash = any(k in text for k in ('توزيع نقدي', 'توزيعات نقدية', 'كوبون', 'توزيع أرباح')) or \
@@ -205,7 +226,7 @@ def parse_rights_factor(text):
     return None
 
 
-def parse_disclosure_html(raw, source_url='', tickers=None, aliases=None):
+def parse_disclosure_html(raw, source_url='', tickers=None, aliases=None, price_lookup=None):
     """Return one observation dict from an official disclosure page, or None if not a corporate action.
     Raises ParseError when the page looks like an action but terms/date/ticker are not provable.
     """
@@ -222,8 +243,12 @@ def parse_disclosure_html(raw, source_url='', tickers=None, aliases=None):
     if not ticker:
         raise ParseError('مش قادر أحدد سهم الإفصاح بشكل قاطع')
 
-    ex_date = _find_labeled_date(body, [r'تاريخ الاستحقاق', r'تاريخ الحق', r'تاريخ الأحقية', r'آخر يوم للحق',
-                                       r'آخر يوم للتداول بالحق', r'Ex[- ]?Date', r'Ex Date'])
+    entitlement_date = _find_labeled_date(body, [r'تاريخ الحق حتى نهاية جلسة تداول يوم', r'تاريخ الحق حتى نهاية جلسة تداول',
+                                                r'تاريخ الحق', r'تاريخ الأحقية', r'آخر يوم للحق', r'آخر يوم للتداول بالحق',
+                                                r'Entitled to Rights Issue till', r'Last Day of Entitlement'])
+    ex_date = _find_labeled_date(body, [r'تاريخ الاستحقاق', r'Ex[- ]?Date', r'Ex Date'])
+    if not ex_date and entitlement_date:
+        ex_date = next_egx_trading_day(entitlement_date)
     if not ex_date:
         raise ParseError('تاريخ الاستحقاق غير موجود في الإفصاح')
 
@@ -235,6 +260,16 @@ def parse_disclosure_html(raw, source_url='', tickers=None, aliases=None):
                                         r'Adjustment Factor', r'Price Factor', r'Factor'])
         if factor is None:
             factor = parse_bonus_factor(body) if kind == 'bonus_split' else parse_rights_factor(body)
+        if factor is None and kind == 'rights':
+            sub = _labeled_number(body, [r'سعر الاكتتاب', r'Subscription Price'])
+            old_shares = _labeled_number(body, [r'عدد الاسهم قبل الاكتتاب', r'عدد الأسهم قبل الاكتتاب',
+                                                r'Number of Shares Prior to Right Offering',
+                                                r'Number of Shares Before'])
+            new_shares = _labeled_number(body, [r'عدد اسهم الزيادة', r'عدد الأسهم الزيادة',
+                                                r'Number of Shares Increased'])
+            ref = price_lookup(ticker, ex_date) if price_lookup else None
+            if sub and old_shares and new_shares and ref and ref > 0:
+                factor = round((old_shares * ref + new_shares * sub) / ((old_shares + new_shares) * ref), 9)
         if factor is None:
             raise ParseError('معامل السعر غير موجود/غير محسوب من شروط الإفصاح')
     else:
@@ -443,6 +478,45 @@ def load_tickers_from_prices(path):
     return tickers
 
 
+def load_closes_from_prices(path):
+    closes = {}
+    if not path or not os.path.exists(path):
+        return closes
+    for row in load_price_rows(path):
+        t = (row.get('ticker') or '').strip().upper()
+        d = (row.get('date') or '').strip()
+        try:
+            c = float(row.get('close') or 0)
+        except (TypeError, ValueError):
+            continue
+        if t and d and c > 0:
+            closes.setdefault(t, []).append((d, c))
+    for rows in closes.values():
+        rows.sort()
+    return closes
+
+
+def ref_close_before(closes, actions, ticker, ex_date):
+    """Close on the last session before ex_date, unadjusted if prior actions were already applied."""
+    rows = closes.get(str(ticker).strip().upper()) or []
+    ref_date = None
+    ref_close = None
+    for d, c in rows:
+        if d < ex_date:
+            ref_date, ref_close = d, c
+        else:
+            break
+    if ref_close is None or not ref_date:
+        return None
+    cum = 1.0
+    for a in actions or []:
+        if a.get('ticker') != ticker or a.get('status') != 'confirmed' or not a.get('applied_at'):
+            continue
+        if a.get('type') in ('bonus_split', 'rights') and a.get('factor') and ref_date < (a.get('ex_date') or ''):
+            cum *= float(a['factor'])
+    return ref_close / cum if cum > 0 else ref_close
+
+
 def extract_index_links(index_html, base_url='https://www.egx.com.eg'):
     raw = str(index_html or '')
     out = []
@@ -501,6 +575,9 @@ def update_command(args):
         return 0 if not args.strict else 1
 
     tickers = load_tickers_from_prices(args.prices)
+    closes = load_closes_from_prices(args.prices)
+    stored_actions = store.get('actions', [])
+    price_lookup = lambda t, ex: ref_close_before(closes, stored_actions, t, ex)
     aliases = {}
     if args.aliases and os.path.exists(args.aliases):
         with open(args.aliases, encoding='utf-8') as fh:
@@ -554,7 +631,7 @@ def update_command(args):
     parse_issues = []
     for url, raw in pages:
         try:
-            obs = parse_disclosure_html(raw, url, tickers=tickers, aliases=aliases)
+            obs = parse_disclosure_html(raw, url, tickers=tickers, aliases=aliases, price_lookup=price_lookup)
             if obs:
                 observations.append(obs)
         except ParseError as e:

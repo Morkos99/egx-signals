@@ -92,9 +92,17 @@ fi
 # بند 12: تحديث إجراءات الشركات من الإفصاحات الرسمية قبل الدمج.
 # أي فشل في القراءة/الشبكة لا يوقف التشغيل اليومي؛ نكمل بملف الإجراءات القديم.
 if [ -n "$NEWFILE" ] || [ -n "$MANUAL" ]; then
+  # روابط المصادر الرسمية على egx.com.eg: فهرس إفصاحات الشركات (آخر 40 يوم) + صفحات إفصاح حقوق ELEC
+  CA_FROM=$(python3 -c "from datetime import date,timedelta;print((date.today()-timedelta(days=40)).strftime('%d/%m/%Y'))")
+  CA_TO=$(date +%d/%m/%Y)
   python3 "$R/engine/corporate_actions.py" update \
     --store "$R/engine/corporate_actions.json" \
-    --prices "$E/prices-eaa362b7.csv" || echo "WARN: تحديث إجراءات الشركات فشل — نكمل بملف الإجراءات القديم"
+    --prices "$E/prices-eaa362b7.csv" \
+    --index-url "https://www.egx.com.eg/ar/NewsSearch.aspx?com=&word=&from=$CA_FROM&to=$CA_TO&isin=&sec_id=20" \
+    --index-url "https://www.egx.com.eg/en/NewsSearch.aspx?com=&word=&from=$CA_FROM&to=$CA_TO&isin=&sec_id=20" \
+    --page-url "https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299629" \
+    --page-url "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=299629" \
+    || echo "WARN: تحديث إجراءات الشركات فشل — نكمل بملف الإجراءات القديم"
 fi
 
 export EGX_CORP_ACTIONS="$R/engine/corporate_actions.json"
