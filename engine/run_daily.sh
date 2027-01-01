@@ -289,6 +289,8 @@ fi
 # 4.7) بند 30ل — الـ29 مسار جديد (F01–F29) ونسخهم الأربعة، جنب الباقي من غير استبدال
 python3 "$R/engine/merge_np3.py"
 python3 "$R/engine/merge_np3_plus.py" >/dev/null
+# بند 142: جدول سنة بسنة لكل المجموعات اللي في data.json (يحافظ على صفوف الحساب الكامل ويشتق الباقي من curves/tr)
+python3 "$R/engine/yearly_all.py"
 
 # 5) إعادة ضغط البيانات — الريبو بيخزّن gz بس
 gzip -9 -c "$E/prices-eaa362b7.csv" > "$E/prices-eaa362b7.csv.gz"
