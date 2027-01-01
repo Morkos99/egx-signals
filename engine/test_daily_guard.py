@@ -39,10 +39,29 @@ def test_session_already_published_skips():
     assert 'منشورة خلاص' in reason
 
 
-def test_weekend_skips():
+def test_weekend_skips_when_thursday_is_published():
     go, reason = m.decide('schedule', _cairo('2026-12-25 17:45'), '2026-12-24')
     assert go is False
-    assert 'مش يوم جلسة' in reason
+    assert 'منشورة خلاص' in reason
+
+
+def test_weekend_catch_up_runs_when_older_session_pending():
+    go, reason = m.decide('schedule', _cairo('2026-12-25 10:00'), '2026-12-23')
+    assert go is True
+    assert 'استدراك' in reason
+
+
+def test_friday_jan1_catch_up_for_dec31():
+    # الجمعة 1/1/2027: أحدث جلسة متوقعة هي الخميس 31/12/2026 ولسه مش منشورة.
+    go, reason = m.decide('schedule', _cairo('2027-01-01 17:00'), '2026-12-29')
+    assert go is True
+    assert '2026-12-31' in reason
+
+
+def test_trading_day_before_close_blocks_catch_up():
+    go, reason = m.decide('schedule', _cairo('2026-12-23 14:00'), '2026-12-22')
+    assert go is False
+    assert 'السوق لسه مفتوح' in reason or 'المزاد' in reason
 
 
 def test_manual_dispatch_bypasses_guard():

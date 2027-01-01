@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 
 TOL = 0.005  # فروق التقريب العشري فقط؛ أي فرق 0.01 جنيه أو أكتر بيتحسب اختلاف
@@ -77,7 +78,7 @@ def _same(a, b):
     return abs(a - b) <= TOL
 
 
-def compare_snapshots(af_snap, egx_snap, min_official=None):
+def compare_snapshots(af_snap, egx_snap, min_official=None, allow_official_fallback=False):
     """يقارن المصدرين ويرجع dict بالنتيجة كاملة (بدون كتابة ملفات)."""
     af = _index(af_snap)
     egx = _index(egx_snap)
@@ -151,9 +152,39 @@ def compare_snapshots(af_snap, egx_snap, min_official=None):
     if diffs:
         fail_reasons.append('فيه %d سهم مشترك عندهم فرق في الإغلاق أو الإغلاق السابق' % len(diffs))
 
+    # استثناء موثق: لو المصدر التاني متأخر (تاريخه أقدم من جلسة أراب فاينانس) أو فشل/ناقص،
+    # نعتمد إغلاق أراب فاينانس مع تحذير واضح بدل ما نمنع النشر. فروق نفس الجلسة تفضل توقف التشغيل.
+    egx_session_date = str(egx_snap.get('session_date') or egx_snap.get('date') or '')[:10]
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', egx_session_date):
+        egx_session_date = ''
+    official_stale = bool(session_date and egx_session_date and egx_session_date < session_date)
+    official_missing = (not egx_ok) or len(egx_valid) == 0 or (required_official and len(egx_valid) < required_official)
+    warnings = []
+    fallback_used = False
+    if allow_official_fallback and (official_stale or official_missing):
+        if diffs and not official_stale:
+            pass  # فروق نفس الجلسة: ممنوع الاستثناء
+        else:
+            fallback_used = True
+            if official_stale:
+                warnings.append('استثناء المصدر التاني: الفيد الرسمي لسه على %s وجلسة أراب فاينانس %s — تم اعتماد إغلاق أراب فاينانس%s'
+                                % (egx_session_date or '—', session_date or '—',
+                                   ' وتجاهل %d فرق في المقارنة' % len(diffs) if diffs else ''))
+            else:
+                warnings.append('استثناء المصدر التاني: الفيد الرسمي غير متاح/ناقص (%s) — تم اعتماد إغلاق أراب فاينانس'
+                                % (egx_err or ('رجع %d سهم' % len(egx_valid))))
+            fail_reasons = []
+    elif not fail_reasons and official_stale:
+        warnings.append('الفيد الرسمي متأخر (تاريخه %s أقدم من جلسة أراب فاينانس %s) — اعتمدنا إغلاق أراب فاينانس'
+                        % (egx_session_date, session_date))
+
     return {
         'ok': len(fail_reasons) == 0,
         'fail_reasons': fail_reasons,
+        'warnings': warnings,
+        'fallback_used': fallback_used,
+        'official_stale': official_stale,
+        'egx_session_date': egx_session_date,
         'universe': universe,
         'session_date': session_date,
         'min_official': min_official,
@@ -240,7 +271,11 @@ def format_report(res, af_snap=None, egx_snap=None):
     else:
         lines.append('قائمة الفروق: (فاضية)')
 
-    if res['ok']:
+    for w in res.get('warnings') or []:
+        lines.append('تحذير: ' + w)
+    if res['ok'] and res.get('warnings'):
+        lines.append('النتيجة: PASS مع تحذير — ' + '؛ '.join(res.get('warnings')))
+    elif res['ok']:
         lines.append('النتيجة: PASS — المصدران متفقان 100%')
     else:
         lines.append('النتيجة: FAIL — ' + '؛ '.join(res['fail_reasons']))
@@ -248,10 +283,11 @@ def format_report(res, af_snap=None, egx_snap=None):
 
 
 def run_crosscheck(af_path, egx_path, report_path=None, min_official=None, af_source='arabfinance',
-                   egx_source='egx_official'):
+                   egx_source='egx_official', allow_official_fallback=False):
     af_snap = load_snapshot(af_path, af_source)
     egx_snap = load_snapshot(egx_path, egx_source)
-    res = compare_snapshots(af_snap, egx_snap, min_official=min_official)
+    res = compare_snapshots(af_snap, egx_snap, min_official=min_official,
+                            allow_official_fallback=allow_official_fallback)
     report = format_report(res, af_snap, egx_snap)
     if report_path:
         try:
@@ -282,10 +318,13 @@ def main(argv=None):
     ap.add_argument('official_json')
     ap.add_argument('report')
     ap.add_argument('--min-official', type=int, default=0)
+    ap.add_argument('--allow-official-fallback', action='store_true',
+                    help='اعتمد إغلاق أراب فاينانس مع تحذير لو المصدر الرسمي متأخر أو غير متاح')
     args = ap.parse_args(argv)
     ok, report, _ = run_crosscheck(
         args.af_json, args.official_json, args.report,
-        min_official=args.min_official or None)
+        min_official=args.min_official or None,
+        allow_official_fallback=args.allow_official_fallback)
     print(report)
     _write_summary(report)
     return 0 if ok else 1

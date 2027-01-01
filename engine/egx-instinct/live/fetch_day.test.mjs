@@ -62,11 +62,33 @@ test('latestTradeDate ignores stale rows and picks the newest session date', () 
   assert.equal(latestTradeDate([]), null);
 });
 
-test('closing gate: allows only after 15:00 Cairo when LAST_TRADE_DATE equals Cairo today', () => {
+test('closing gate: today session allowed only after 15:00 Cairo', () => {
   assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: '2026-12-23' }).ok, true);
   assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1500', afDate: '2026-12-23' }).ok, false);
-  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: '2026-12-22' }).ok, false);
   assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: null }).ok, false);
+});
+
+test('closing gate: older session is allowed as catch-up after close on a trading day', () => {
+  const st = closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: '2026-12-22' });
+  assert.equal(st.ok, true);
+  assert.equal(st.backfill, true);
+  assert.equal(st.sessionDate, '2026-12-22');
+});
+
+test('closing gate: catch-up is blocked while the market is open on a trading day', () => {
+  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1500', afDate: '2026-12-22' }).ok, false);
+  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1200', afDate: '2026-12-22' }).ok, false);
+});
+
+test('closing gate: Friday holiday allows catch-up of an older session any time', () => {
+  const st = closingSessionStatus({ cairoDate: '2027-01-01', cairoHM: '1400', afDate: '2026-12-31' });
+  assert.equal(st.ok, true);
+  assert.equal(st.backfill, true);
+  assert.equal(st.sessionDate, '2026-12-31');
+});
+
+test('closing gate: future LAST_TRADE_DATE is rejected', () => {
+  assert.equal(closingSessionStatus({ cairoDate: '2026-12-23', cairoHM: '1745', afDate: '2026-12-24' }).ok, false);
 });
 
 test('closing gate: still allows late night after 21:00 Cairo', () => {

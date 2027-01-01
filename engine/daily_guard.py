@@ -19,7 +19,7 @@ import gzip
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 CAIRO = ZoneInfo('Africa/Cairo')
@@ -58,20 +58,37 @@ def cairo_now(now_arg=None):
     return datetime.now(CAIRO)
 
 
+def latest_expected_session(now):
+    """آخر جلسة المفروض تكون خلصت وقفلت لحد دلوقتي (بتوقيت القاهرة).
+
+    يوم تداول بعد 15:00 = النهاردة. غير كده (جمعة/سبت/قبل الإغلاق) = آخر يوم تداول قبله.
+    """
+    hm = now.hour * 100 + now.minute
+    day = now.date()
+    if now.weekday() in TRADING_WEEKDAYS and hm > MARKET_CLOSE_HM:
+        return day.strftime('%Y-%m-%d')
+    day -= timedelta(days=1)
+    while day.weekday() not in TRADING_WEEKDAYS:
+        day -= timedelta(days=1)
+    return day.strftime('%Y-%m-%d')
+
+
 def decide(event, now, last_published):
     """يرجع (go, reason)؛ now datetime بتوقيت القاهرة."""
     hm = now.hour * 100 + now.minute
     today = now.strftime('%Y-%m-%d')
     if event != 'schedule':
         return True, '%s — من غير فحص الحارس' % event
-    if now.weekday() not in TRADING_WEEKDAYS:
-        return False, 'اليوم %s في القاهرة ومش يوم جلسة (الأحد–الخميس)' % now.strftime('%A')
-    if hm <= MARKET_CLOSE_HM:
+    if now.weekday() in TRADING_WEEKDAYS and hm <= MARKET_CLOSE_HM:
         return False, 'الساعة %04d بالقاهرة — السوق لسه مفتوح/المزاد لسه مخلصش (مسموح بعد 15:00)' % hm
-    if last_published and last_published >= today:
-        return False, 'جلسة النهاردة %s منشورة خلاص (آخر جلسة %s) — تخطي منع التكرار' % (today, last_published)
-    return True, 'بعد إغلاق السوق وجلسة النهاردة %s لسه مش منشورة (آخر جلسة %s) — تشغيل' % (
-        today, last_published or '—')
+    expected = latest_expected_session(now)
+    if last_published and last_published >= expected:
+        return False, 'جلسة %s منشورة خلاص (آخر جلسة %s) — تخطي منع التكرار' % (expected, last_published)
+    if expected == today:
+        return True, 'بعد إغلاق السوق وجلسة النهاردة %s لسه مش منشورة (آخر جلسة %s) — تشغيل' % (
+            today, last_published or '—')
+    return True, 'استدراك: أحدث جلسة متوقعة %s لسه مش منشورة (آخر جلسة %s واليوم %s مش يوم جلسة) — تشغيل' % (
+        expected, last_published or '—', now.strftime('%A'))
 
 
 def main(argv=None):

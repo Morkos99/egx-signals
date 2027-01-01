@@ -128,9 +128,9 @@ const mubDate = mubDates.sort().pop() || null;
 const probed = probe.length, agree = mubAgree.length;
 const forcedDate = process.env.EGX_SESSION_DATE || null;
 const cairoNow = cairoDateTime();
-// تاريخ الجلسة لازم يكون تاريخ النهاردة في القاهرة؛ وبوابة الإغلاق تحت بتتأكد إن
-// LAST_TRADE_DATE من أراب فاينانس = التاريخ ده والساعة بعد 15:00 (المزاد خلص).
-const today = forcedDate || cairoNow.date;
+// تاريخ الجلسة = آخر جلسة موجودة فعلاً في أراب فاينانس. لو النهاردة مش يوم جلسة
+// (أو المصدر لسه على جلسة فاتت) دي جلسة استدراك، والبوابة تحت بتمنع وقت السوق المفتوح ومنع التكرار.
+const today = forcedDate || afDate || cairoNow.date;
 
 // بند 85: نحفظ لقطتين من المصدرين (الكون بس) بعد ما عرفنا تاريخ الجلسة، عشان crosscheck.py يقارنهم قبل أي دمج.
 // كل صف أراب فاينانس فيه تاريخه؛ crosscheck بيحسب المتداول النهاردة بس (تاريخه = تاريخ الجلسة).
@@ -139,10 +139,11 @@ fs.writeFileSync(`${SOURCEDIR}/arabfinance.json`, JSON.stringify({
   date: today, session_date: today,
   universe: universe.size, rows: afSnapRows,
 }));
+const egxSnapDate = egxDates.length ? egxDates[egxDates.length - 1] : null;
 fs.writeFileSync(`${SOURCEDIR}/egx_official.json`, JSON.stringify({
   source: 'egx_official', ok: egxErr == null, error: egxErr,
-  date: egxDates.length ? egxDates[egxDates.length - 1] : null,
-  session_date: today,
+  date: egxSnapDate,
+  session_date: egxSnapDate,
   universe: universe.size, rows: egxSnapRows,
 }));
 
@@ -169,6 +170,10 @@ if (!closeStatus.ok) {
   console.log(`WAIT: ${closeStatus.reason} | af ${afDate || '—'} | official ${officialDate || '—'} | mubasher ${mubDate || '—'} | last ${lastHave || '—'}`);
   process.exit(0);
 }
+if (closeStatus.backfill) console.log(`BACKFILL: session ${today} is older than Cairo today ${cairoNow.date} — catch-up publish after market close`);
+if (egxErr) console.log(`WARN: official exchange feed unavailable (${egxErr}) — using Arab Finance close; documented second-source fallback`);
+else if (officialDate && officialDate < today) console.log(`WARN: official exchange feed is stale (official ${officialDate} < session ${today}) — using Arab Finance close; documented second-source fallback`);
+if (probed && mubDates.length === 0) console.log('WARN: Mubasher unreachable — using Arab Finance close; documented second-source fallback');
 if (probed && agree < Math.ceil(probed * 0.6)) console.log(`WARN: arab finance looks stale — agrees with Mubasher on only ${agree}/${probed} probes`);
 console.log(`session ${today}: official ${officialDate} | mubasher ${mubDate} | af ${afDate} | cairo ${cairoNow.date} ${cairoNow.time} | agree ${agree}/${probed}`);
 const rows = [];

@@ -24,11 +24,16 @@ fi
 # ولو الـfetch قال SKIP (الجلسة اللي عند المصدر مسجلة عندنا خلاص) بنوقف المحاولات على طول.
 # بند 85: بعد كل سحب ناجح بنقارن أراب فاينانس مع البورصة الرسمية (engine/crosscheck.py).
 # أي فرق في إغلاق أو إغلاق سابق لسهم مشترك = وقف فوري (كود 1) بدون retry ولا فولباك ولا نشر.
+# EGX_BACKFILL=1: استدراك — الدمج اتعمل من live/days قبل التشغيل، فنتخطى السحب/الفولباك.
 cd "$E/live"
 DAY=""
 NEWFILE=""
 DONE=0
 LAST_FAIL=""
+if [ "${EGX_BACKFILL:-0}" = "1" ]; then
+  echo "BACKFILL: تخطي السحب — الدمج اتعمل من live/days قبل التشغيل"
+  DONE=1
+else
 i=1
 while [ "$i" -le 3 ]; do
   TMPOUT="/tmp/fetch_day.out.$$"
@@ -37,8 +42,9 @@ while [ "$i" -le 3 ]; do
   OUT=$(cat "$TMPOUT" | tee /dev/stderr | tail -20)
   rm -f "$TMPOUT"
   echo "$OUT"
-  # WAIT: الجلسة لسه مقفلتش أو تاريخ آخر إغلاق مش النهاردة. نتخطى من غير crosscheck/نشر
+  # WAIT: جلسة النهاردة لسه مقفلتش أو وقت السوق المفتوح. نتخطى من غير crosscheck/نشر
   # بكود 42 عشان daily.yml يعرف إن ده تخطي مؤقت مش فشل، والتشغيل الجاي يحاول تاني.
+  # الجلسات القديمة اللي لسه مش منشورة (استدراك) بتعدي البوابة وتتنشر.
   WAIT_MSG=$(printf '%s\n' "$OUT" | sed -n 's/^WAIT: //p' | head -1)
   if [ "$RC" -eq 0 ] && [ -n "$WAIT_MSG" ]; then
     echo "WAIT_SKIP: الجلسة لسه مش جاهزة — مفيش أسعار ناقصة هتتنشر؛ التشغيل الجاي هيحاول تاني"
@@ -52,7 +58,7 @@ while [ "$i" -le 3 ]; do
     exit 42
   fi
   if [ "$RC" -eq 0 ]; then
-    if CC=$(python3 "$R/engine/crosscheck.py" "$E/live/sources/arabfinance.json" "$E/live/sources/egx_official.json" "$R/engine/crosscheck_report.txt" 2>&1); then
+    if CC=$(python3 "$R/engine/crosscheck.py" "$E/live/sources/arabfinance.json" "$E/live/sources/egx_official.json" "$R/engine/crosscheck_report.txt" --allow-official-fallback 2>&1); then
       printf '%s\n' "$CC"
     else
       printf '%s\n' "$CC"
@@ -82,11 +88,12 @@ done
 
 # الفولباك بيشتغل بس لو مفيش جلسة جديدة.
 MANUAL=""
-if [ -z "$NEWFILE" ]; then
+if [ -z "$NEWFILE" ] && [ "${EGX_BACKFILL:-0}" != "1" ]; then
   MANUAL=$(ls -1 "$R"/manual-prices/*.csv 2>/dev/null | sort || true)
   if [ -n "$MANUAL" ]; then
     echo "FALLBACK: السحب مش جاب جلسة جديدة — بستخدم ملفات manual-prices/"
   fi
+fi
 fi
 
 # بند 12: تحديث إجراءات الشركات من الإفصاحات الرسمية قبل الدمج.

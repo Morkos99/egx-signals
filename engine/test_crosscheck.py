@@ -212,6 +212,52 @@ def test_last_trade_diff_does_not_fail(tmp_path):
     assert res['diffs'] == []
 
 
+def test_stale_official_fallback_passes_with_warning(tmp_path):
+    af = _snap([{'ticker': 'COMI', 'close': 126.49, 'prev': 125.5}], date='2026-12-31',
+               session_date='2026-12-31', universe=2)
+    egx = _snap([{'ticker': 'COMI', 'close': 120.0, 'prev': 120.0, 'date': '2026-12-30'}],
+                source='egx_official', date='2026-12-30', session_date='2026-12-30', universe=2)
+    afp = _write(tmp_path, 'af.json', af)
+    egxp = _write(tmp_path, 'egx.json', egx)
+    rp = str(tmp_path / 'report.txt')
+    ok, report, res = m.run_crosscheck(afp, egxp, rp, allow_official_fallback=True)
+    assert ok is True
+    assert res['fallback_used'] is True
+    assert res['official_stale'] is True
+    assert res['warnings']
+    assert 'الفيد الرسمي متأخر' in report or 'الفيد الرسمي لسه' in report
+    assert 'النتيجة: PASS' in report
+
+
+def test_official_unavailable_fallback_passes_with_warning(tmp_path):
+    af = _snap([{'ticker': 'COMI', 'close': 126.49, 'prev': 125.5}],
+               date='2026-12-31', session_date='2026-12-31', universe=2)
+    egx = _snap([], source='egx_official', ok=False, error='timeout',
+                date='2026-12-31', session_date='2026-12-31', universe=2)
+    afp = _write(tmp_path, 'af.json', af)
+    egxp = _write(tmp_path, 'egx.json', egx)
+    rp = str(tmp_path / 'report.txt')
+    ok, report, res = m.run_crosscheck(afp, egxp, rp, allow_official_fallback=True)
+    assert ok is True
+    assert res['fallback_used'] is True
+    assert 'استثناء المصدر التاني' in report
+    assert 'النتيجة: PASS' in report
+
+
+def test_same_session_price_diff_still_fails_with_fallback(tmp_path):
+    af = _snap([{'ticker': 'COMI', 'close': 126.49, 'prev': 125.5}],
+               date='2026-12-31', session_date='2026-12-31', universe=2)
+    egx = _snap([{'ticker': 'COMI', 'close': 126.50, 'prev': 125.5, 'date': '2026-12-31'}],
+                source='egx_official', date='2026-12-31', session_date='2026-12-31', universe=2)
+    afp = _write(tmp_path, 'af.json', af)
+    egxp = _write(tmp_path, 'egx.json', egx)
+    rp = str(tmp_path / 'report.txt')
+    ok, report, res = m.run_crosscheck(afp, egxp, rp, allow_official_fallback=True)
+    assert ok is False
+    assert res['fallback_used'] is False
+    assert 'FALL' in report or 'FAIL' in report
+
+
 def test_not_shared_counted_not_failing(tmp_path):
     af = _snap([
         {'ticker': 'COMI', 'close': 126.49, 'prev': 125.5},

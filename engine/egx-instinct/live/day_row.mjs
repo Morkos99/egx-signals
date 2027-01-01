@@ -35,19 +35,25 @@ export function latestTradeDate(dates) {
   return valid.length ? valid[valid.length - 1] : null;
 }
 
-// لازم LAST_TRADE_DATE من أراب فاينانس = تاريخ النهاردة في القاهرة، والساعة بعد 15:00،
-// عشان ده معناه إن المزاد خلص والإغلاق المنشور هو CLOSE_PRICE. قبل كده نتخطى من غير نشر.
+// بوابة الجلسة: جلسة النهاردة ممنوعة قبل 15:00 القاهرة (السوق مفتوح/المزاد لسه مخلصش).
+// جلسة قديمة من أراب فاينانس (afDate < cairoDate) مسموحة في أي وقت يكون السوق فيه مقفول
+// عشان الاستدراك: الجلسات اللي فاتت تتلحق حتى لو النهاردة مش يوم جلسة.
 export function closingSessionStatus({ cairoDate, cairoHM, afDate, forcedDate = null }) {
   if (forcedDate) return { ok: true, reason: '' };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(cairoDate || '')) return { ok: false, reason: 'تعذر تحديد تاريخ القاهرة' };
-  if (!cairoHM || cairoHM <= '1500') {
+  if (!afDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(afDate))) {
+    return { ok: false, reason: 'مفيش LAST_TRADE_DATE من أراب فاينانس' };
+  }
+  const dow = new Date(cairoDate + 'T12:00:00Z').getUTCDay();
+  const tradingDay = dow >= 0 && dow <= 4; // الأحد=0 ... الخميس=4؛ الجمعة=5 والسبت=6
+  if (tradingDay && (!cairoHM || cairoHM <= '1500')) {
     return { ok: false, reason: `الساعة ${cairoHM || '—'} القاهرة — السوق لسه مفتوح/المزاد لسه مخلصش (مسموح بعد 15:00)` };
   }
-  if (!afDate) return { ok: false, reason: 'مفيش LAST_TRADE_DATE من أراب فاينانس' };
-  if (afDate !== cairoDate) {
-    return { ok: false, reason: `LAST_TRADE_DATE من أراب فاينانس = ${afDate} ومش تاريخ جلسة النهاردة ${cairoDate}` };
+  if (afDate > cairoDate) {
+    return { ok: false, reason: `LAST_TRADE_DATE من أراب فاينانس = ${afDate} أحدث من تاريخ القاهرة ${cairoDate}` };
   }
-  return { ok: true, reason: '' };
+  if (afDate === cairoDate) return { ok: true, reason: '' };
+  return { ok: true, reason: '', backfill: true, sessionDate: afDate };
 }
 
 export function normalizeAfRow(r) {

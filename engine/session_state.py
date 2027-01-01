@@ -29,7 +29,7 @@ def main():
     if skip_day < last_have:
         print('FAIL: SKIP بتاريخ %s أقدم من آخر جلسة عندنا %s' % (skip_day, last_have))
         return 1
-    if skip_day == today or dow in ('Fri', 'Sat'):
+    if skip_day == last_have or skip_day == today or dow in ('Fri', 'Sat'):
         print('مفيش جلسة جديدة — الجلسة متسجلة خلاص (%s)' % skip_day)
         return 0
 
