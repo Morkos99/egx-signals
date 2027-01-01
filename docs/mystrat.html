@@ -93,8 +93,10 @@ svg.chart{width:100%;height:230px;display:block}
   </div>
 </main>
 <script>
-var G=['G01','G02','G03','G04','G05','G06','G07','G08','G09','G10','G11','G11b','G01k','G06k','G09k','G10k'];
-var Q=(location.search.match(/[?&]g=([A-Za-z0-9]+)/)||[])[1];
+var G=[];
+function defaultFrom(last){if(!last)return '';var d=new Date(last);d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,10);}
+var Q=(location.search.match(/[?&]g=([^&]+)/)||[])[1];
+if(Q)Q=decodeURIComponent(Q);
 var CURG=Q||localStorage.getItem('egx-pick')||'G01';
 var DATA=null;
 function money(v){return Math.round(v).toLocaleString('en-US')}
@@ -108,26 +110,30 @@ function price(v){
 }
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
 var sel=document.getElementById('sel');
-G.forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g;sel.appendChild(o)});
-sel.value=CURG;
 
 fetch('curves.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){window.CURVES=c;ready()});
 function ready(){
-  document.getElementById('from').value=localStorage.getItem('egx-from')||'2026-12-13';
   document.getElementById('to').value=localStorage.getItem('egx-to')||'';
-  load(sel.value);
+  fetch('live/signals.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    G=Object.keys(j);
+    sel.innerHTML='';
+    G.forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g;sel.appendChild(o)});
+    var want=CURG;
+    if(G.indexOf(want)<0){document.getElementById('log').innerHTML='<div class="note">المجموعة '+want+' مالهاش إشارات حية.</div>';return;}
+    sel.value=want;load(want);
+  });
 }
 function load(g){
   CURG=g;sel.value=g;
   var t=document.getElementById('log');t.innerHTML='<div class="note">بيحمّل…</div>';
-  fetch('live/g/'+g+'.json').then(function(r){return r.json()}).then(function(j){DATA=j;render();});
+  fetch('live/g/'+encodeURIComponent(g)+'.json').then(function(r){return r.json()}).then(function(j){DATA=j;var f=document.getElementById('from');if(!f.value)f.value=localStorage.getItem('egx-from')||defaultFrom(j.eq&&j.eq.length?j.eq[j.eq.length-1][0]:'');render();});
 }
 function valAt(a,d){var v=null;for(var i=0;i<a.length;i++){if(a[i][0]<=d)v=a[i][1];else break;}return v===null?a[0][1]:v;}
 
 function render(){
   if(!DATA)return;
   document.getElementById('hn').textContent=sel.value;
-  var from=document.getElementById('from').value||'2026-12-13';
+  var from=document.getElementById('from').value||defaultFrom(DATA.eq&&DATA.eq.length?DATA.eq[DATA.eq.length-1][0]:'');
   var to=document.getElementById('to').value||null;
   localStorage.setItem('egx-from',from);
   var eq=DATA.eq, base=valAt(eq,from), cur=to?valAt(eq,to):eq[eq.length-1][1];

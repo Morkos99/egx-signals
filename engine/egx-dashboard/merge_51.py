@@ -82,8 +82,8 @@ def main():
     sp = os.path.join(D, 'summary.json')
     summ = load(sp, {})
     summ[NAME] = {'tr': q.get('trades'), 'wr': q.get('winRate'), 'best': q.get('bestPct'),
-                  'worst': q.get('worstPct'), 'dd': q.get('dd'), 'cum': q.get('cum'),
-                  'pk': '2017-2026'}
+                  'worst': q.get('worstPct'), 'dd': abs(q.get('dd') or 0), 'cum': q.get('cum'),
+                  'pk': '2017-2026', 'notop3': q.get('cumWithoutTop3'), 'exp': q.get('exposure')}
     save(sp, summ)
 
     # live signals + live/g/G51.json

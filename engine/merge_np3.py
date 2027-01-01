@@ -33,6 +33,14 @@ def main():
     src_summary = load(os.path.join(SRC, 'summary.json'))
 
     new_groups = src_data.get('g') or []
+    # Drawdown is a magnitude everywhere else on the site; normalize a negative source value.
+    for g in new_groups:
+        for q in g.get('p', {}).values():
+            if isinstance(q.get('dd'), (int, float)):
+                q['dd'] = abs(q['dd'])
+    for v in src_summary.values():
+        if isinstance(v.get('dd'), (int, float)):
+            v['dd'] = abs(v['dd'])
     names = [g['n'] for g in new_groups]
     if not names:
         print('merge_np3: مفيش مجموعات في المصدر', file=sys.stderr)

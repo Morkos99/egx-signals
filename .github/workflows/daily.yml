@@ -113,6 +113,10 @@ jobs:
             echo 'no new session: recompute skipped by design'
           fi
 
+      - name: site numbers test
+        if: success() && steps.guard.outputs.go == 'yes' && steps.pipeline.outputs.wait != 'yes'
+        run: python3 engine/test_site_numbers.py
+
       # أي فشل في daily pipeline (ومنها CROSSCHECK FAIL) لازم يوقف كل الخطوات اللي بعدها:
       # مفيش تحقق ولا commit ولا push ولا نشر. success() مكتوبة بالصراحة عشان الضمان يبان.
       - name: verify published data

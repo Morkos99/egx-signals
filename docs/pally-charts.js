@@ -325,7 +325,7 @@
     return legend([
       { n: g + ' — بعد التكاليف', c: '#3b82f6' },
       { n: 'EGX100', c: '#b93a32' }
-    ]) + h + '<div class="pc-note">2026 YTD: المسار حتى 2026-12-17 وEGX100 حتى 2026-12-16 (آخر جلسة في ملف المؤشر).</div>';
+    ]) + h + '<div class="pc-note">2026 YTD: المسار حتى '+dates[dates.length-1]+' وEGX100 حتى '+(i100.length?i100[i100.length-1][0]:'—')+'.</div>';
   }
 
   function animate(root) {

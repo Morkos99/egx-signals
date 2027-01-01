@@ -50,8 +50,8 @@ h3{margin:0 0 4px;font-size:15px}
 <main>
   <div class="card">
     <div class="k">إيه الصفحة دي</div>
-    <p style="margin:6px 0 0;font-size:13.5px">كل استراتيجية بتتكون من 2–4 مؤشرات. الصفقة بتتفتح لما <b>كل</b> المفاتيح تدّي شراء، وبتتقفل لما أي مفتاح يخرج من الشراء، أو لما السعر ينزل 25% من أعلى قمة (وقف متحرك). الشرا والبيع على إغلاق اليوم، عمولة 0.18% + 2 جنيه، انزلاق 0.5%، وحد أقصى 10 مراكز.</p>
-    <p style="margin:6px 0 0;font-size:13.5px" class="dim">الفروق بين الـ48: (١) المؤشرات نفسها — أصلي / حماية / ترتيب. (٢) حماية = نفس المؤشرات + وقف دخول لما EGX100 يبقى تحت متوسطه 200 لمدة 5 جلسات. (٣) ترتيب = نفس المؤشرات + ترتيب الصفقات بالمكسب المتوقع و12 مكان بدل 10.</p>
+    <p style="margin:6px 0 0;font-size:13.5px">كل استراتيجية بتتكون من 2–4 مؤشرات. الصفقة بتتفتح لما <b>كل</b> المفاتيح تدّي شراء، وبتتقفل لما أي مفتاح يخرج من الشراء، أو لما السعر ينزل 25% من أعلى قمة (وقف متحرك). الشراء والبيع على إغلاق الجلسة اللي بعد الإشارة، عمولة 0.18% + 2 جنيه، انزلاق 0.5%، وحدود المراكز حسب كل مجموعة.</p>
+    <p style="margin:6px 0 0;font-size:13.5px" class="dim">الفروق بين مجموعات الـ48 الأصلية: (١) المؤشرات نفسها — أصلي / حماية / ترتيب. (٢) حماية = نفس المؤشرات + وقف دخول لما EGX100 يبقى تحت متوسطه 200 لمدة 5 جلسات. (٣) ترتيب = نفس المؤشرات + ترتيب الصفقات بالمكسب المتوقع و12 مكان بدل 10.</p>
   </div>
   <div class="filters">
     <button data-f="all" class="on">الكل (48)</button>
@@ -123,7 +123,7 @@ function render(){
        '<div class="row2"><span class="dim">أقصى نزول</span><span>'+q.dd.toFixed(0)+'%</span></div>'+
        '<div class="row2"><span class="dim">نسبة الكسب</span><span>'+q.winRate.toFixed(0)+'%</span></div>'+
        '<div class="row2"><span class="dim">عدد الصفقات</span><span>'+q.trades+'</span></div>'+
-       '<div class="row2"><span class="dim">العائد بدون أكبر 3 صفقات</span><span>'+pct(q.cumWithoutTop3)+'</span></div>'+
+       '<div class="row2"><span class="dim">العائد بدون أكبر 3 صفقات</span><span>'+(q.cumWithoutTop3==null?'—':pct(q.cumWithoutTop3))+'</span></div>'+
        (pro.length?'<ul class="pro">'+pro.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'')+
        (con.length?'<ul class="con">'+con.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'')+
        '</div>';
