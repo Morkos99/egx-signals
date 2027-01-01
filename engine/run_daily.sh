@@ -9,6 +9,8 @@ W=${EGX_WORK:-/mnt/archil/buffy/work}
 E=$W/egx-instinct
 C=$E/packtest/pk/src/combo
 export EGX_WORK="$W"
+# بند 141: افتراضي النشر بأراب فاينانس لو البورصة الرسمية متأخرة (wait = انتظر الرسمي).
+export OFFICIAL_LAG_POLICY="${OFFICIAL_LAG_POLICY:-af_only}"
 
 # 0) البيانات مخزّنة gz في الريبو — بتتفك هنا وقت التشغيل
 if [ ! -f "$E/prices-eaa362b7.csv" ]; then
@@ -58,7 +60,7 @@ while [ "$i" -le 3 ]; do
     exit 42
   fi
   if [ "$RC" -eq 0 ]; then
-    if CC=$(python3 "$R/engine/crosscheck.py" "$E/live/sources/arabfinance.json" "$E/live/sources/egx_official.json" "$R/engine/crosscheck_report.txt" --allow-official-fallback 2>&1); then
+    if CC=$(python3 "$R/engine/crosscheck.py" "$E/live/sources/arabfinance.json" "$E/live/sources/egx_official.json" "$R/engine/crosscheck_report.txt" 2>&1); then
       printf '%s\n' "$CC"
     else
       printf '%s\n' "$CC"

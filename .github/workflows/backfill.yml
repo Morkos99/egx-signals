@@ -1,4 +1,7 @@
 name: backfill missed sessions
+
+env:
+  OFFICIAL_LAG_POLICY: af_only
 on:
   workflow_dispatch:
 

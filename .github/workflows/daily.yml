@@ -1,4 +1,7 @@
 name: daily engine
+
+env:
+  OFFICIAL_LAG_POLICY: af_only
 on:
   schedule:
     # GitHub cron بالـUTC، والقاهرة بتتغير بين الشتا (UTC+2) والصيف (UTC+3).
