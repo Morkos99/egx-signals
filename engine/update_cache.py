@@ -43,19 +43,29 @@ def main():
         dayprices.setdefault(d, {}).setdefault(r['ticker'], [
             float(r['open']), float(r['high']), float(r['low']), float(r['close']), float(r['volume'])])
 
-    days = sorted(dayprices)
     out = bytearray()
     off = 0
     added = 0
     for t in m['tickers']:
         n = len(t['dates'])
-        out += buf[off:off + n * 40]
+        start = off
         off += n * 40
-        for d in days:
-            if t['dates'] and t['dates'][-1] < d and t['t'] in dayprices[d]:
-                out += struct.pack('<5d', *dayprices[d][t['t']])
-                t['dates'].append(d)
-                added += 1
+        bars = {}
+        for i, d in enumerate(t['dates']):
+            bars[d] = struct.unpack_from('<5d', buf, start + i * 40)
+        hist = allhist.get(t['t'], {})
+        # Include a missed older session too (backfill): add any date that is in prices but not in the cache.
+        missing = [d for d in sorted(hist) if d not in bars]
+        if not missing:
+            out += buf[start:off]
+            continue
+        for d in missing:
+            bars[d] = hist[d]
+        new_dates = sorted(bars)
+        for d in new_dates:
+            out += struct.pack('<5d', *bars[d])
+        t['dates'] = new_dates
+        added += len(missing)
 
     # A ticker that has price history but is not in the cache yet is ADDED, with its full series.
     # Live/paper universe rule (owner, 13 Dec 2026): every stock with price data belongs in the universe,

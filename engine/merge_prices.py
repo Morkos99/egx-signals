@@ -121,10 +121,23 @@ def main(argv=None):
 
     if add:
         add.sort(key=lambda x: (x['date'], x['ticker']))
-        with open(prices_path, 'a', newline='') as fh:
-            w = csv.DictWriter(fh, fieldnames=COLS)
-            for r in add:
-                w.writerow(r)
+        last_existing = max((r['date'] for r in rows), default='')
+        if last_existing and add[0]['date'] <= last_existing:
+            # A missed older session (backfill): insert in time order, not only append at the end.
+            merged = rows + add
+            merged.sort(key=lambda x: (x['date'], x['ticker']))
+            tmp_path = prices_path + '.tmp'
+            with open(tmp_path, 'w', newline='') as fh:
+                w = csv.DictWriter(fh, fieldnames=COLS)
+                w.writeheader()
+                for r in merged:
+                    w.writerow({c: r[c] for c in COLS})
+            os.replace(tmp_path, prices_path)
+        else:
+            with open(prices_path, 'a', newline='') as fh:
+                w = csv.DictWriter(fh, fieldnames=COLS)
+                for r in add:
+                    w.writerow(r)
 
     os.makedirs(os.path.dirname(FLAG_FILE), exist_ok=True)
     with open(FLAG_FILE, 'w', newline='') as fh:

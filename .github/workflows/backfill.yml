@@ -1,0 +1,69 @@
+name: backfill missed sessions
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-engine
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: link absolute paths
+        run: |
+          sudo sh engine/setup_paths.sh
+          sudo chown -R "$(id -u):$(id -g)" engine docs
+
+      - name: preflight
+        run: sh engine/preflight.sh
+
+      # صفحة EGX100 الرسمية محمية بـF5، فبنحتاج Chromium حقيقي لتحديثها.
+      - name: install Playwright Chromium for EGX100
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: backfill pipeline
+        env:
+          TZ: Africa/Cairo
+        run: sh engine/backfill.sh
+
+      - name: verify published data
+        if: success()
+        run: python3 engine/verify_docs.py
+
+      - name: publish = commit docs
+        if: success()
+        run: |
+          git config user.name 'Morkos99'
+          git config user.email 'morkos.trading@gmail.com'
+          git add -A docs engine/last_run.json engine/corporate_actions.json
+          git add engine/egx-instinct/prices-eaa362b7.csv.gz engine/egx-instinct/elig3.csv.gz engine/egx-instinct/packtest/pk/src/combo/bars_cache.json engine/egx-instinct/packtest/pk/src/combo/bars_cache.bin engine/egx-instinct/live/close_no_auction.csv
+          if [ -f engine/egx-instinct/listed_shares.csv ]; then git add engine/egx-instinct/listed_shares.csv; fi
+          if git diff --cached --quiet; then
+            echo 'no change'
+          else
+            git commit -m "data: backfill run $(date -u +%F)"
+            git push
+          fi
+
+      - name: verify published bytes
+        if: success()
+        env:
+          EGX_WORK: /mnt/archil/buffy/work
+        run: python3 engine/verify_publish.py

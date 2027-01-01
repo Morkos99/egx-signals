@@ -1,6 +1,6 @@
 #!/bin/sh
 # استدراك الجلسات الفايتة بأمر واحد:
-# يدمج كل ملفات live/days/<YYYY-MM-DD>.csv الأحدث من آخر جلسة في الأسعار (بالترتيب)،
+# يدمج كل ملفات live/days/<YYYY-MM-DD>.csv اللي تاريخها مش موجود في الأسعار (جلسة ناقصة/فايتة، بالترتيب)،
 # يطبق إجراءات الشركات ويحدّث الكاش، وبعدين يعيد الحساب والنشر بالكامل.
 # الاستخدام: sh engine/backfill.sh
 set -e
@@ -30,7 +30,7 @@ for f in "$E"/live/days/*.csv; do
     20??-??-??) ;;
     *) continue ;;
   esac
-  if [ "$d" \> "$LAST" ]; then
+  if ! awk -F, -v d="$d" 'NR>1 && $1==d {found=1; exit} END{exit !found}' "$E/prices-eaa362b7.csv"; then
     FILES="$FILES
 $f"
   fi
@@ -38,7 +38,7 @@ done
 FILES=$(printf '%s\n' "$FILES" | sed '/^$/d' | sort)
 
 if [ -z "$FILES" ]; then
-  echo "BACKFILL: مفيش جلسات فايتة في live/days بعد $LAST"
+  echo "BACKFILL: مفيش جلسات ناقصة في live/days (آخر جلسة في الأسعار $LAST)"
   exit 0
 fi
 
