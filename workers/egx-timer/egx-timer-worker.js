@@ -11,6 +11,10 @@ function json(data, init = {}) {
   });
 }
 
+export function hcConfigured(env = {}) {
+  return Boolean(String(env && env.HC_PING_URL || '').trim());
+}
+
 export function cairoParts(date = new Date()) {
   const fmt = new Intl.DateTimeFormat('en-GB', {
     timeZone: TZ,
@@ -24,6 +28,32 @@ export function cairoParts(date = new Date()) {
   const d = `${parts.year}-${parts.month}-${parts.day}`;
   const t = `${parts.hour}:${parts.minute}:${parts.second}`;
   return { date: d, time: t, hm: `${parts.hour}:${parts.minute}`, iso: `${d}T${t}` };
+}
+
+// Optional healthchecks.io ping. Any failure is logged as a warning and never stops the check.
+export async function pingHealthcheck(env = {}, ok = true, reason = '') {
+  const base = String(env && env.HC_PING_URL || '').trim();
+  if (!base) {
+    console.log('HC_PING_URL is not configured; skipping healthcheck ping');
+    return {
+      configured: false, sent: false, ok: false,
+      reason: 'HC_PING_URL is not configured',
+    };
+  }
+  const url = ok ? base : `${base.replace(/\/+$/, '')}/fail`;
+  try {
+    const res = await fetch(url, { method: 'GET' });
+    if (!res || !res.ok) {
+      const status = res ? res.status : 0;
+      console.warn(`HC_PING warn: healthcheck ping returned HTTP ${status}`);
+      return { configured: true, sent: false, ok: false, status, reason: `HTTP ${status}` };
+    }
+    return { configured: true, sent: true, ok: true, status: res.status };
+  } catch (e) {
+    const reasonText = e && e.message ? e.message : String(e);
+    console.warn(`HC_PING warn: healthcheck ping failed: ${reasonText}`);
+    return { configured: true, sent: false, ok: false, reason: reasonText };
+  }
 }
 
 async function fetchLatestSuccessfulRun(env) {
@@ -46,40 +76,62 @@ async function fetchLatestSuccessfulRun(env) {
 async function sendAlert(env, text) {
   console.log(text);
   if (!env.ALERT_WEBHOOK_URL) return { sent: false, reason: 'ALERT_WEBHOOK_URL is not configured' };
-  const res = await fetch(env.ALERT_WEBHOOK_URL, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ text, worker: 'egx-timer', SLOTS, TZ }),
-  });
-  if (!res.ok) throw new Error(`alert webhook ${res.status}`);
-  return { sent: true };
+  try {
+    const res = await fetch(env.ALERT_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, worker: 'egx-timer', SLOTS, TZ }),
+    });
+    if (!res.ok) {
+      console.warn(`ALERT warn: webhook returned HTTP ${res.status}`);
+      return { sent: false, reason: `HTTP ${res.status}` };
+    }
+    return { sent: true };
+  } catch (e) {
+    console.warn(`ALERT warn: ${e && e.message ? e.message : e}`);
+    return { sent: false, reason: e && e.message ? e.message : String(e) };
+  }
 }
 
 export async function checkLastRun(nowDate = new Date(), env = {}) {
   const now = cairoParts(nowDate);
   const alertAfter = env.ALERT_AFTER_CAIRO || ALERT_AFTER_CAIRO;
   if (now.hm < alertAfter) {
-    return { alert: false, reason: `before ${alertAfter} Cairo`, nowCairo: now.iso, SLOTS, TZ };
+    const hc = await pingHealthcheck(env, true, `before ${alertAfter} Cairo`);
+    return { alert: false, reason: `before ${alertAfter} Cairo`, nowCairo: now.iso, SLOTS, TZ, hc };
   }
-  const latest = await fetchLatestSuccessfulRun(env);
+
+  let latest;
+  try {
+    latest = await fetchLatestSuccessfulRun(env);
+  } catch (e) {
+    const message = `egx-timer: check failed: ${e && e.message ? e.message : e}`;
+    const hc = await pingHealthcheck(env, false, 'check failed');
+    const sent = await sendAlert(env, message);
+    return { alert: true, message, sent, nowCairo: now.iso, SLOTS, TZ, hc };
+  }
+
   const latestCairo = latest && latest.created_at ? cairoParts(new Date(latest.created_at)) : null;
   const hasSuccessToday = latestCairo && latestCairo.date === now.date;
   if (hasSuccessToday) {
+    const hc = await pingHealthcheck(env, true, 'successful run today');
     return {
       alert: false, reason: 'successful run today',
-      nowCairo: now.iso, latestSuccessCairo: latestCairo.iso, SLOTS, TZ,
+      nowCairo: now.iso, latestSuccessCairo: latestCairo.iso, SLOTS, TZ, hc,
     };
   }
+
   const message = `egx-timer: no successful daily run before ${alertAfter} Cairo on ${now.date}`;
+  const hc = await pingHealthcheck(env, false, 'no successful run before alert time');
   const sent = await sendAlert(env, message);
   return {
     alert: true, message, sent,
     nowCairo: now.iso, latestSuccessCairo: latestCairo ? latestCairo.iso : null,
-    SLOTS, TZ,
+    SLOTS, TZ, hc,
   };
 }
 
-export async function handleRequest(request) {
+export async function handleRequest(request, env = {}) {
   const url = new URL(request.url);
   if (url.pathname === '/status') {
     const now = cairoParts(new Date());
@@ -93,6 +145,7 @@ export async function handleRequest(request) {
       nowCairoDisplay: `${now.date} ${now.time}`,
       slots: SLOTS,
       alertAfterCairo: ALERT_AFTER_CAIRO,
+      hc_configured: hcConfigured(env),
     });
   }
   if (url.pathname === '/' || url.pathname === '') {
@@ -105,8 +158,8 @@ export async function handleRequest(request) {
 }
 
 export default {
-  async fetch(request) {
-    return handleRequest(request);
+  async fetch(request, env = {}) {
+    return handleRequest(request, env);
   },
   async scheduled(event, env, ctx) {
     const now = event && event.scheduledTime ? new Date(event.scheduledTime) : new Date();

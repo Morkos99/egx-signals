@@ -20,7 +20,10 @@ crons = [
 GITHUB_REPO = "Morkos99/egx-signals"
 WORKFLOW_FILE = "daily.yml"
 ALERT_AFTER_CAIRO = "21:00"
+# HC_PING_URL is optional and must be stored as a secret, never committed:
+#   npx wrangler secret put HC_PING_URL
+# HC_PING_URL = ""  # placeholder only — use wrangler secret put for the real URL
 
-# Secrets are placeholders here and must not be committed with real values:
+# Other secrets are placeholders here and must not be committed with real values:
 #   npx wrangler secret put GITHUB_TOKEN
 #   npx wrangler secret put ALERT_WEBHOOK_URL
