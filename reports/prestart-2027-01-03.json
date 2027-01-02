@@ -1,0 +1,79 @@
+{
+  "report": "prestart-2027-01-03",
+  "date": "2027-01-02",
+  "overall": "FAIL",
+  "items": [
+    {
+      "id": 1,
+      "name": "portfolio",
+      "status": "PASS",
+      "evidence": [
+        "docs/portfolio.json: start=2027-01-01, startCash=100000, groups=166, all flat=True",
+        "docs/archive/portfolio_2026-12.json: groups=166, start=2026-12-13, last_update=2026-12-31"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "paths",
+      "status": "PASS",
+      "evidence": [
+        "groups.mjs:120 groupSpecs -> 165 specs, missing/incomplete=0",
+        "slots: 10 for 90 paths, 12 for 75 paths; rank prof=75, default alpha=90 (measure.mjs:474,522-523)",
+        "48 legacy paths + G49 + 116 F01-F29 arms = 165 engine paths; + G50 paper = 166",
+        "missing keys psar/amts15/hold120: getState throws ENOENT from measure.mjs:134-139; run_daily.sh:6 set -e; no silent skip"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "daily_workflow",
+      "status": "PASS",
+      "evidence": [
+        ".github/workflows/daily.yml:6-20 schedule 0-4 with DST UTC slots; daily.yml:92 TZ=Africa/Cairo",
+        "engine/daily_guard.py:26,82 rejects schedule at <=15:00 Cairo",
+        "2027-01-03 is Sunday and included in cron 0-4",
+        "pytest daily_guard + corporate_actions: 26 passed; GitHub workflow daily engine active and last run success"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "publish_and_review",
+      "status": "PASS",
+      "evidence": [
+        ".github/workflows/daily.yml:129 publish step and :145 verify published bytes",
+        ".github/workflows/review.yml:7-11,34,73 schedule 19:30/21:45 Cairo with DST variants",
+        "GitHub workflow independent daily review active and last run success",
+        "verify_publish.py: 411 files byte-identical to https://morkos99.github.io/egx-signals"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "prices",
+      "status": "PASS",
+      "evidence": [
+        "docs/prices.json: session=2026-12-31, count=230, source=engine/egx-instinct/prices-eaa362b7.csv.gz",
+        "Python comparison: 230 tickers same, all closes match, zero mismatches"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "corporate_actions",
+      "status": "PASS",
+      "evidence": [
+        "engine/corporate_actions.json: AIHC pending, ex_date=null, factor=null, listing_date=null, applied_at=null",
+        "pytest engine: 78 passed; Node tests: 27 passed; pending AIHC excluded from confirmed actions/prices/groups"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "timer_worker",
+      "status": "FAIL",
+      "evidence": [
+        "No egx-timer/wrangler/worker file or reference in repo or workspace",
+        "GitHub API: Morkos99/egx-timer returns 404; no timer/wrangler/worker files in available repos",
+        "No Cloudflare token or wrangler config available; cannot read SLOTS from deployed worker"
+      ],
+      "needs_decision": "Provide egx-timer worker source/URL or Cloudflare credential, or confirm SLOTS manually before 2027-01-03."
+    }
+  ],
+  "published_numbers_touched": false
+}
