@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRightsWindows, isRightsBlocked, buildDividendEvents } from './corporate_actions.mjs';
+import fs from 'node:fs';
+import { buildRightsWindows, isRightsBlocked, buildDividendEvents, loadConfirmedActions, defaultActionsPath } from './corporate_actions.mjs';
 
 const cal = ['2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23'];
 
@@ -25,6 +26,21 @@ test('rights without listed shares increase stays blocked', () => {
   assert.equal(isRightsBlocked(wins, 'ADIB', '2026-12-23'), true);
   const noData = buildRightsWindows(actions, cal, new Map());
   assert.equal(isRightsBlocked(noData, 'ADIB', '2026-12-21'), true);
+});
+
+test('pending AIHC action never enters confirmed actions or rights/group windows', () => {
+  const raw = JSON.parse(fs.readFileSync(defaultActionsPath(), 'utf8'));
+  const aihc = raw.actions.find(a => a.ticker === 'AIHC');
+  assert.equal(aihc.status, 'pending');
+  assert.equal(aihc.rights_tradable_separately, true);
+  assert.equal(aihc.listing_date, null);
+  assert.equal(loadConfirmedActions().some(a => a.ticker === 'AIHC'), false);
+  const wins = buildRightsWindows([aihc], cal, new Map());
+  assert.equal(wins.some(w => w.ticker === 'AIHC'), false);
+  assert.equal(isRightsBlocked(wins, 'AIHC', '2026-12-17'), false);
+  assert.equal(isRightsBlocked(wins, 'AIHC', '2026-12-23'), false);
+  const divs = buildDividendEvents([{ ticker: 'AIHC', type: 'cash_dividend', status: 'pending', ex_date: '2026-12-21', payment_date: '2026-12-23', cash_per_share: 1 }]);
+  assert.equal(divs.length, 0);
 });
 
 test('dividend events require cash and payment date', () => {
