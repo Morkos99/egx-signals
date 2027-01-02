@@ -78,5 +78,6 @@
       "note": "Redeploy the updated worker to Cloudflare and verify /status returns SLOTS, TZ and current Cairo time."
     }
   ],
+  "official_lag_policy": "af_only",
   "published_numbers_touched": false
 }
