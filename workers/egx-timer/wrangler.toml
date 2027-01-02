@@ -1,0 +1,26 @@
+name = "egx-timer"
+main = "egx-timer-worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Cloudflare cron triggers are UTC. These cover the Cairo slots in winter (UTC+2)
+# and summer (UTC+3), plus 21:00 Cairo alert checks.
+[triggers]
+crons = [
+  "45 14 * * 0-4",
+  "45 15 * * 0-4",
+  "45 16 * * 0-4",
+  "45 17 * * 0-4",
+  "45 18 * * 0-4",
+  "0 18 * * 0-4",
+  "0 19 * * 0-4"
+]
+
+[vars]
+GITHUB_REPO = "Morkos99/egx-signals"
+WORKFLOW_FILE = "daily.yml"
+ALERT_AFTER_CAIRO = "21:00"
+
+# Secrets are placeholders here and must not be committed with real values:
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put ALERT_WEBHOOK_URL
