@@ -295,4 +295,6 @@ python3 "$R/engine/yearly_all.py"
 # 5) إعادة ضغط البيانات — الريبو بيخزّن gz بس
 gzip -9 -c "$E/prices-eaa362b7.csv" > "$E/prices-eaa362b7.csv.gz"
 gzip -9 -c "$E/elig3.csv" > "$E/elig3.csv.gz"
+# 5.5) نشر أسعار إغلاق آخر جلسة للموقع — المراجع المستقل بيقارنها بالمصدر الخام
+python3 "$R/engine/publish_prices.py"
 echo "READY ${DAY:-manual/force} — session $EGX_SESSION — prices rows: $(wc -l < "$E/prices-eaa362b7.csv")"

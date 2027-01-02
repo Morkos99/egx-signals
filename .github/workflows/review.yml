@@ -1,0 +1,86 @@
+name: independent daily review
+
+# مراجعة مستقلة بعد نشر الموقع: 19:30 القاهرة أحد–خميس، ومحاولة تانية 21:45
+# بعد آخر retry للتشغيل اليومي (20:45). كل مواعيد GitHub بالـUTC، والقاهرة
+# بتتغير بين الشتا (UTC+2) والصيف (UTC+3).
+on:
+  schedule:
+    - cron: '30 16 * * 0-4'  # 19:30 القاهرة في الصيف
+    - cron: '30 17 * * 0-4'  # 19:30 القاهرة في الشتا / 20:30 في الصيف
+    - cron: '45 18 * * 0-4'  # 21:45 القاهرة في الصيف / 20:45 في الشتا
+    - cron: '45 19 * * 0-4'  # 21:45 القاهرة في الشتا
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: independent-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: run independent review
+        id: review
+        run: |
+          set +e
+          python3 review/independent_review.py 2>&1 | tee review_run.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+
+      - name: write run summary
+        if: always()
+        run: |
+          {
+            echo "## Independent review result"
+            echo
+            if ls review/report-*.md >/dev/null 2>&1; then
+              cat "$(ls -t review/report-*.md | head -1)"
+            else
+              echo "No review report was produced. Check the run log."
+              tail -40 review_run.log 2>/dev/null || true
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "----- review output -----"
+          cat review_run.log 2>/dev/null || true
+          REPORT=$(ls -t review/report-*.md 2>/dev/null | head -1 || true)
+          if [ -n "$REPORT" ]; then cat "$REPORT"; fi
+
+      - name: upload review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-review-${{ github.run_id }}
+          path: |
+            review/report-*.json
+            review/report-*.md
+            review_run.log
+          if-no-files-found: warn
+
+      - name: commit review report
+        if: always()
+        run: |
+          git config user.name 'Morkos99'
+          git config user.email 'morkos.trading@gmail.com'
+          git add -A review
+          if git diff --cached --quiet; then
+            echo 'no report change'
+          else
+            SESSION=$(python3 -c "import glob,json; fs=sorted(glob.glob('review/report-*.json')); print(json.load(open(fs[-1], encoding='utf-8')).get('session','unknown') if fs else 'unknown')")
+            git commit -m "review: session ${SESSION}"
+            git pull --rebase --autostash origin main
+            git push
+          fi
