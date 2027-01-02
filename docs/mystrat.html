@@ -160,7 +160,7 @@ function render(){
   document.getElementById('bw').textContent=(best===null?'—':pct(best))+' / '+(worst===null?'—':pct(worst));
   document.getElementById('rule').textContent=DATA.n||'';
   drawChart();
-  drawLog(sigAll,from);
+  drawLog(sigAll,from,to);
 }
 function drawChart(){
   var eq=DATA.eq||[];
@@ -179,15 +179,15 @@ function drawChart(){
   };
   document.getElementById('clr').onclick=function(){cut.value='';document.getElementById('at').textContent='—';};
 }
-function drawLog(sig,from){
-  var rows=sig.filter(function(x){return x[0]>=from});
+function drawLog(sig,from,to){
+  var rows=sig.filter(function(x){return x[0]>=from&&(!to||x[0]<=to)});
   if(!rows.length){document.getElementById('log').innerHTML='<div class="note">مفيش إشارات في الفترة دي.</div>';return;}
   var why=DATA.why||{};
   var h='<div class="scroll"><table><thead><tr><th>التاريخ</th><th>السهم</th><th>الحالة</th><th>السبب</th><th>سعر الدخول</th><th>النتيجة</th><th>الخروج</th></tr></thead><tbody>';
   rows.slice(0,500).forEach(function(x){
     h+='<tr><td>'+x[0]+'</td><td><b>'+x[1]+'</b></td>'+
       '<td>'+(x[2]===1?'<span class="chip ok">منفذة</span>':'<span class="chip no">متجاهلة</span>')+'</td>'+
-      '<td class="t">'+(x[2]===1?'':(why[x[3]]||x[3]))+'</td>'+
+      '<td class="t">'+(x[2]===1?'':(why[x[3]]||{same_notwinning:'السهم عنده مركز مش رابح'}[x[3]]||x[3]))+'</td>'+
       '<td dir="ltr">'+price(x[4])+'</td>'+
       '<td class="'+((x[5]||0)>=0?'up':'down')+'">'+(x[5]==null?'—':pct(x[5]))+'</td>'+
       '<td>'+(x[6]||'—')+'</td></tr>';

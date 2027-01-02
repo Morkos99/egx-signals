@@ -89,7 +89,7 @@ for (let i = 0; i < sim.G; i += 5) pts.push([sim.cal[i], Math.round(sim.eq[i])])
 if (pts.length && pts[pts.length - 1][0] !== sim.cal[sim.G - 1]) pts.push([sim.cal[sim.G - 1], Math.round(sim.eq[sim.G - 1])]);
 curves[NAME] = pts;
 
-const WHY = { slot: 'مفيش مركز فاضي', cash: 'مفيش كاش', dup: 'عنده مركز في السهم', same: 'السهم عنده مركز مش رابح', market: 'السوق تحت المتوسط', univ: 'برة الكون', liq: 'سيولة قليلة', brake: 'فرامل EGX100' };
+const WHY = { slot: 'مفيش مركز فاضي', cash: 'مفيش كاش', dup: 'عنده مركز في السهم', same: 'السهم عنده مركز مش رابح', same_notwinning: 'السهم عنده مركز مش رابح', market: 'السوق تحت المتوسط', univ: 'برة الكون', liq: 'سيولة قليلة', brake: 'فرامل EGX100' };
 const sig = [];
 for (const t of sim.closed) sig.push([t.entryDate, t.ticker, 1, '', t.entryPx, +t.pct.toFixed(2), t.closeDate]);
 for (const b of sim.blocked.list) sig.push([b.date, b.ticker, 0, b.why, null, null, null]);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d13">
-<title>تعريف الاستراتيجيات الـ48 — EGX</title>
+<title>تعريف الاستراتيجيات — EGX</title>
 <style>
 :root{--bg:#080d13;--card:#111b26;--line:#1f2c3b;--txt:#eaf1f8;--dim:#8ba0b6;--up:#22c55e;--down:#ef4444;--acc:#3b82f6;--warn:#f59e0b}
 *{box-sizing:border-box}
@@ -36,7 +36,7 @@ h3{margin:0 0 4px;font-size:15px}
 </head>
 <body>
 <header>
-  <h1>تعريف الـ48 <span>EGX</span></h1>
+  <h1>تعريف الاستراتيجيات <span>EGX</span></h1>
   <div class="links">
     <a class="go" href="index.html">الداشبورد</a>
     <a class="go" href="compare.html">مقارنة</a>
@@ -51,13 +51,13 @@ h3{margin:0 0 4px;font-size:15px}
   <div class="card">
     <div class="k">إيه الصفحة دي</div>
     <p style="margin:6px 0 0;font-size:13.5px">كل استراتيجية بتتكون من 2–4 مؤشرات. الصفقة بتتفتح لما <b>كل</b> المفاتيح تدّي شراء، وبتتقفل لما أي مفتاح يخرج من الشراء، أو لما السعر ينزل 25% من أعلى قمة (وقف متحرك). الشراء والبيع على إغلاق الجلسة اللي بعد الإشارة، عمولة 0.18% + 2 جنيه، انزلاق 0.5%، وحدود المراكز حسب كل مجموعة.</p>
-    <p style="margin:6px 0 0;font-size:13.5px" class="dim">الفروق بين مجموعات الـ48 الأصلية: (١) المؤشرات نفسها — أصلي / حماية / ترتيب. (٢) حماية = نفس المؤشرات + وقف دخول لما EGX100 يبقى تحت متوسطه 200 لمدة 5 جلسات. (٣) ترتيب = نفس المؤشرات + ترتيب الصفقات بالمكسب المتوقع و12 مكان بدل 10.</p>
+    <p style="margin:6px 0 0;font-size:13.5px" class="dim">الفروق بين المجموعات الأصلية: (١) المؤشرات نفسها — أصلي / حماية / ترتيب. (٢) حماية = نفس المؤشرات + وقف دخول لما EGX100 يبقى تحت متوسطه 200 لمدة 5 جلسات. (٣) ترتيب = نفس المؤشرات + ترتيب الصفقات بالمكسب المتوقع و12 مكان بدل 10.</p>
   </div>
   <div class="filters">
-    <button data-f="all" class="on">الكل (48)</button>
-    <button data-f="base">الأصلي (16)</button>
-    <button data-f="h">حماية (16)</button>
-    <button data-f="p">ترتيب (16)</button>
+    <button data-f="all" class="on">الكل</button>
+    <button data-f="base">الأصلي</button>
+    <button data-f="h">حماية</button>
+    <button data-f="p">ترتيب</button>
   </div>
   <div id="list"></div>
 </main>
@@ -88,11 +88,17 @@ var IND={
 function money(v){return Number(v).toLocaleString('en-US',{maximumFractionDigits:0});}
 function pct(v){return (v>=0?'+':'')+Number(v).toFixed(0)+'%';}
 var D=null,MODE='all';
-fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){D=d;render();});
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){D=d;setCounts();render();});
 document.querySelectorAll('.filters button').forEach(function(b){b.onclick=function(){
   document.querySelectorAll('.filters button').forEach(function(x){x.classList.remove('on');});
   b.classList.add('on');MODE=b.dataset.f;render();};});
 function armOf(n){return n.indexOf(' حماية')>0?'h':n.indexOf(' ترتيب')>0?'p':'base';}
+function setCounts(){
+  var c={all:D.g.length,base:0,h:0,p:0};
+  D.g.forEach(function(g){c[armOf(g.n)]++;});
+  var t={all:'الكل',base:'الأصلي',h:'حماية',p:'ترتيب'};
+  Object.keys(t).forEach(function(k){var b=document.querySelector('.filters button[data-f="'+k+'"]');if(b)b.textContent=t[k]+' ('+c[k]+')';});
+}
 function baseName(n){return n.replace(' حماية','').replace(' ترتيب','');}
 function render(){
   var by={};D.g.forEach(function(g){by[g.n]=g;});

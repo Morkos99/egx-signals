@@ -1,0 +1,40 @@
+{
+  "report": "site-audit-2027-01-02",
+  "date": "2027-01-02",
+  "session": "2026-12-31",
+  "pages_audited": 8,
+  "shared_scripts_audited": ["docs/stamp.js"],
+  "pages": [
+    {"path": "docs/index.html", "status": "pass_with_open_finding", "sources": ["data.json", "yearly.json", "egx100.json", "tr/*.json"], "findings": ["last update/session = 2026-12-31", "closed trades all have exit price", "open rows displayed as open with exit date/price hidden", "116 F groups stats/tr based on 2026-12-10 snapshot"]},
+    {"path": "docs/portfolio.html", "status": "pass", "sources": ["portfolio.json"], "findings": ["166 flat groups, total equity 16600000, startCash 100000, lastDay 2026-12-31, no duplicates"]},
+    {"path": "docs/live.html", "status": "fixed", "sources": ["portfolio.json", "curves.json", "egx100.json", "live/g/*.json"], "findings": ["fixed UTC export filename to Africa/Cairo", "fixed chart capital to D.capital", "fixed EGX100/backtest comparison showing 0% when start date has no later data"]},
+    {"path": "docs/signals.html", "status": "fixed", "sources": ["live/signals.json", "live/g/*.json"], "findings": ["167 groups all eq end 2026-12-31", "893 rejected rows in 18 F groups displayed raw same_notwinning; fixed Arabic fallback label"]},
+    {"path": "docs/mystrat.html", "status": "fixed", "sources": ["curves.json", "live/signals.json", "live/g/*.json"], "findings": ["signal log ignored to filter; fixed", "fixed same_notwinning label fallback"]},
+    {"path": "docs/compare.html", "status": "pass_with_open_finding", "sources": ["curves.json", "summary.json", "yearly.json", "egx100.json"], "findings": ["all values from declared files", "period end defaults to 2026-12-31 from G01 while 116 F curves end 2026-12-10"]},
+    {"path": "docs/allstrat.html", "status": "pass_with_open_finding", "sources": ["curves.json"], "findings": ["period end 2026-12-31 while 116 F curves end 2026-12-10"]},
+    {"path": "docs/def.html", "status": "fixed", "sources": ["data.json"], "findings": ["hardcoded 48/16 labels replaced by dynamic counts from data.json (188 total: 68 base, 46 protection, 74 ranking)", "scope decision remains"]},
+    {"path": "docs/stamp.js", "status": "pass", "sources": ["data.json"], "findings": ["displays data.json.u = 2026-12-31"]}
+  ],
+  "categories": {
+    "prices": {"status": "pass", "session": "2026-12-31", "prices_count": 230, "raw_last_session_count": 230, "missing": 0, "extra": 0, "mismatch": 0, "notes": "Every close in docs/prices.json equals prices-eaa362b7.csv.gz close on 2026-12-31; pages show trade/signal prices, not direct close prices."},
+    "portfolio": {"status": "pass", "groups": 166, "startCash": 100000, "start": "2027-01-01", "total_equity": 16600000, "all_flat": true, "duplicate_tickers": 0, "lastDay": "2026-12-31", "last_update": "2026-12-31"},
+    "strategies": {"status": "needs_decision", "groups": 188, "curves_end_2026_12_31": 72, "curves_end_2026_12_10": 116, "np3_source_u": "2026-12-10", "live_groups": 167, "live_all_eq_end_2026_12_31": true, "notes": "NP3 F-path groups use frozen 2026-12-10 snapshot; live files use all-stock universe + liquidity floor while curves/data use elig3 backtest, so same group names show different returns across pages."},
+    "trades_signals": {"status": "fixed", "tr_files": 220, "current_group_tr_files": 188, "legacy_unused_tr_files": 32, "closed_missing_exit_price": 0, "open_rows": 1457, "rejected_missing_why_label": 893, "rejected_missing_why_groups": 18, "fixed": "same_notwinning label added to page fallbacks and source WHY maps"},
+    "dates_tags": {"status": "fixed_with_open_finding", "data_u": "2026-12-31", "egx100_last": "2026-12-31", "portfolio_last_update": "2026-12-31", "live_html_utc_fixed": true, "open_finding": "F groups data/curves are 2026-12-10 while page labels say 2026-12-31"},
+    "publish_match": {"status": "pre_fix_pass", "pre_fix_files": 411, "pre_fix_result": "byte-identical to https://morkos99.github.io/egx-signals", "post_fix": "verified after push"}
+  },
+  "fixed": [
+    {"file": "docs/signals.html", "change": "Arabic label fallback for same_notwinning in rejected signal display", "evidence": "893 rows in 18 F 'ترتيب 12 للفائزين' groups; measure.mjs:725 uses same_notwinning"},
+    {"file": "docs/mystrat.html", "change": "Signal log now respects to date; same_notwinning label fallback", "evidence": "drawLog filtered from only while metrics used to"},
+    {"file": "docs/live.html", "change": "Cairo date for backup filename; chart capital D.capital; no misleading 0% comparison when start date has no later data", "evidence": "today() used toISOString UTC; chart hardcoded 100000; idxRet returned 0 when no date >= start"},
+    {"file": "docs/def.html", "change": "Title and filter counts now dynamic from data.json", "evidence": "hardcoded 48/16 vs actual 188 groups: 68 base, 46 h, 74 p"},
+    {"file": "engine/egx-instinct/packtest/pk/src/combo/groups.mjs", "change": "Added same_notwinning to WHY map", "evidence": "page comment says never show raw code"},
+    {"file": "engine/egx-instinct/packtest/pk/src/combo/mk_49.mjs", "change": "Added same_notwinning to local WHY map", "evidence": "consistency with groups.mjs"}
+  ],
+  "needs_marqus": [
+    {"id": "F-snapshot", "question": "116 F groups (F01-F29 and variants) are computed from frozen engine/np3 snapshot ending 2026-12-10 while pages claim last session 2026-12-31. Recompute/update the snapshot, or show 2026-12-10 for these groups?"},
+    {"id": "backtest-vs-live", "question": "Same group names show different returns on backtest pages (allstrat/compare/index) vs live pages (mystrat/signals) because of different universes (elig3 vs all stocks + liquidity floor). Clarify labels or unify source?"},
+    {"id": "def-scope", "question": "Should def.html define all 188 groups (current after label fix) or only the original 48?"}
+  ],
+  "notes": ["32 legacy docs/tr files are unused by data.json and do not appear on the site.", "pytest: 78 passed; test_site_numbers.py and verify_docs.py passed."]
+}

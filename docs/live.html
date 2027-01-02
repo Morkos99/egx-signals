@@ -122,7 +122,7 @@ var PAPER=null, ENGINE=null, ENGINEG=null, I100=[];
 function money(v){return (Math.round(v*100)/100).toLocaleString('en-US')}
 function pct(v){return (v>=0?'+':'')+v.toFixed(1)+'%'}
 function save(){localStorage.setItem(K,JSON.stringify(D));render();}
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){return new Date().toISOString().slice(0,10)}}
 function isClosed(t){return !!(t.dx&&t.px>0)}
 
 fetch('portfolio.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){PAPER=j;render();}).catch(function(){});
@@ -265,11 +265,14 @@ function render(){
   else{cmpH+='<div class="row"><span>الورقية</span><span class="dim">مقارنة تظهر لما تبدأ</span></div>';}
   if(window.CURVES&&window.CURVES['G01']){
     var idx=window.CURVES['G01'].map(function(p){return p[0]});
-    cmpH+='<div class="row"><span>EGX100 (خطوة سنوية)</span><span class="'+(idxRet(D.start,idx)>=0?'up':'down')+'">'+pct(idxRet(D.start,idx))+'</span></div>';
+    var ir=idxRet(D.start,idx);
+    cmpH+='<div class="row"><span>EGX100 (خطوة سنوية)</span>'+(ir===null?'<span class="dim">مفيش بيانات بعد تاريخ البداية</span>':'<span class="'+(ir>=0?'up':'down')+'">'+pct(ir)+'</span>')+'</div>';
     if(window.CURVES[D.strat]){
       var cur2=window.CURVES[D.strat];
-      var base2=valAtC(cur2,D.start),last2=cur2[cur2.length-1][1];
-      cmpH+='<div class="row"><span>باكتست '+D.strat+' من نفس التاريخ</span><span class="'+(last2>=base2?'up':'down')+'">'+pct(100*(last2/base2-1))+'</span></div>';
+      var has2=cur2.some(function(p){return p[0]>=D.start});
+      if(has2){var base2=valAtC(cur2,D.start),last2=cur2[cur2.length-1][1];
+        cmpH+='<div class="row"><span>باكتست '+D.strat+' من نفس التاريخ</span><span class="'+(last2>=base2?'up':'down')+'">'+pct(100*(last2/base2-1))+'</span></div>';}
+      else{cmpH+='<div class="row"><span>باكتست '+D.strat+' من نفس التاريخ</span><span class="dim">مفيش بيانات بعد تاريخ البداية</span></div>';}
     }
   }
   document.getElementById('cmp').innerHTML=cmpH;
@@ -293,14 +296,15 @@ function idxYearReturns(){
 function valAtC(a,d){var v=null;for(var i=0;i<a.length;i++){if(a[i][0]<=d)v=a[i][1];else break;}return v===null?a[0][1]:v;}
 function idxRet(from,dates){
   if(!I100.length)return 0;
-  var r=idxYearReturns(),cum=1,py=null;
+  var r=idxYearReturns(),cum=1,py=null,seen=false;
   dates.forEach(function(d){
     if(d<from)return;
+    seen=true;
     var y=+d.slice(0,4);
     if(py===null){py=y;return;}
     if(y!==py){cum*=(1+((r[py]||0)/100));py=y;}
   });
-  return 100*(cum-1);
+  return seen?100*(cum-1):null;
 }
 function advanced(c,ret){
   var box=document.getElementById('adv');
@@ -365,7 +369,7 @@ function drawChart(c){
   });
   var box=document.getElementById('chart');
   if(pts.length<2){box.innerHTML='<div class="note">المنحنى بيظهر بعد أول صفقة مقفولة.</div>';return;}
-  IXLine(box,{capital:100000,wheelZoom:true,series:[{name:'المحفظة',color:'#3b82f6',pts:pts},
+  IXLine(box,{capital:D.capital,wheelZoom:true,series:[{name:'المحفظة',color:'#3b82f6',pts:pts},
                       {name:'رأس المال',color:'#5b6b7d',pts:pts.map(function(p){return [p[0],D.capital]}),dash:true}],
     height:230,yFmt:function(v){return (Math.round(v/1000)).toLocaleString('en-US')+'k'}});
 }
