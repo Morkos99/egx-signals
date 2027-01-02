@@ -1,0 +1,19 @@
+{
+  "item": 90,
+  "ticker": "AIHC",
+  "status": "pending",
+  "type": "rights",
+  "egm_date": "2026-12-19",
+  "disclosure_date": "2026-12-20",
+  "factor": null,
+  "factor_status": "not_calculated",
+  "reason": "مواعيد الاكتتاب والإدراج غير معلنة",
+  "rights_tradable_separately": true,
+  "listing_date": null,
+  "source_url": "https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299655",
+  "document_url": "https://www.egx.com.eg/downloads/Bulletins/348912_1.pdf",
+  "subscription_or_listing_dates_found": false,
+  "steps_all_aihc_old_adjustment": false,
+  "steps_all_aihc_row": "AIHC,1,,,,,none,,no_second_source,0.001,no usable unadjusted series",
+  "published_numbers_touched": false
+}

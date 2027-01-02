@@ -377,3 +377,117 @@ def test_merge_prices_guard_documented_vs_unexplained(tmp_path, monkeypatch):
     assert '2026-12-21,ADIB,' not in text
     skipped = (tmp_path / 'live' / 'skipped_2026-12-21.txt').read_text(encoding='utf-8')
     assert 'ADIB' in skipped and 'ADRI' not in skipped
+
+
+def test_aihc_pending_recorded_and_never_applied(tmp_path):
+    store_path = os.path.join(HERE, 'corporate_actions.json')
+    store = ca.load_store(store_path)
+    matches = [a for a in store['actions'] if a.get('ticker') == 'AIHC']
+    assert len(matches) == 1
+    a = matches[0]
+    assert a['status'] == 'pending'
+    assert a['egm_date'] == '2026-12-19' and a['disclosure_date'] == '2026-12-20'
+    assert a['factor'] is None and a['factor_status'] == 'not_calculated'
+    assert a['reason'] == 'مواعيد الاكتتاب والإدراج غير معلنة'
+    assert a['rights_tradable_separately'] is True and a['cash_rights'] is True
+    assert a['listing_date'] is None and a['applied_at'] is None
+    assert '299655' in a['source_url']
+    assert any('299655' in s.get('url', '') for s in a.get('sources', []))
+    assert not ca.validate_observation(a)
+    assert ca.requires_confirmed_listing_date(a) is True
+    assert all(x.get('ticker') != 'AIHC' for x in ca.load_confirmed_actions(store_path))
+
+    tmp_store = tmp_path / 'corporate_actions.json'
+    tmp_store.write_text(json.dumps(store, ensure_ascii=False), encoding='utf-8')
+    prices = tmp_path / 'prices.csv'
+    prices.write_text(
+        'date,ticker,open,high,low,close,volume\n'
+        '2026-12-18,AIHC,2,2,2,2,100\n'
+        '2026-12-21,AIHC,0.5,0.52,0.49,0.5,100\n'
+        '2026-12-22,AIHC,0.5,0.53,0.5,0.52,100\n', encoding='utf-8')
+    cache_dir = tmp_path / 'cache'
+    os.makedirs(cache_dir, exist_ok=True)
+    bins = bytearray()
+    for vals in ([2, 2, 2, 2, 100], [0.5, 0.52, 0.49, 0.5, 100], [0.5, 0.53, 0.5, 0.52, 100]):
+        bins += struct.pack('<5d', *vals)
+    with open(os.path.join(cache_dir, 'bars_cache.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'meta': {'lastBar': '2026-12-22'}, 'tickers': [
+            {'t': 'AIHC', 'n': '', 'dates': ['2026-12-18', '2026-12-21', '2026-12-22'], 'flags': []}]}, fh)
+    with open(os.path.join(cache_dir, 'bars_cache.bin'), 'wb') as fh:
+        fh.write(bytes(bins))
+    before_prices = prices.read_text(encoding='utf-8')
+    before_bin = (cache_dir / 'bars_cache.bin').read_bytes()
+    before_store = tmp_store.read_text(encoding='utf-8')
+    res = apply_ca.apply_actions(str(tmp_store), str(prices), str(cache_dir), as_of='2026-12-31')
+    assert res['applied'] == []
+    assert prices.read_text(encoding='utf-8') == before_prices
+    assert (cache_dir / 'bars_cache.bin').read_bytes() == before_bin
+    assert tmp_store.read_text(encoding='utf-8') == before_store
+
+
+def _write_aihc_guard_files(tmp_path):
+    prices = tmp_path / 'prices.csv'
+    prices.write_text(
+        'date,ticker,open,high,low,close,volume\n'
+        '2026-12-18,AIHC,2,2,2,2,100\n'
+        '2026-12-21,AIHC,0.5,0.52,0.49,0.5,100\n'
+        '2026-12-22,AIHC,0.5,0.53,0.5,0.52,100\n', encoding='utf-8')
+    cache_dir = tmp_path / 'cache'
+    os.makedirs(cache_dir, exist_ok=True)
+    bins = bytearray()
+    for vals in ([2, 2, 2, 2, 100], [0.5, 0.52, 0.49, 0.5, 100], [0.5, 0.53, 0.5, 0.52, 100]):
+        bins += struct.pack('<5d', *vals)
+    with open(os.path.join(cache_dir, 'bars_cache.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'meta': {'lastBar': '2026-12-22'}, 'tickers': [
+            {'t': 'AIHC', 'n': '', 'dates': ['2026-12-18', '2026-12-21', '2026-12-22'], 'flags': []}]}, fh)
+    with open(os.path.join(cache_dir, 'bars_cache.bin'), 'wb') as fh:
+        fh.write(bytes(bins))
+    return prices, cache_dir
+
+
+def _write_aihc_rights_store(store_path, listing_date=None):
+    action = {
+        'id': 'AIHC|rights|2026-12-21',
+        'ticker': 'AIHC', 'type': 'rights', 'ex_date': '2026-12-21',
+        'egm_date': '2026-12-19', 'disclosure_date': '2026-12-20',
+        'payment_date': None, 'factor': 0.5, 'cash_per_share': None,
+        'status': 'confirmed', 'rights_tradable_separately': True, 'cash_rights': True,
+        'listing_date': listing_date, 'listing_date_confirmed': bool(listing_date),
+        'sources': [{'url': 'fixture://a'}, {'url': 'fixture://b'}],
+        'disclosure_ids': [], 'raw_terms': '',
+        'created_at': None, 'updated_at': None, 'confirmed_at': None,
+        'applied_at': None, 'applied_session': None, 'applied_fingerprint': None,
+    }
+    ca.save_store(str(store_path), {'schema': 1, 'actions': [action], 'seen': []})
+
+
+def test_separate_tradable_cash_rights_require_confirmed_listing_date(tmp_path):
+    prices, cache_dir = _write_aihc_guard_files(tmp_path)
+    store_path = tmp_path / 'corporate_actions.json'
+    _write_aihc_rights_store(store_path, listing_date=None)
+    assert all(a.get('ticker') != 'AIHC' for a in ca.load_confirmed_actions(str(store_path)))
+    before_prices = prices.read_text(encoding='utf-8')
+    before_bin = (cache_dir / 'bars_cache.bin').read_bytes()
+    res = apply_ca.apply_actions(str(store_path), str(prices), str(cache_dir), as_of='2026-12-23')
+    assert res['applied'] == []
+    assert prices.read_text(encoding='utf-8') == before_prices
+    assert (cache_dir / 'bars_cache.bin').read_bytes() == before_bin
+
+    _write_aihc_rights_store(store_path, listing_date='2026-12-23')
+    assert any(a.get('ticker') == 'AIHC' for a in ca.load_confirmed_actions(str(store_path)))
+    # Confirmed listing date is still in the future for the 12-21 session: no price adjustment yet.
+    res = apply_ca.apply_actions(str(store_path), str(prices), str(cache_dir), as_of='2026-12-21')
+    assert res['applied'] == []
+    assert prices.read_text(encoding='utf-8') == before_prices
+    # On the confirmed listing date the action applies retroactively before ex-date only.
+    res = apply_ca.apply_actions(str(store_path), str(prices), str(cache_dir), as_of='2026-12-23')
+    assert res['applied'] == ['AIHC|rights|2026-12-21']
+    assert res['prices_rows'] == 1 and res['cache_bars'] == 1
+    lines = prices.read_text(encoding='utf-8').splitlines()
+    pre = [l for l in lines if l.startswith('2026-12-18,AIHC,')][0].split(',')
+    ex = [l for l in lines if l.startswith('2026-12-21,AIHC,')][0].split(',')
+    assert float(pre[5]) == pytest.approx(2 * 0.5, abs=1e-6)
+    assert float(ex[5]) == 0.5
+    buf = (cache_dir / 'bars_cache.bin').read_bytes()
+    assert struct.unpack_from('<5d', buf, 0)[3] == pytest.approx(1.0, abs=1e-6)
+    assert struct.unpack_from('<5d', buf, 40)[3] == 0.5

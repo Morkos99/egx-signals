@@ -1,7 +1,63 @@
 {
   "schema": 1,
-  "updated_at": "2027-01-01T16:11:55+00:00",
+  "updated_at": "2027-01-02T00:00:00+00:00",
   "actions": [
+    {
+      "id": "AIHC|rights|pending",
+      "ticker": "AIHC",
+      "type": "rights",
+      "ex_date": null,
+      "egm_date": "2026-12-19",
+      "disclosure_date": "2026-12-20",
+      "payment_date": null,
+      "factor": null,
+      "factor_status": "not_calculated",
+      "cash_per_share": null,
+      "status": "pending",
+      "reason": "مواعيد الاكتتاب والإدراج غير معلنة",
+      "rights_tradable_separately": true,
+      "cash_rights": true,
+      "listing_date": null,
+      "listing_date_confirmed": false,
+      "source_url": "https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299655",
+      "terms": {
+        "capital_increase_egp": 700000000.13,
+        "capital_before_egp": 296044452.62,
+        "capital_after_egp": 996044452.75,
+        "new_shares": 3684210527,
+        "nominal_value_egp": 0.19,
+        "issue_expenses_per_share_egp": 0.0008,
+        "subscription_type": "cash_rights_for_existing_shareholders",
+        "rights_tradable_separately": true,
+        "use_of_proceeds": "UE Finance and Rawaj Consumer Finance"
+      },
+      "sources": [
+        {
+          "url": "https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299655",
+          "source_id": "https://www.egx.com.eg/ar/NewsDetails.aspx?NewsID=299655",
+          "disclosure_id": "299655",
+          "title": "ارابيا انفستمنتس هولدنج (AIHC.CA) - ملخص قرارات الجمعية العامة غير العادية (اجتماع ثان)",
+          "document_url": "https://www.egx.com.eg/downloads/Bulletins/348912_1.pdf"
+        },
+        {
+          "url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=299655",
+          "source_id": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=299655",
+          "disclosure_id": "299655",
+          "title": "Arabia Investments Holding (AIHC.CA) - EGM Resolutions (Second Meeting)",
+          "document_url": "https://www.egx.com.eg/downloads/Bulletins/348912_1.pdf"
+        }
+      ],
+      "disclosure_ids": [
+        "299655"
+      ],
+      "raw_terms": "ارابيا انفستمنتس هولدنج (AIHC.CA) - ملخص قرارات الجمعية العامة غير العادية (اجتماع ثان) 20/12/2026",
+      "created_at": "2027-01-02T00:00:00+00:00",
+      "updated_at": "2027-01-02T00:00:00+00:00",
+      "confirmed_at": null,
+      "applied_at": null,
+      "applied_session": null,
+      "applied_fingerprint": null
+    },
     {
       "id": "ELEC|rights|2026-12-30",
       "ticker": "ELEC",

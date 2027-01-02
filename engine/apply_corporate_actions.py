@@ -3,7 +3,8 @@
 
 - المنحة/التجزئة والحقوق: تعديل رجعي لأسعار OHLC ما قبل تاريخ الاستحقاق بمعامل (0 < factor < 1).
 - التوزيع النقدي: سعر الفيد يفضل خام (مفيش تعديل سعر هنا).
-- الإجراء المبدئي لا يتطبق أبدًا.
+- الإجراء المبدئي أو المعلق (pending) لا يتطبق أبدًا.
+- أي زيادة نقدية بحق يتداول منفصلًا لا تتطبق على الأسعار إلا بتاريخ إدراج مؤكد وحلول جلسة الإدراج.
 - لا يطبق إلا عندما تكون جلسة الأسعار الحالية >= تاريخ الاستحقاق (--as-of).
 - لا يعيد تطبيق إجراء سبق تطبيقه (applied_at).
 - التطبيق ككل أو لا شيء: يكتب الملفات في temp ثم replace، ثم يحفظ ملف الإجراءات.
@@ -22,7 +23,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corporate_actions import (  # noqa: E402
     ParseError, load_store, save_store, validate_observation, parse_date_value, now_iso,
+    requires_confirmed_listing_date, has_confirmed_listing_date,
 )
+
+
+def price_adjustable(a):
+    return not (requires_confirmed_listing_date(a) and not has_confirmed_listing_date(a))
 
 
 def latest_date(prices_path):
@@ -67,7 +73,7 @@ def adjust_prices_text(prices_path, actions):
         raise ValueError('أعمدة الأسعار ناقصة: %s' % e)
     by_ticker = {}
     for a in actions:
-        if a['type'] in ('bonus_split', 'rights'):
+        if a['type'] in ('bonus_split', 'rights') and price_adjustable(a):
             by_ticker.setdefault(a['ticker'], []).append(a)
     changed = 0
     out = [lines[0]]
@@ -111,7 +117,7 @@ def adjust_cache(cache_dir, actions):
     buf = open(bin_path, 'rb').read()
     by_ticker = {}
     for a in actions:
-        if a['type'] in ('bonus_split', 'rights'):
+        if a['type'] in ('bonus_split', 'rights') and price_adjustable(a):
             by_ticker.setdefault(a['ticker'], []).append(a)
     entries = {t['t']: t for t in meta.get('tickers', [])}
     out = bytearray()
@@ -159,6 +165,14 @@ def apply_actions(store_path, prices_path, cache_dir, as_of=None, dry_run=False)
             raise ValueError('نوع إجراء مؤكد غير معروف: %s' % a.get('id'))
         if a.get('applied_at'):
             continue
+        if requires_confirmed_listing_date(a):
+            if not has_confirmed_listing_date(a):
+                skipped.append('%s — حق اكتتاب منفصل بدون تاريخ إدراج مؤكد: مش هيتطبق على الأسعار' % a.get('id'))
+                continue
+            listing_date = parse_date_value(a.get('listing_date'))
+            if listing_date and listing_date > as_of:
+                skipped.append('%s — تاريخ الإدراج %s بعد جلسة %s: مستني الإدراج' % (a.get('id'), listing_date, as_of))
+                continue
         if a['ex_date'] > as_of:
             continue
         selected.append(a)

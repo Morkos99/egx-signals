@@ -9,6 +9,7 @@
 
 مصدران متفقان (رابطين مختلفين) = confirmed.
 مصدر واحد = provisional؛ يتسجل ويتعرض كتنبيه ولا يتطبق على الأسعار أو الكاش.
+الحالة pending: إجراء معلن (مثل قرار جمعية) بدون مواعيد/معامل مؤكد؛ للتنبيه فقط ولا يؤثر على الأسعار أو المجموعات.
 
 الاستخدام:
   python3 engine/corporate_actions.py update --store engine/corporate_actions.json \
@@ -303,6 +304,18 @@ def validate_observation(obs):
         errs.append('ticker ناقص')
     if obs.get('type') not in TYPES:
         errs.append('نوع إجراء غير معروف: %s' % obs.get('type'))
+    if obs.get('status') == 'pending':
+        # الإجراء المعلق لسه بدون تاريخ استحقاق أو معامل؛ لو المعامل موجود لازم يكون صالح.
+        f = obs.get('factor')
+        if f is not None:
+            try:
+                f = float(f)
+            except (TypeError, ValueError):
+                errs.append('معامل السعر غير رقمي')
+            else:
+                if not (0 < f < 1):
+                    errs.append('معامل السعر لازم يكون بين 0 و1: %s' % f)
+        return errs
     if not parse_date_value(obs.get('ex_date')):
         errs.append('تاريخ استحقاق غير صالح: %s' % obs.get('ex_date'))
     if obs.get('type') in ('bonus_split', 'rights'):
@@ -332,7 +345,38 @@ def validate_observation(obs):
 
 
 def action_id(obs):
-    return '%s|%s|%s' % (obs['ticker'], obs['type'], obs['ex_date'])
+    return '%s|%s|%s' % (obs['ticker'], obs['type'], obs.get('ex_date') or 'pending')
+
+
+def requires_confirmed_listing_date(action):
+    """زيادة نقدية بحق اكتتاب يتداول منفصلًا: لازم تاريخ إدراج مؤكد قبل أي تعديل سعري."""
+    action = action or {}
+    return action.get('type') == 'rights' and bool(
+        action.get('rights_tradable_separately') or action.get('cash_rights'))
+
+
+def has_confirmed_listing_date(action):
+    action = action or {}
+    if action.get('status') != 'confirmed':
+        return False
+    if action.get('listing_date_confirmed') is False:
+        return False
+    listing = parse_date_value(action.get('listing_date'))
+    if not listing:
+        return False
+    ex_date = parse_date_value(action.get('ex_date'))
+    if ex_date and listing < ex_date:
+        return False
+    return True
+
+
+def may_apply_action(action):
+    action = action or {}
+    if action.get('status') != 'confirmed':
+        return False
+    if requires_confirmed_listing_date(action) and not has_confirmed_listing_date(action):
+        return False
+    return True
 
 
 def load_store(path):
@@ -428,7 +472,7 @@ def merge_observations(store, observations):
             if set(merged_sources) != before_urls:
                 existing['sources'] = list(merged_sources.values())
                 changed = True
-            if existing.get('status') != 'confirmed' and len(merged_sources) >= 2:
+            if existing.get('status') == 'provisional' and len(merged_sources) >= 2:
                 if existing.get('applied_at'):
                     issues.append('إجراء متطبق %s وصل مصدر تاني بعد التطبيق — الحالة محفوظة كـ confirmed' % aid)
                 existing['status'] = 'confirmed'
@@ -650,6 +694,9 @@ def update_command(args):
         if a.get('status') == 'provisional':
             print('CORP-ACTIONS ALERT (مبدئي — مش متطبق): %s %s %s | sources=%d' %
                   (a['ticker'], a['type'], a['ex_date'], len(a.get('sources', []))))
+        elif a.get('status') == 'pending':
+            print('CORP-ACTIONS PENDING (مش متطبق): %s %s | reason=%s' %
+                  (a.get('ticker'), a.get('type'), a.get('reason') or ''))
         else:
             state = 'متطبق' if a.get('applied_at') else 'مؤكد'
             print('CORP-ACTIONS %s: %s %s %s factor=%s cash=%s' %
@@ -668,7 +715,7 @@ def load_confirmed_actions(path):
         return []
     out = []
     for a in store.get('actions', []):
-        if a.get('status') == 'confirmed' and not validate_observation(a):
+        if a.get('status') == 'confirmed' and not validate_observation(a) and may_apply_action(a):
             out.append(a)
     return out
 
@@ -710,10 +757,15 @@ def report_command(args):
         session = max((r.get('date', '') for r in rows), default='')
     print('## إجراءات الشركات — جلسة %s' % (session or '—'))
     prov = [a for a in store.get('actions', []) if a.get('status') == 'provisional']
-    print('- إجراءات مؤكدة: %d | مبدئية (مش متطبقة): %d' % (len(actions), len(prov)))
+    pend = [a for a in store.get('actions', []) if a.get('status') == 'pending']
+    print('- إجراءات مؤكدة: %d | مبدئية (مش متطبقة): %d | معلقة pending (مش متطبقة): %d' %
+          (len(actions), len(prov), len(pend)))
     if prov:
         for a in prov:
             print('  - تنبيه مبدئي: %s %s %s — محتاج مصدر تاني للتأكيد' % (a['ticker'], a['type'], a['ex_date']))
+    if pend:
+        for a in pend:
+            print('  - معلق pending: %s %s — %s' % (a['ticker'], a['type'], a.get('reason') or 'مستني تأكيد'))
     if not session:
         return 0
     prev = {}
@@ -754,7 +806,7 @@ def report_command(args):
         try:
             with open(summary, 'a', encoding='utf-8') as fh:
                 fh.write('\n### إجراءات الشركات\n\n')
-                fh.write('- مؤكدة: %d | مبدئية: %d\n' % (len(actions), len(prov)))
+                fh.write('- مؤكدة: %d | مبدئية: %d | معلقة: %d\n' % (len(actions), len(prov), len(pend)))
                 for line in alerts:
                     fh.write('- %s\n' % line)
         except Exception:

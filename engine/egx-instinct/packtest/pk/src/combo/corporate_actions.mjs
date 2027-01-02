@@ -1,5 +1,5 @@
 // corporate_actions.mjs — reads engine/corporate_actions.json for backtest/paper rules.
-// Only status=confirmed actions are used. Provisional actions never change prices, cash or entries.
+// Only status=confirmed actions are used. Provisional/pending actions never change prices, cash or entries.
 import fs from 'fs';
 import path from 'path';
 
@@ -44,7 +44,7 @@ export function loadListedShares(file = process.env.EGX_LISTED_SHARES || '') {
 export function buildRightsWindows(actions, cal, listedShares = new Map()) {
   const wins = [];
   for (const a of actions) {
-    if (a.type !== 'rights') continue;
+    if (!a || a.status !== 'confirmed' || a.type !== 'rights') continue;
     const t = String(a.ticker).toUpperCase();
     let lastCumIdx = -1;
     for (let i = 0; i < cal.length; i++) if (cal[i] < a.ex_date) lastCumIdx = i;
@@ -77,7 +77,7 @@ export function isRightsBlocked(windows, ticker, date) {
 export function buildDividendEvents(actions) {
   const events = [];
   for (const a of actions) {
-    if (a.type !== 'cash_dividend') continue;
+    if (!a || a.status !== 'confirmed' || a.type !== 'cash_dividend') continue;
     const cash = Number(a.cash_per_share);
     if (!(cash > 0) || !a.ex_date || !a.payment_date) continue;
     events.push({ ticker: String(a.ticker).toUpperCase(), exDate: a.ex_date, paymentDate: a.payment_date, cash });
