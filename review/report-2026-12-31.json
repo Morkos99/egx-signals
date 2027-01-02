@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "session": "2026-12-31",
+  "generated_at": "2027-01-02T03:43:58+00:00",
+  "published_base": "https://morkos99.github.io/egx-signals",
+  "status": "match",
+  "counts": {
+    "prices": 230,
+    "egx100": 1,
+    "portfolio_groups": 166,
+    "open_positions": 0,
+    "new_signals": 37
+  },
+  "difference_count": 0,
+  "differences": []
+}
