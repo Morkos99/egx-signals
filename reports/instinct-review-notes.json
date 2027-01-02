@@ -1,0 +1,5534 @@
+{
+  "study": "بند 50 — ملاحظات الريفيو على أرقام إنستنكت",
+  "generatedAt": "2027-01-02T04:18:28.403786+00:00",
+  "sources": {
+    "all_versions": {
+      "file": "all_versions (002).xlsx",
+      "sha256": "5e24e0084325c68070fe99b932a559c7da1f69025c535b1a10fa6b7c1d2a25e2",
+      "sheets": [
+        "النسخ",
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    "instinct_scripts": {
+      "messageId": "1a2798f31512b6bf",
+      "files": [
+        "lib.mjs.txt",
+        "measure.mjs.txt",
+        "exit-setups-31.md.txt"
+      ],
+      "lineEvidence": {
+        "4-6": "//   cost       : cost model is a single switch (COST_MODEL below). cost_0.5pct_slippage_only = slippage 0.5% each side, zero fees (items 3, 4); cost_slip0.5_comm0.18_2egp = the same slippage plus 0.18% per side and a fixed EGP 2 per order (default).",
+        "20-21": "// cost_0.5pct_slippage_only  : slippage 0.5% per side, zero fees. This is spec_v1 clauses 3 and 4 and the model behind every number published so far.",
+        "29": "'cost_0.5pct_slippage_only': { slip: 0.005, comm: 0.0, feeEgp: 0, wholeShares: false },",
+        "31": "'cost_slip0.5_comm0.18_2egp': { slip: 0.005, comm: 0.0018, feeEgp: 2, wholeShares: true },"
+      },
+      "note": "نسخ إنستنكت الأصلية من مرفقات رسالة Gmail؛ الريبو الحالي فيه محركنا وإعدادات الـ48/49، ومفيش نسخة من سكربتات إنستنكت القديمة في شجرة الملفات."
+    }
+  },
+  "notes": {
+    "1": {
+      "title": "أرقام إنستنكت بانزلاق 0.5% بدون عمولات",
+      "verdict": "confirmed",
+      "proof": [
+        {
+          "source": "all_versions (002).xlsx",
+          "locator": "ورقة النسخ، الخلية A2",
+          "text": "كل ورقة بعد هذه الورقة = نسخة واحدة. الأعمدة واحدة في كل الأوراق حيث أمكن، والفرز والتجميد مفعّلان. العائد لكل صفقة على المبلغ المستثمر هو العمود الرئيسي، ونمو الحساب لكل صفقة للمعلومات فقط. كل أرقام النسب في هذه الملف نسب مئوية. الانزلاق 0.5% لكل جانب، بدون عمولات، والنافذة من 2017-01-01 إلى 2026-12-03، والمؤشر EGX100 على النافذة نفسها عند 1,249.3 نقطة مئوية. كل ورقة بعد هذه الورقة نسخة واحدة، والأعمدة موحّدة حيث أمكن، والفرز والتجميد مفعّلان، والعائد لكل صفقة على المبلغ المستثمر هو العمود الرئيسي."
+        },
+        {
+          "source": "all_versions (002).xlsx",
+          "locator": "ورقة النسخ، صف V1 (صف 6) عمود E",
+          "text": "نفس كون ‪V0‬ ونافذته وحجمه وتنفيذه ونموذج نقده، وبدون عمولات."
+        },
+        {
+          "source": "lib.mjs.txt (مرفق إنستنكت من رسالة Gmail 1a2798f31512b6bf)",
+          "locator": "سطور 4-6 و20-21 و29 و31",
+          "text": "نموذج cost_0.5pct_slippage_only = انزلاق 0.5% لكل جانب وبدون عمولات (comm: 0.0, feeEgp: 0)؛ ونموذج cost_slip0.5_comm0.18_2egp هو اللي فيه 0.18% + 2 جنيه. التعليق بيقول نصاً إن slippage-only هو النموذج اللي ورا كل رقم منشور."
+        }
+      ],
+      "caveat": "عمود العائد الرئيسي في all_versions اسمه «العائد بدون انزلاق» وهو اللي فيه 32,873.5% للصف الأول؛ العمود اللي بعد 0.5% انزلاق (وبرضه بدون عمولات) قيمته 4,247.4% لنفس الصف. يعني الرقم 32,873.5% أعلى حتى من انزلاق 0.5%."
+    },
+    "2": {
+      "title": "V2 و V3 أرقامهم مش معاد تشغيلها عندنا",
+      "verdict": "confirmed",
+      "proof": [
+        {
+          "source": "all_versions (002).xlsx",
+          "locator": "ورقة V2، الخلية A2",
+          "text": "نفس أرقام ‪V1‬: النسخة أضافت قسم التوصية وبيانات ‪2026‬ ولم تُعِد محاكاة الـ‪130.‬ عمود الملاحظة يحمل حكم اختبار الحساسية (‪28‬ اضطراباً صغيراً لكل صف)."
+        },
+        {
+          "source": "all_versions (002).xlsx",
+          "locator": "ورقة V3، الخلية A2",
+          "text": "نفس أرقام ‪V1‬ (لم تُعِد النسخة محاكاة الـ‪130‬). العمود الأخير يعطي العائد بنموذج الرفض حيث قيس (‪84‬ صفاً فقط)."
+        },
+        {
+          "source": "all_versions (002).xlsx",
+          "locator": "مقارنة V1/V2/V3",
+          "text": "عدد المفاتيح في كل ورقة: V1=130، V2=130، V3=130؛ كلهم 130 مفتاحاً بنفس المجموعة؛ فروق القيم الرقمية D:Y بين V1 وV2 = 0، وبين V1 وV3 = 0، وبين V2 وV3 = 0. ورقة V3 فيها عمود AA إضافي (نموذج الرفض) من غير تغيير الأرقام الأساسية."
+        }
+      ],
+      "rerun": {
+        "sheets": [
+          "V2",
+          "V3"
+        ],
+        "rowsPerSheet": 130,
+        "measuredPerSheet": 84,
+        "unmeasuredPerSheet": 46,
+        "unmeasuredByExit": {
+          "psar": 16,
+          "amts15": 15,
+          "hold120": 15
+        },
+        "measuredByExit": {
+          "flipany": 15,
+          "flip2": 15,
+          "atr2": 15,
+          "be15t15": 24,
+          "atr3": 15
+        },
+        "stats": {
+          "count": 84,
+          "meanInstinctAfterSlipPct": 5380.0,
+          "medianInstinctAfterSlipPct": 5832.0,
+          "meanEngineCumPct": 675.8,
+          "medianEngineCumPct": 553.7,
+          "meanReturnDiffPp": -4704.2,
+          "medianReturnDiffPp": -5088.6,
+          "minReturnDiffPp": -10109.3,
+          "maxReturnDiffPp": 316.1,
+          "meanWinRateDiffPp": -4.0,
+          "medianWinRateDiffPp": -4.3,
+          "meanTradesDiff": -59.2,
+          "medianTradesDiff": 198.5,
+          "engineBetterCount": 2,
+          "engineWorseCount": 82,
+          "engineEqualCount": 0,
+          "bestEngine": {
+            "key": "zlema+loken+smc|be15t15",
+            "exit": "be15t15",
+            "engine": {
+              "cum": 2489.9309,
+              "cagr": 38.4923,
+              "dd": 42.0264,
+              "sharpe": 1.6837,
+              "trades": 560,
+              "winRate": 51.25,
+              "exposure": 87.2225
+            },
+            "instinctAfterSlipPct": 6813.3
+          }
+        }
+      }
+    },
+    "3": {
+      "title": "عوائد زي 32,873% جاية من التضاعف مش من صفقة واحدة",
+      "verdict": "confirmed",
+      "proof": [
+        {
+          "source": "all_versions (002).xlsx",
+          "locator": "V2/V3، الصفوف 4-5 (أعلى عائدين بعمود «العائد بدون انزلاق»)",
+          "text": "الصف الأول rtx+atf+arrsi|flipany: العائد بدون انزلاق 32,873.5%، بعده 0.5% 4,247.4%، 2,136 صفقة، فوز 36.2%، متوسط الصفقة 3.0625% (بدون انزلاق) و2.0441% (بعد 0.5%)، أسوأ صفقة -23.1%. الصف الثاني rtx+vdpm+arrsi|flipany: 32,029.9% بدون انزلاق، 4,689.7% بعده 0.5%، 2,008 صفقة، فوز 36.7%، متوسط الصفقة 3.2210% (بدون انزلاق) و2.2019% (بعد 0.5%)، أسوأ صفقة -23.5%."
+        }
+      ],
+      "top2": [
+        {
+          "row": 4,
+          "key": "rtx+atf+arrsi|flipany",
+          "window": [
+            "2017-01-01",
+            "2026-12-03"
+          ],
+          "years": 9.92,
+          "returnNoSlipPct": 32873.5,
+          "returnAfterSlipPct": 4247.4,
+          "multipleNoSlip": 329.74,
+          "multipleAfterSlip": 43.47,
+          "cagrNoSlipPct": 79.4,
+          "cagrAfterSlipPct": 46.3,
+          "trades": 2136,
+          "winRatePct": 36.2,
+          "worstTradePct": -23.1,
+          "avgTradeNoSlipPct": 3.062493009184315,
+          "avgTradeAfterSlipPct": 2.044137814941589,
+          "impliedEquityPerTradeNoSlipPct": 0.272,
+          "simpleNoCompoundNoSlipPct": 654.1,
+          "simpleNoCompoundAfterSlipPct": 436.6,
+          "ddPct": 32.1
+        },
+        {
+          "row": 5,
+          "key": "rtx+vdpm+arrsi|flipany",
+          "window": [
+            "2017-01-01",
+            "2026-12-03"
+          ],
+          "years": 9.92,
+          "returnNoSlipPct": 32029.9,
+          "returnAfterSlipPct": 4689.7,
+          "multipleNoSlip": 321.3,
+          "multipleAfterSlip": 47.9,
+          "cagrNoSlipPct": 79.0,
+          "cagrAfterSlipPct": 47.7,
+          "trades": 2008,
+          "winRatePct": 36.7,
+          "worstTradePct": -23.5,
+          "avgTradeNoSlipPct": 3.221014337038083,
+          "avgTradeAfterSlipPct": 2.201930007778246,
+          "impliedEquityPerTradeNoSlipPct": 0.288,
+          "simpleNoCompoundNoSlipPct": 646.8,
+          "simpleNoCompoundAfterSlipPct": 442.1,
+          "ddPct": 23.6
+        }
+      ],
+      "explanation": "مفيش صفقة واحدة قريبة من 32,873%: متوسط الصفقة 3.06% فقط وأسوأ صفقة -23.1%. الرقم الكبير ناتج من تراكم ~2,136 صفقة (~0.27% نمو على الحساب لكل صفقة في المتوسط)؛ CAGR المكافئ ~79% سنوياً على 9.92 سنة، ولو الثقل ثابت 10% من رأس المال الأصلي بدون إعادة استثمار الأرباح يكون المجموع البسيط ~654% (بدون انزلاق) أو ~437% (بعد 0.5%)."
+    }
+  },
+  "v2v3": {
+    "sheets": [
+      "V2",
+      "V3"
+    ],
+    "identicalSets": true,
+    "identicalNumbersDToY": true,
+    "rows": 130,
+    "measured": 84,
+    "unmeasured": 46,
+    "measuredByExit": {
+      "flipany": 15,
+      "flip2": 15,
+      "atr2": 15,
+      "be15t15": 24,
+      "atr3": 15
+    },
+    "unmeasuredByExit": {
+      "psar": 16,
+      "amts15": 15,
+      "hold120": 15
+    },
+    "windowInstinct": [
+      "2017-01-01",
+      "2026-12-03"
+    ],
+    "windowEngine": [
+      "2017-01-01",
+      "2026-12-31"
+    ],
+    "universe": {
+      "stocks": 275,
+      "prepped": 258,
+      "watchlist": 275,
+      "liquidityFloorEgp": 250000,
+      "liquidityWindowSessions": 60
+    },
+    "engineSettings": {
+      "arm": "armSim(base): 10 slots, whole shares, feePct 0.0018, feeFlat 2 EGP per order, liqCap 0.05 of ADV, liqFloorEgp 250000, advWin 60",
+      "slippagePct": 0.5,
+      "tickGrid": "0.01 >= 2 EGP, 0.001 < 2 EGP",
+      "execution": "signal at close; entry/exit at next session close with slippage; zero-volume bars untradeable",
+      "exitVariants": {
+        "flipany": "variant 10, kExit 1",
+        "flip2": "variant 10, kExit 2",
+        "be15t15": "variant 0",
+        "atr2": "variant 1",
+        "atr3": "variant 2"
+      }
+    },
+    "stats": {
+      "count": 84,
+      "meanInstinctAfterSlipPct": 5380.0,
+      "medianInstinctAfterSlipPct": 5832.0,
+      "meanEngineCumPct": 675.8,
+      "medianEngineCumPct": 553.7,
+      "meanReturnDiffPp": -4704.2,
+      "medianReturnDiffPp": -5088.6,
+      "minReturnDiffPp": -10109.3,
+      "maxReturnDiffPp": 316.1,
+      "meanWinRateDiffPp": -4.0,
+      "medianWinRateDiffPp": -4.3,
+      "meanTradesDiff": -59.2,
+      "medianTradesDiff": 198.5,
+      "engineBetterCount": 2,
+      "engineWorseCount": 82,
+      "engineEqualCount": 0,
+      "bestEngine": {
+        "key": "zlema+loken+smc|be15t15",
+        "exit": "be15t15",
+        "engine": {
+          "cum": 2489.9309,
+          "cagr": 38.4923,
+          "dd": 42.0264,
+          "sharpe": 1.6837,
+          "trades": 560,
+          "winRate": 51.25,
+          "exposure": 87.2225
+        },
+        "instinctAfterSlipPct": 6813.3
+      }
+    },
+    "strategies": [
+      {
+        "key": "rtx+atf+arrsi|flipany",
+        "components": [
+          "rtx",
+          "atf",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 32873.5,
+          "afterSlipPct": 4247.4,
+          "excessNoSlipPts": 31624.2,
+          "excessAfterSlipPts": 2998.099999999999,
+          "ddPct": 32.1,
+          "trades": 2136,
+          "avgTradeAfterSlipPct": 2.044137814941589,
+          "avgTradeNoSlipPct": 3.062493009184315,
+          "winRatePct": 36.2,
+          "profitFactor": 1.71,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 327.769,
+          "cagr": 15.6549,
+          "dd": 59.4283,
+          "sharpe": 0.7703,
+          "trades": 673,
+          "winRate": 30.9064,
+          "exposure": 85.0693
+        },
+        "diff": {
+          "returnPp": -3919.6,
+          "winRatePp": -5.3,
+          "trades": -1463
+        }
+      },
+      {
+        "key": "rtx+vdpm+arrsi|flipany",
+        "components": [
+          "rtx",
+          "vdpm",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 32029.9,
+          "afterSlipPct": 4689.7,
+          "excessNoSlipPts": 30780.6,
+          "excessAfterSlipPts": 3440.4,
+          "ddPct": 23.6,
+          "trades": 2008,
+          "avgTradeAfterSlipPct": 2.201930007778246,
+          "avgTradeNoSlipPct": 3.221014337038083,
+          "winRatePct": 36.7,
+          "profitFactor": 1.63,
+          "worstTradePct": -23.5,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1074.7121,
+          "cagr": 27.9577,
+          "dd": 52.4265,
+          "sharpe": 1.0882,
+          "trades": 661,
+          "winRate": 32.0726,
+          "exposure": 84.9256
+        },
+        "diff": {
+          "returnPp": -3615.0,
+          "winRatePp": -4.6,
+          "trades": -1347
+        }
+      },
+      {
+        "key": "kama+rtx+arrsi|flipany",
+        "components": [
+          "kama",
+          "rtx",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 31787.1,
+          "afterSlipPct": 4130.9,
+          "excessNoSlipPts": 30537.8,
+          "excessAfterSlipPts": 2881.599999999999,
+          "ddPct": 31.6,
+          "trades": 2129,
+          "avgTradeAfterSlipPct": 2.023967702639735,
+          "avgTradeNoSlipPct": 3.042144308970739,
+          "winRatePct": 36.4,
+          "profitFactor": 1.65,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 876.8666,
+          "cagr": 25.6178,
+          "dd": 55.9365,
+          "sharpe": 1.1575,
+          "trades": 592,
+          "winRate": 32.4324,
+          "exposure": 84.7103
+        },
+        "diff": {
+          "returnPp": -3254.0,
+          "winRatePp": -4.0,
+          "trades": -1537
+        }
+      },
+      {
+        "key": "rtx+cdst+arrsi|flipany",
+        "components": [
+          "rtx",
+          "cdst",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 31781.4,
+          "afterSlipPct": 4093.2,
+          "excessNoSlipPts": 30532.1,
+          "excessAfterSlipPts": 2843.9,
+          "ddPct": 36.5,
+          "trades": 2137,
+          "avgTradeAfterSlipPct": 2.020121608011141,
+          "avgTradeNoSlipPct": 3.03829556525822,
+          "winRatePct": 36.4,
+          "profitFactor": 1.66,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1521.3641,
+          "cagr": 32.1511,
+          "dd": 53.532,
+          "sharpe": 1.3763,
+          "trades": 648,
+          "winRate": 35.8025,
+          "exposure": 83.4659
+        },
+        "diff": {
+          "returnPp": -2571.8,
+          "winRatePp": -0.6,
+          "trades": -1489
+        }
+      },
+      {
+        "key": "rtx+freealgo+arrsi|flipany",
+        "components": [
+          "rtx",
+          "freealgo",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 31722.3,
+          "afterSlipPct": 4090.4,
+          "excessNoSlipPts": 30473.0,
+          "excessAfterSlipPts": 2841.1,
+          "ddPct": 32.2,
+          "trades": 2137,
+          "avgTradeAfterSlipPct": 2.010112723173077,
+          "avgTradeNoSlipPct": 3.03335741873762,
+          "winRatePct": 36.2,
+          "profitFactor": 1.68,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 303.4411,
+          "cagr": 14.9793,
+          "dd": 61.9716,
+          "sharpe": 0.7259,
+          "trades": 680,
+          "winRate": 27.5,
+          "exposure": 86.075
+        },
+        "diff": {
+          "returnPp": -3787.0,
+          "winRatePp": -8.7,
+          "trades": -1457
+        }
+      },
+      {
+        "key": "rtx+arrsi+smctl|flipany",
+        "components": [
+          "rtx",
+          "arrsi",
+          "smctl"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 31059.7,
+          "afterSlipPct": 4008.9,
+          "excessNoSlipPts": 29810.4,
+          "excessAfterSlipPts": 2759.6,
+          "ddPct": 36.2,
+          "trades": 2134,
+          "avgTradeAfterSlipPct": 2.012259188273619,
+          "avgTradeNoSlipPct": 3.030362676133521,
+          "winRatePct": 35.8,
+          "profitFactor": 1.66,
+          "worstTradePct": -22.9,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1065.5337,
+          "cagr": 27.8573,
+          "dd": 58.0272,
+          "sharpe": 1.1897,
+          "trades": 702,
+          "winRate": 27.4929,
+          "exposure": 86.0572
+        },
+        "diff": {
+          "returnPp": -2943.4,
+          "winRatePp": -8.3,
+          "trades": -1432
+        }
+      },
+      {
+        "key": "zlema+blackflag+vdpm|flipany",
+        "components": [
+          "zlema",
+          "blackflag",
+          "vdpm"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 31052.3,
+          "afterSlipPct": 1512.8,
+          "excessNoSlipPts": 29803.0,
+          "excessAfterSlipPts": 263.5,
+          "ddPct": 45.7,
+          "trades": 3131,
+          "avgTradeAfterSlipPct": 1.129810664520065,
+          "avgTradeNoSlipPct": 2.142590567719899,
+          "winRatePct": 30.8,
+          "profitFactor": 1.45,
+          "worstTradePct": -39.6,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": -64.9001,
+          "cagr": -9.9467,
+          "dd": 79.1028,
+          "sharpe": -0.3144,
+          "trades": 3433,
+          "winRate": 29.4495,
+          "exposure": 85.222
+        },
+        "diff": {
+          "returnPp": -1577.7,
+          "winRatePp": -1.4,
+          "trades": 302
+        }
+      },
+      {
+        "key": "rtx+arrsi+radar60|flipany",
+        "components": [
+          "rtx",
+          "arrsi",
+          "radar60"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 30943.0,
+          "afterSlipPct": 3937.2,
+          "excessNoSlipPts": 29693.7,
+          "excessAfterSlipPts": 2687.9,
+          "ddPct": 37.2,
+          "trades": 2149,
+          "avgTradeAfterSlipPct": 1.984587904925799,
+          "avgTradeNoSlipPct": 3.002528192719109,
+          "winRatePct": 36.1,
+          "profitFactor": 1.67,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 594.3411,
+          "cagr": 21.3989,
+          "dd": 50.0965,
+          "sharpe": 0.9931,
+          "trades": 509,
+          "winRate": 31.8271,
+          "exposure": 84.2207
+        },
+        "diff": {
+          "returnPp": -3342.9,
+          "winRatePp": -4.3,
+          "trades": -1640
+        }
+      },
+      {
+        "key": "rtx+mgsig+arrsi|flipany",
+        "components": [
+          "rtx",
+          "mgsig",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 30349.9,
+          "afterSlipPct": 3866.8,
+          "excessNoSlipPts": 29100.6,
+          "excessAfterSlipPts": 2617.5,
+          "ddPct": 35.6,
+          "trades": 2146,
+          "avgTradeAfterSlipPct": 1.987716847980032,
+          "avgTradeNoSlipPct": 3.005671390786062,
+          "winRatePct": 36.2,
+          "profitFactor": 1.64,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 301.8775,
+          "cagr": 14.9346,
+          "dd": 55.762,
+          "sharpe": 0.7324,
+          "trades": 1060,
+          "winRate": 33.2075,
+          "exposure": 85.4567
+        },
+        "diff": {
+          "returnPp": -3564.9,
+          "winRatePp": -3.0,
+          "trades": -1086
+        }
+      },
+      {
+        "key": "rtx+atrzl+arrsi|flipany",
+        "components": [
+          "rtx",
+          "atrzl",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 30276.5,
+          "afterSlipPct": 3883.9,
+          "excessNoSlipPts": 29027.2,
+          "excessAfterSlipPts": 2634.6,
+          "ddPct": 31.9,
+          "trades": 2143,
+          "avgTradeAfterSlipPct": 1.990334199190641,
+          "avgTradeNoSlipPct": 3.011360300058402,
+          "winRatePct": 36.0,
+          "profitFactor": 1.67,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 875.5903,
+          "cagr": 25.6014,
+          "dd": 50.691,
+          "sharpe": 1.1273,
+          "trades": 620,
+          "winRate": 29.6774,
+          "exposure": 84.9177
+        },
+        "diff": {
+          "returnPp": -3008.3,
+          "winRatePp": -6.3,
+          "trades": -1523
+        }
+      },
+      {
+        "key": "rtx+arrsi+ltm|flipany",
+        "components": [
+          "rtx",
+          "arrsi",
+          "ltm"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 29809.4,
+          "afterSlipPct": 3819.0,
+          "excessNoSlipPts": 28560.1,
+          "excessAfterSlipPts": 2569.7,
+          "ddPct": 32.6,
+          "trades": 2141,
+          "avgTradeAfterSlipPct": 1.970765890286057,
+          "avgTradeNoSlipPct": 2.991432349646709,
+          "winRatePct": 36.4,
+          "profitFactor": 1.67,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 738.864,
+          "cagr": 23.7179,
+          "dd": 57.0972,
+          "sharpe": 1.0338,
+          "trades": 682,
+          "winRate": 27.8592,
+          "exposure": 86.8446
+        },
+        "diff": {
+          "returnPp": -3080.1,
+          "winRatePp": -8.5,
+          "trades": -1459
+        }
+      },
+      {
+        "key": "rtx+arrsi+brk|flipany",
+        "components": [
+          "rtx",
+          "arrsi",
+          "brk"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 29803.2,
+          "afterSlipPct": 3849.9,
+          "excessNoSlipPts": 28553.9,
+          "excessAfterSlipPts": 2600.6,
+          "ddPct": 31.5,
+          "trades": 2134,
+          "avgTradeAfterSlipPct": 1.992012683859434,
+          "avgTradeNoSlipPct": 3.0099606039463,
+          "winRatePct": 35.8,
+          "profitFactor": 1.66,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 754.2718,
+          "cagr": 23.9434,
+          "dd": 57.7626,
+          "sharpe": 1.1302,
+          "trades": 610,
+          "winRate": 30.3279,
+          "exposure": 85.3332
+        },
+        "diff": {
+          "returnPp": -3095.6,
+          "winRatePp": -5.5,
+          "trades": -1524
+        }
+      },
+      {
+        "key": "amts+rtx+arrsi|flipany",
+        "components": [
+          "amts",
+          "rtx",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 29411.2,
+          "afterSlipPct": 3741.9,
+          "excessNoSlipPts": 28161.9,
+          "excessAfterSlipPts": 2492.6,
+          "ddPct": 36.6,
+          "trades": 2147,
+          "avgTradeAfterSlipPct": 1.967122634848935,
+          "avgTradeNoSlipPct": 2.984921925644305,
+          "winRatePct": 36.1,
+          "profitFactor": 1.64,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 364.7949,
+          "cagr": 16.6197,
+          "dd": 61.9223,
+          "sharpe": 0.7901,
+          "trades": 1088,
+          "winRate": 28.4926,
+          "exposure": 87.7297
+        },
+        "diff": {
+          "returnPp": -3377.1,
+          "winRatePp": -7.6,
+          "trades": -1059
+        }
+      },
+      {
+        "key": "rtx+dotdyn+arrsi|flipany",
+        "components": [
+          "rtx",
+          "dotdyn",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 29297.5,
+          "afterSlipPct": 3727.4,
+          "excessNoSlipPts": 28048.2,
+          "excessAfterSlipPts": 2478.1,
+          "ddPct": 36.6,
+          "trades": 2147,
+          "avgTradeAfterSlipPct": 1.965117797645293,
+          "avgTradeNoSlipPct": 2.98290165517381,
+          "winRatePct": 36.1,
+          "profitFactor": 1.64,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 650.0162,
+          "cagr": 22.3396,
+          "dd": 57.4346,
+          "sharpe": 0.9807,
+          "trades": 941,
+          "winRate": 29.7556,
+          "exposure": 87.1659
+        },
+        "diff": {
+          "returnPp": -3077.4,
+          "winRatePp": -6.3,
+          "trades": -1206
+        }
+      },
+      {
+        "key": "rtx+rti+arrsi|flipany",
+        "components": [
+          "rtx",
+          "rti",
+          "arrsi"
+        ],
+        "exit": "flipany",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 29218.3,
+          "afterSlipPct": 3713.3,
+          "excessNoSlipPts": 27969.0,
+          "excessAfterSlipPts": 2464.0,
+          "ddPct": 36.6,
+          "trades": 2148,
+          "avgTradeAfterSlipPct": 1.962446445141887,
+          "avgTradeNoSlipPct": 2.980212990380038,
+          "winRatePct": 36.0,
+          "profitFactor": 1.64,
+          "worstTradePct": -23.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 242.5595,
+          "cagr": 13.1124,
+          "dd": 59.0991,
+          "sharpe": 0.664,
+          "trades": 753,
+          "winRate": 26.9588,
+          "exposure": 87.0242
+        },
+        "diff": {
+          "returnPp": -3470.7,
+          "winRatePp": -9.0,
+          "trades": -1395
+        }
+      },
+      {
+        "key": "rtx+arrsi+diyrf|flip2",
+        "components": [
+          "rtx",
+          "arrsi",
+          "diyrf"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 25359.7,
+          "afterSlipPct": 4995.5,
+          "excessNoSlipPts": 24110.4,
+          "excessAfterSlipPts": 3746.2,
+          "ddPct": 42.7,
+          "trades": 1701,
+          "avgTradeAfterSlipPct": 2.74216203418262,
+          "avgTradeNoSlipPct": 3.764435477558314,
+          "winRatePct": 38.3,
+          "profitFactor": 1.71,
+          "worstTradePct": -24.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 846.3429,
+          "cagr": 25.2194,
+          "dd": 59.1853,
+          "sharpe": 1.0673,
+          "trades": 420,
+          "winRate": 34.7619,
+          "exposure": 91.2089
+        },
+        "diff": {
+          "returnPp": -4149.2,
+          "winRatePp": -3.5,
+          "trades": -1281
+        }
+      },
+      {
+        "key": "mast+adst+triple|psar",
+        "components": [
+          "mast",
+          "adst",
+          "triple"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 25220.2,
+          "afterSlipPct": 5528.3,
+          "excessNoSlipPts": 23970.9,
+          "excessAfterSlipPts": 4279.0,
+          "ddPct": 38.5,
+          "trades": 1584,
+          "avgTradeAfterSlipPct": 3.007857560428011,
+          "avgTradeNoSlipPct": 4.03236880378806,
+          "winRatePct": 40.2,
+          "profitFactor": 1.8,
+          "worstTradePct": -27.7,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "adst+triple+cdst|psar",
+        "components": [
+          "adst",
+          "triple",
+          "cdst"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 25185.4,
+          "afterSlipPct": 5520.5,
+          "excessNoSlipPts": 23936.1,
+          "excessAfterSlipPts": 4271.2,
+          "ddPct": 38.5,
+          "trades": 1584,
+          "avgTradeAfterSlipPct": 3.006782489525463,
+          "avgTradeNoSlipPct": 4.031289097900751,
+          "winRatePct": 40.2,
+          "profitFactor": 1.8,
+          "worstTradePct": -27.7,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "triple+atrzl+ltm|psar",
+        "components": [
+          "triple",
+          "atrzl",
+          "ltm"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 22030.1,
+          "afterSlipPct": 5225.1,
+          "excessNoSlipPts": 20780.8,
+          "excessAfterSlipPts": 3975.8,
+          "ddPct": 36.6,
+          "trades": 1492,
+          "avgTradeAfterSlipPct": 3.139534179808644,
+          "avgTradeNoSlipPct": 4.16716214985198,
+          "winRatePct": 39.4,
+          "profitFactor": 1.8,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+blackflag+utlr|psar",
+        "components": [
+          "mast",
+          "blackflag",
+          "utlr"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21905.1,
+          "afterSlipPct": 3427.2,
+          "excessNoSlipPts": 20655.8,
+          "excessAfterSlipPts": 2177.9,
+          "ddPct": 35.4,
+          "trades": 1915,
+          "avgTradeAfterSlipPct": 2.257628186449072,
+          "avgTradeNoSlipPct": 3.249685932617811,
+          "winRatePct": 38.3,
+          "profitFactor": 1.69,
+          "worstTradePct": -39.6,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "triple+drz+ltm|psar",
+        "components": [
+          "triple",
+          "drz",
+          "ltm"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21807.5,
+          "afterSlipPct": 4954.1,
+          "excessNoSlipPts": 20558.2,
+          "excessAfterSlipPts": 3704.8,
+          "ddPct": 36.2,
+          "trades": 1534,
+          "avgTradeAfterSlipPct": 3.007099580540425,
+          "avgTradeNoSlipPct": 4.034458190369226,
+          "winRatePct": 39.3,
+          "profitFactor": 1.75,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "triple+cmbtf+ltm|psar",
+        "components": [
+          "triple",
+          "cmbtf",
+          "ltm"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21675.5,
+          "afterSlipPct": 4707.6,
+          "excessNoSlipPts": 20426.2,
+          "excessAfterSlipPts": 3458.3,
+          "ddPct": 42.6,
+          "trades": 1586,
+          "avgTradeAfterSlipPct": 2.934226982922115,
+          "avgTradeNoSlipPct": 3.95295593896344,
+          "winRatePct": 39.0,
+          "profitFactor": 1.74,
+          "worstTradePct": -39.6,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+triple|psar",
+        "components": [
+          "mast",
+          "triple"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21602.8,
+          "afterSlipPct": 4906.9,
+          "excessNoSlipPts": 20353.5,
+          "excessAfterSlipPts": 3657.599999999999,
+          "ddPct": 32.7,
+          "trades": 1538,
+          "avgTradeAfterSlipPct": 2.967366113012904,
+          "avgTradeNoSlipPct": 3.993594555413222,
+          "winRatePct": 40.0,
+          "profitFactor": 1.69,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "triple+cdst|psar",
+        "components": [
+          "triple",
+          "cdst"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21550.9,
+          "afterSlipPct": 4899.7,
+          "excessNoSlipPts": 20301.6,
+          "excessAfterSlipPts": 3650.4,
+          "ddPct": 32.2,
+          "trades": 1537,
+          "avgTradeAfterSlipPct": 2.967956294215766,
+          "avgTradeNoSlipPct": 3.994181569534853,
+          "winRatePct": 39.9,
+          "profitFactor": 1.69,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+triple+cdst|psar",
+        "components": [
+          "mast",
+          "triple",
+          "cdst"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21460.2,
+          "afterSlipPct": 4878.8,
+          "excessNoSlipPts": 20210.9,
+          "excessAfterSlipPts": 3629.5,
+          "ddPct": 32.7,
+          "trades": 1537,
+          "avgTradeAfterSlipPct": 2.965520971249727,
+          "avgTradeNoSlipPct": 3.991736174466102,
+          "winRatePct": 39.9,
+          "profitFactor": 1.69,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "dgt+triple+ltm|psar",
+        "components": [
+          "dgt",
+          "triple",
+          "ltm"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21417.0,
+          "afterSlipPct": 4994.4,
+          "excessNoSlipPts": 20167.7,
+          "excessAfterSlipPts": 3745.099999999999,
+          "ddPct": 40.1,
+          "trades": 1505,
+          "avgTradeAfterSlipPct": 3.075815518418765,
+          "avgTradeNoSlipPct": 4.096944039507517,
+          "winRatePct": 40.1,
+          "profitFactor": 1.8,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "trendmagic+mast+triple|psar",
+        "components": [
+          "trendmagic",
+          "mast",
+          "triple"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21144.2,
+          "afterSlipPct": 4687.3,
+          "excessNoSlipPts": 19894.9,
+          "excessAfterSlipPts": 3438.0,
+          "ddPct": 35.7,
+          "trades": 1559,
+          "avgTradeAfterSlipPct": 2.944229053777545,
+          "avgTradeNoSlipPct": 3.962311242763507,
+          "winRatePct": 40.5,
+          "profitFactor": 1.88,
+          "worstTradePct": -28.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+triple+asrz|psar",
+        "components": [
+          "mast",
+          "triple",
+          "asrz"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21039.1,
+          "afterSlipPct": 4776.0,
+          "excessNoSlipPts": 19789.8,
+          "excessAfterSlipPts": 3526.7,
+          "ddPct": 32.8,
+          "trades": 1538,
+          "avgTradeAfterSlipPct": 2.950031667098434,
+          "avgTradeNoSlipPct": 3.976188350368336,
+          "winRatePct": 39.8,
+          "profitFactor": 1.69,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "triple+cdst+asrz|psar",
+        "components": [
+          "triple",
+          "cdst",
+          "asrz"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 21010.2,
+          "afterSlipPct": 4769.3,
+          "excessNoSlipPts": 19760.9,
+          "excessAfterSlipPts": 3520.0,
+          "ddPct": 32.8,
+          "trades": 1538,
+          "avgTradeAfterSlipPct": 2.948924252663174,
+          "avgTradeNoSlipPct": 3.975076351587128,
+          "winRatePct": 39.8,
+          "profitFactor": 1.69,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "triple+cdst+drz|psar",
+        "components": [
+          "triple",
+          "cdst",
+          "drz"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 20758.6,
+          "afterSlipPct": 4483.8,
+          "excessNoSlipPts": 19509.3,
+          "excessAfterSlipPts": 3234.5,
+          "ddPct": 32.5,
+          "trades": 1584,
+          "avgTradeAfterSlipPct": 2.84555161484121,
+          "avgTradeNoSlipPct": 3.859794199725568,
+          "winRatePct": 38.9,
+          "profitFactor": 1.69,
+          "worstTradePct": -28.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+dgt+triple|psar",
+        "components": [
+          "mast",
+          "dgt",
+          "triple"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 20706.5,
+          "afterSlipPct": 4635.0,
+          "excessNoSlipPts": 19457.2,
+          "excessAfterSlipPts": 3385.7,
+          "ddPct": 34.9,
+          "trades": 1551,
+          "avgTradeAfterSlipPct": 2.936803508516528,
+          "avgTradeNoSlipPct": 3.964115811701804,
+          "winRatePct": 40.0,
+          "profitFactor": 1.7,
+          "worstTradePct": -27.4,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "zlema+ao+dotdyn|flip2",
+        "components": [
+          "zlema",
+          "ao",
+          "dotdyn"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 20637.8,
+          "afterSlipPct": 1551.9,
+          "excessNoSlipPts": 19388.5,
+          "excessAfterSlipPts": 302.6000000000001,
+          "ddPct": 50.8,
+          "trades": 2660,
+          "avgTradeAfterSlipPct": 1.50408137038632,
+          "avgTradeNoSlipPct": 2.518982630423541,
+          "winRatePct": 32.3,
+          "profitFactor": 1.4,
+          "worstTradePct": -27.6,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 251.886,
+          "cagr": 13.4169,
+          "dd": 46.9512,
+          "sharpe": 0.6532,
+          "trades": 976,
+          "winRate": 29.3033,
+          "exposure": 93.23
+        },
+        "diff": {
+          "returnPp": -1300.0,
+          "winRatePp": -3.0,
+          "trades": -1684
+        }
+      },
+      {
+        "key": "rtx+vdpm+diyrf|flip2",
+        "components": [
+          "rtx",
+          "vdpm",
+          "diyrf"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 19976.6,
+          "afterSlipPct": 8184.2,
+          "excessNoSlipPts": 18727.3,
+          "excessAfterSlipPts": 6934.9,
+          "ddPct": 35.0,
+          "trades": 965,
+          "avgTradeAfterSlipPct": 5.78083572448652,
+          "avgTradeNoSlipPct": 6.777479230928821,
+          "winRatePct": 43.0,
+          "profitFactor": 2.16,
+          "worstTradePct": -30.7,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 530.5535,
+          "cagr": 20.2339,
+          "dd": 52.1819,
+          "sharpe": 0.9109,
+          "trades": 452,
+          "winRate": 41.3717,
+          "exposure": 90.4875
+        },
+        "diff": {
+          "returnPp": -7653.6,
+          "winRatePp": -1.6,
+          "trades": -513
+        }
+      },
+      {
+        "key": "trendmagic+vdpm+drz|atr2",
+        "components": [
+          "trendmagic",
+          "vdpm",
+          "drz"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 19626.7,
+          "afterSlipPct": 9424.6,
+          "excessNoSlipPts": 18377.4,
+          "excessAfterSlipPts": 8175.3,
+          "ddPct": 37.0,
+          "trades": 820,
+          "avgTradeAfterSlipPct": 8.078389706637223,
+          "avgTradeNoSlipPct": 9.05476434041916,
+          "winRatePct": 40.7,
+          "profitFactor": 2.14,
+          "worstTradePct": -39.7,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 306.0184,
+          "cagr": 15.0526,
+          "dd": 59.0624,
+          "sharpe": 0.8543,
+          "trades": 1874,
+          "winRate": 36.1793,
+          "exposure": 66.9557
+        },
+        "diff": {
+          "returnPp": -9118.6,
+          "winRatePp": -4.5,
+          "trades": 1054
+        }
+      },
+      {
+        "key": "zlema+ao+cmbtf|flip2",
+        "components": [
+          "zlema",
+          "ao",
+          "cmbtf"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 19444.9,
+          "afterSlipPct": 1671.5,
+          "excessNoSlipPts": 18195.6,
+          "excessAfterSlipPts": 422.2,
+          "ddPct": 51.7,
+          "trades": 2520,
+          "avgTradeAfterSlipPct": 1.45264995481261,
+          "avgTradeNoSlipPct": 2.467265141423801,
+          "winRatePct": 34.6,
+          "profitFactor": 1.58,
+          "worstTradePct": -39.6,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 355.2613,
+          "cagr": 16.3781,
+          "dd": 49.1306,
+          "sharpe": 0.8018,
+          "trades": 1009,
+          "winRate": 33.2012,
+          "exposure": 92.2615
+        },
+        "diff": {
+          "returnPp": -1316.2,
+          "winRatePp": -1.4,
+          "trades": -1511
+        }
+      },
+      {
+        "key": "vdpm+arrsi+vfvg|flip2",
+        "components": [
+          "vdpm",
+          "arrsi",
+          "vfvg"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 18615.8,
+          "afterSlipPct": 8087.5,
+          "excessNoSlipPts": 17366.5,
+          "excessAfterSlipPts": 6838.2,
+          "ddPct": 36.6,
+          "trades": 940,
+          "avgTradeAfterSlipPct": 7.30472437242282,
+          "avgTradeNoSlipPct": 8.368526446644225,
+          "winRatePct": 39.8,
+          "profitFactor": 2.21,
+          "worstTradePct": -44.2,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1115.32,
+          "cagr": 28.3936,
+          "dd": 56.4144,
+          "sharpe": 1.2519,
+          "trades": 562,
+          "winRate": 34.1637,
+          "exposure": 90.2625
+        },
+        "diff": {
+          "returnPp": -6972.2,
+          "winRatePp": -5.6,
+          "trades": -378
+        }
+      },
+      {
+        "key": "ao+vdpm+smctl|atr2",
+        "components": [
+          "ao",
+          "vdpm",
+          "smctl"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 18544.0,
+          "afterSlipPct": 8412.8,
+          "excessNoSlipPts": 17294.7,
+          "excessAfterSlipPts": 7163.499999999999,
+          "ddPct": 39.1,
+          "trades": 867,
+          "avgTradeAfterSlipPct": 7.435478030559405,
+          "avgTradeNoSlipPct": 8.5091209560151,
+          "winRatePct": 42.8,
+          "profitFactor": 2.35,
+          "worstTradePct": -34.4,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 274.0411,
+          "cagr": 14.112,
+          "dd": 47.9245,
+          "sharpe": 0.8086,
+          "trades": 1820,
+          "winRate": 36.8132,
+          "exposure": 68.2722
+        },
+        "diff": {
+          "returnPp": -8138.8,
+          "winRatePp": -6.0,
+          "trades": 953
+        }
+      },
+      {
+        "key": "mso+ao+arrsi|flip2",
+        "components": [
+          "mso",
+          "ao",
+          "arrsi"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 18503.4,
+          "afterSlipPct": 2079.3,
+          "excessNoSlipPts": 17254.1,
+          "excessAfterSlipPts": 830.0000000000002,
+          "ddPct": 55.7,
+          "trades": 2240,
+          "avgTradeAfterSlipPct": 1.760342479293457,
+          "avgTradeNoSlipPct": 2.788622936257184,
+          "winRatePct": 33.5,
+          "profitFactor": 1.56,
+          "worstTradePct": -35.9,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 389.48,
+          "cagr": 17.2251,
+          "dd": 66.8639,
+          "sharpe": 0.826,
+          "trades": 668,
+          "winRate": 28.2934,
+          "exposure": 90.1925
+        },
+        "diff": {
+          "returnPp": -1689.8,
+          "winRatePp": -5.2,
+          "trades": -1572
+        }
+      },
+      {
+        "key": "blackflag+arrsi+vfvg|flip2",
+        "components": [
+          "blackflag",
+          "arrsi",
+          "vfvg"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 18456.6,
+          "afterSlipPct": 8032.5,
+          "excessNoSlipPts": 17207.3,
+          "excessAfterSlipPts": 6783.2,
+          "ddPct": 43.5,
+          "trades": 937,
+          "avgTradeAfterSlipPct": 7.139526866480502,
+          "avgTradeNoSlipPct": 8.140310309006553,
+          "winRatePct": 38.5,
+          "profitFactor": 2.17,
+          "worstTradePct": -44.2,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 662.7589,
+          "cagr": 22.546,
+          "dd": 65.3212,
+          "sharpe": 0.973,
+          "trades": 542,
+          "winRate": 33.0258,
+          "exposure": 92.0206
+        },
+        "diff": {
+          "returnPp": -7369.7,
+          "winRatePp": -5.5,
+          "trades": -395
+        }
+      },
+      {
+        "key": "adxdi+ao+arrsi|flip2",
+        "components": [
+          "adxdi",
+          "ao",
+          "arrsi"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 18364.6,
+          "afterSlipPct": 1952.4,
+          "excessNoSlipPts": 17115.3,
+          "excessAfterSlipPts": 703.1000000000001,
+          "ddPct": 58.3,
+          "trades": 2310,
+          "avgTradeAfterSlipPct": 1.64730240725444,
+          "avgTradeNoSlipPct": 2.664470108550933,
+          "winRatePct": 33.4,
+          "profitFactor": 1.52,
+          "worstTradePct": -35.9,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 788.5069,
+          "cagr": 24.4317,
+          "dd": 63.4969,
+          "sharpe": 1.0721,
+          "trades": 783,
+          "winRate": 32.0562,
+          "exposure": 89.9614
+        },
+        "diff": {
+          "returnPp": -1163.9,
+          "winRatePp": -1.3,
+          "trades": -1527
+        }
+      },
+      {
+        "key": "blackflag+dotdyn+smc|atr2",
+        "components": [
+          "blackflag",
+          "dotdyn",
+          "smc"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 18364.3,
+          "afterSlipPct": 8153.8,
+          "excessNoSlipPts": 17115.0,
+          "excessAfterSlipPts": 6904.5,
+          "ddPct": 39.4,
+          "trades": 896,
+          "avgTradeAfterSlipPct": 6.781851784876205,
+          "avgTradeNoSlipPct": 7.832321457733873,
+          "winRatePct": 42.7,
+          "profitFactor": 1.99,
+          "worstTradePct": -33.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 682.9282,
+          "cagr": 22.8665,
+          "dd": 45.6103,
+          "sharpe": 1.1946,
+          "trades": 1925,
+          "winRate": 37.974,
+          "exposure": 67.9746
+        },
+        "diff": {
+          "returnPp": -7470.9,
+          "winRatePp": -4.7,
+          "trades": 1029
+        }
+      },
+      {
+        "key": "zlema+blackflag+arrsi|atr2",
+        "components": [
+          "zlema",
+          "blackflag",
+          "arrsi"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 18235.8,
+          "afterSlipPct": 8154.5,
+          "excessNoSlipPts": 16986.5,
+          "excessAfterSlipPts": 6905.2,
+          "ddPct": 42.8,
+          "trades": 905,
+          "avgTradeAfterSlipPct": 7.276319485102515,
+          "avgTradeNoSlipPct": 8.326580841675186,
+          "winRatePct": 39.8,
+          "profitFactor": 1.98,
+          "worstTradePct": -37.2,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 30.8086,
+          "cagr": 2.7239,
+          "dd": 69.3886,
+          "sharpe": 0.2368,
+          "trades": 2197,
+          "winRate": 36.3223,
+          "exposure": 88.4232
+        },
+        "diff": {
+          "returnPp": -8123.7,
+          "winRatePp": -3.5,
+          "trades": 1292
+        }
+      },
+      {
+        "key": "ao+utlr+arrsi|flip2",
+        "components": [
+          "ao",
+          "utlr",
+          "arrsi"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17539.0,
+          "afterSlipPct": 2045.6,
+          "excessNoSlipPts": 16289.7,
+          "excessAfterSlipPts": 796.3,
+          "ddPct": 51.5,
+          "trades": 2210,
+          "avgTradeAfterSlipPct": 1.725360482366314,
+          "avgTradeNoSlipPct": 2.749934639550688,
+          "winRatePct": 34.8,
+          "profitFactor": 1.54,
+          "worstTradePct": -35.9,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 559.7201,
+          "cagr": 20.7792,
+          "dd": 53.9073,
+          "sharpe": 0.9487,
+          "trades": 781,
+          "winRate": 31.242,
+          "exposure": 90.638
+        },
+        "diff": {
+          "returnPp": -1485.9,
+          "winRatePp": -3.6,
+          "trades": -1429
+        }
+      },
+      {
+        "key": "vdpm+fvgvp+arrsi|flip2",
+        "components": [
+          "vdpm",
+          "fvgvp",
+          "arrsi"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17504.7,
+          "afterSlipPct": 6828.3,
+          "excessNoSlipPts": 16255.4,
+          "excessAfterSlipPts": 5579.0,
+          "ddPct": 43.5,
+          "trades": 1020,
+          "avgTradeAfterSlipPct": 5.773613344370205,
+          "avgTradeNoSlipPct": 6.791537748671546,
+          "winRatePct": 39.8,
+          "profitFactor": 2.01,
+          "worstTradePct": -31.0,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 752.8376,
+          "cagr": 23.9226,
+          "dd": 67.4374,
+          "sharpe": 1.0597,
+          "trades": 529,
+          "winRate": 31.0019,
+          "exposure": 91.2135
+        },
+        "diff": {
+          "returnPp": -6075.5,
+          "winRatePp": -8.8,
+          "trades": -491
+        }
+      },
+      {
+        "key": "rtx+vdpm+arrsi|flip2",
+        "components": [
+          "rtx",
+          "vdpm",
+          "arrsi"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17499.9,
+          "afterSlipPct": 4194.4,
+          "excessNoSlipPts": 16250.6,
+          "excessAfterSlipPts": 2945.099999999999,
+          "ddPct": 35.2,
+          "trades": 1509,
+          "avgTradeAfterSlipPct": 3.036777355817168,
+          "avgTradeNoSlipPct": 4.059013514719457,
+          "winRatePct": 37.5,
+          "profitFactor": 1.61,
+          "worstTradePct": -24.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1379.0094,
+          "cagr": 30.9415,
+          "dd": 55.6565,
+          "sharpe": 1.2273,
+          "trades": 389,
+          "winRate": 35.7326,
+          "exposure": 87.8966
+        },
+        "diff": {
+          "returnPp": -2815.4,
+          "winRatePp": -1.8,
+          "trades": -1120
+        }
+      },
+      {
+        "key": "ao+ltm+vfvg|flip2",
+        "components": [
+          "ao",
+          "ltm",
+          "vfvg"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17468.4,
+          "afterSlipPct": 7120.5,
+          "excessNoSlipPts": 16219.1,
+          "excessAfterSlipPts": 5871.2,
+          "ddPct": 44.7,
+          "trades": 1004,
+          "avgTradeAfterSlipPct": 7.319239292630038,
+          "avgTradeNoSlipPct": 8.350032412428126,
+          "winRatePct": 38.3,
+          "profitFactor": 2.12,
+          "worstTradePct": -31.5,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 220.5377,
+          "cagr": 12.3628,
+          "dd": 66.188,
+          "sharpe": 0.612,
+          "trades": 699,
+          "winRate": 34.3348,
+          "exposure": 90.8133
+        },
+        "diff": {
+          "returnPp": -6900.0,
+          "winRatePp": -4.0,
+          "trades": -305
+        }
+      },
+      {
+        "key": "vdpm+triple+drz|atr2",
+        "components": [
+          "vdpm",
+          "triple",
+          "drz"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17456.2,
+          "afterSlipPct": 8270.9,
+          "excessNoSlipPts": 16206.9,
+          "excessAfterSlipPts": 7021.599999999999,
+          "ddPct": 34.1,
+          "trades": 827,
+          "avgTradeAfterSlipPct": 7.351223597042414,
+          "avgTradeNoSlipPct": 8.356341073307677,
+          "winRatePct": 41.6,
+          "profitFactor": 2.02,
+          "worstTradePct": -32.5,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 155.8842,
+          "cagr": 9.8582,
+          "dd": 58.0979,
+          "sharpe": 0.5164,
+          "trades": 1956,
+          "winRate": 35.9918,
+          "exposure": 71.1843
+        },
+        "diff": {
+          "returnPp": -8115.0,
+          "winRatePp": -5.6,
+          "trades": 1129
+        }
+      },
+      {
+        "key": "blackflag+bayes+dotdyn|atr2",
+        "components": [
+          "blackflag",
+          "bayes",
+          "dotdyn"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17311.1,
+          "afterSlipPct": 7566.8,
+          "excessNoSlipPts": 16061.8,
+          "excessAfterSlipPts": 6317.5,
+          "ddPct": 44.8,
+          "trades": 921,
+          "avgTradeAfterSlipPct": 6.532528943697301,
+          "avgTradeNoSlipPct": 7.574204606097876,
+          "winRatePct": 41.0,
+          "profitFactor": 1.97,
+          "worstTradePct": -33.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 316.6736,
+          "cagr": 15.3512,
+          "dd": 56.1656,
+          "sharpe": 0.8027,
+          "trades": 2052,
+          "winRate": 36.6959,
+          "exposure": 77.4373
+        },
+        "diff": {
+          "returnPp": -7250.1,
+          "winRatePp": -4.3,
+          "trades": 1131
+        }
+      },
+      {
+        "key": "mts+arrsi+vfvg|flip2",
+        "components": [
+          "mts",
+          "arrsi",
+          "vfvg"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17220.2,
+          "afterSlipPct": 5595.5,
+          "excessNoSlipPts": 15970.9,
+          "excessAfterSlipPts": 4346.2,
+          "ddPct": 42.7,
+          "trades": 1250,
+          "avgTradeAfterSlipPct": 5.203327554547308,
+          "avgTradeNoSlipPct": 6.221211829046841,
+          "winRatePct": 33.5,
+          "profitFactor": 1.78,
+          "worstTradePct": -44.2,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 712.2921,
+          "cagr": 23.32,
+          "dd": 70.0956,
+          "sharpe": 1.0066,
+          "trades": 989,
+          "winRate": 30.8392,
+          "exposure": 90.9094
+        },
+        "diff": {
+          "returnPp": -4883.2,
+          "winRatePp": -2.7,
+          "trades": -261
+        }
+      },
+      {
+        "key": "zlema+rtx+ao|flip2",
+        "components": [
+          "zlema",
+          "rtx",
+          "ao"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 17035.2,
+          "afterSlipPct": 2398.2,
+          "excessNoSlipPts": 15785.9,
+          "excessAfterSlipPts": 1148.9,
+          "ddPct": 35.3,
+          "trades": 2028,
+          "avgTradeAfterSlipPct": 1.8947871454856,
+          "avgTradeNoSlipPct": 2.909899862532042,
+          "winRatePct": 36.6,
+          "profitFactor": 1.84,
+          "worstTradePct": -23.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 350.5652,
+          "cagr": 16.2574,
+          "dd": 64.1965,
+          "sharpe": 0.7476,
+          "trades": 848,
+          "winRate": 32.1934,
+          "exposure": 92.4677
+        },
+        "diff": {
+          "returnPp": -2047.6,
+          "winRatePp": -4.4,
+          "trades": -1180
+        }
+      },
+      {
+        "key": "rtx+arrsi+vfvg|flip2",
+        "components": [
+          "rtx",
+          "arrsi",
+          "vfvg"
+        ],
+        "exit": "flip2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 16815.9,
+          "afterSlipPct": 3601.6,
+          "excessNoSlipPts": 15566.6,
+          "excessAfterSlipPts": 2352.3,
+          "ddPct": 41.3,
+          "trades": 1613,
+          "avgTradeAfterSlipPct": 2.742455181908122,
+          "avgTradeNoSlipPct": 3.76797468344774,
+          "winRatePct": 37.9,
+          "profitFactor": 1.61,
+          "worstTradePct": -24.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 228.6219,
+          "cagr": 12.6432,
+          "dd": 70.8269,
+          "sharpe": 0.6306,
+          "trades": 476,
+          "winRate": 31.5126,
+          "exposure": 91.8178
+        },
+        "diff": {
+          "returnPp": -3373.0,
+          "winRatePp": -6.4,
+          "trades": -1137
+        }
+      },
+      {
+        "key": "mast+drz+ltm|atr2",
+        "components": [
+          "mast",
+          "drz",
+          "ltm"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 16766.3,
+          "afterSlipPct": 7622.6,
+          "excessNoSlipPts": 15517.0,
+          "excessAfterSlipPts": 6373.3,
+          "ddPct": 38.4,
+          "trades": 859,
+          "avgTradeAfterSlipPct": 7.067346591631256,
+          "avgTradeNoSlipPct": 8.109674270727533,
+          "winRatePct": 42.7,
+          "profitFactor": 2.02,
+          "worstTradePct": -40.6,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 273.4157,
+          "cagr": 14.0929,
+          "dd": 51.2087,
+          "sharpe": 0.6854,
+          "trades": 1790,
+          "winRate": 37.8771,
+          "exposure": 59.8744
+        },
+        "diff": {
+          "returnPp": -7349.2,
+          "winRatePp": -4.8,
+          "trades": 931
+        }
+      },
+      {
+        "key": "blackflag+dotdyn|atr2",
+        "components": [
+          "blackflag",
+          "dotdyn"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 16554.6,
+          "afterSlipPct": 7181.2,
+          "excessNoSlipPts": 15305.3,
+          "excessAfterSlipPts": 5931.9,
+          "ddPct": 44.1,
+          "trades": 932,
+          "avgTradeAfterSlipPct": 6.213690909892495,
+          "avgTradeNoSlipPct": 7.258083845237651,
+          "winRatePct": 41.4,
+          "profitFactor": 2.08,
+          "worstTradePct": -33.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 314.8672,
+          "cagr": 15.301,
+          "dd": 55.5161,
+          "sharpe": 0.8026,
+          "trades": 2030,
+          "winRate": 36.3054,
+          "exposure": 78.0792
+        },
+        "diff": {
+          "returnPp": -6866.3,
+          "winRatePp": -5.1,
+          "trades": 1098
+        }
+      },
+      {
+        "key": "vdpm+loken+drz|amts15",
+        "components": [
+          "vdpm",
+          "loken",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 16338.2,
+          "afterSlipPct": 7021.9,
+          "excessNoSlipPts": 15088.9,
+          "excessAfterSlipPts": 5772.599999999999,
+          "ddPct": 35.7,
+          "trades": 932,
+          "avgTradeAfterSlipPct": 6.056080346910515,
+          "avgTradeNoSlipPct": 7.070142491478354,
+          "winRatePct": 37.8,
+          "profitFactor": 2.44,
+          "worstTradePct": -27.8,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "cdst+drz+ltm|atr2",
+        "components": [
+          "cdst",
+          "drz",
+          "ltm"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 16290.7,
+          "afterSlipPct": 7404.2,
+          "excessNoSlipPts": 15041.4,
+          "excessAfterSlipPts": 6154.9,
+          "ddPct": 38.1,
+          "trades": 859,
+          "avgTradeAfterSlipPct": 7.040108989896621,
+          "avgTradeNoSlipPct": 8.082451168859858,
+          "winRatePct": 42.6,
+          "profitFactor": 1.99,
+          "worstTradePct": -40.6,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 269.1849,
+          "cagr": 13.9628,
+          "dd": 51.2087,
+          "sharpe": 0.6811,
+          "trades": 1788,
+          "winRate": 37.8635,
+          "exposure": 59.8245
+        },
+        "diff": {
+          "returnPp": -7135.0,
+          "winRatePp": -4.7,
+          "trades": 929
+        }
+      },
+      {
+        "key": "zlts+amts+smc|be15t15",
+        "components": [
+          "zlts",
+          "amts",
+          "smc"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 16150.6,
+          "afterSlipPct": 11887.4,
+          "excessNoSlipPts": 14901.3,
+          "excessAfterSlipPts": 10638.1,
+          "ddPct": 37.3,
+          "trades": 361,
+          "avgTradeAfterSlipPct": 21.2644263294316,
+          "avgTradeNoSlipPct": 22.13858054644126,
+          "winRatePct": 51.0,
+          "profitFactor": 3.24,
+          "worstTradePct": -28.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1778.124,
+          "cagr": 34.1095,
+          "dd": 46.069,
+          "sharpe": 1.5586,
+          "trades": 539,
+          "winRate": 48.0519,
+          "exposure": 86.3646
+        },
+        "diff": {
+          "returnPp": -10109.3,
+          "winRatePp": -2.9,
+          "trades": 178
+        }
+      },
+      {
+        "key": "atrch+ao+vdpm|atr2",
+        "components": [
+          "atrch",
+          "ao",
+          "vdpm"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 15853.5,
+          "afterSlipPct": 6939.9,
+          "excessNoSlipPts": 14604.2,
+          "excessAfterSlipPts": 5690.599999999999,
+          "ddPct": 36.3,
+          "trades": 919,
+          "avgTradeAfterSlipPct": 6.765914748393469,
+          "avgTradeNoSlipPct": 7.816211991710646,
+          "winRatePct": 43.1,
+          "profitFactor": 2.16,
+          "worstTradePct": -49.4,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 27.7609,
+          "cagr": 2.4819,
+          "dd": 62.4033,
+          "sharpe": 0.2249,
+          "trades": 2036,
+          "winRate": 35.609,
+          "exposure": 72.7231
+        },
+        "diff": {
+          "returnPp": -6912.1,
+          "winRatePp": -7.5,
+          "trades": 1117
+        }
+      },
+      {
+        "key": "adxdi+kama+vdpm|atr2",
+        "components": [
+          "adxdi",
+          "kama",
+          "vdpm"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 15578.2,
+          "afterSlipPct": 7239.5,
+          "excessNoSlipPts": 14328.9,
+          "excessAfterSlipPts": 5990.2,
+          "ddPct": 39.3,
+          "trades": 851,
+          "avgTradeAfterSlipPct": 7.334545473704683,
+          "avgTradeNoSlipPct": 8.384917505384166,
+          "winRatePct": 41.6,
+          "profitFactor": 2.23,
+          "worstTradePct": -42.2,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 30.4247,
+          "cagr": 2.6937,
+          "dd": 72.3178,
+          "sharpe": 0.2299,
+          "trades": 2062,
+          "winRate": 36.6634,
+          "exposure": 78.2378
+        },
+        "diff": {
+          "returnPp": -7209.1,
+          "winRatePp": -4.9,
+          "trades": 1211
+        }
+      },
+      {
+        "key": "blackflag+dgt+triple|atr2",
+        "components": [
+          "blackflag",
+          "dgt",
+          "triple"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 15293.6,
+          "afterSlipPct": 6842.3,
+          "excessNoSlipPts": 14044.3,
+          "excessAfterSlipPts": 5593.0,
+          "ddPct": 38.7,
+          "trades": 887,
+          "avgTradeAfterSlipPct": 6.40320554640957,
+          "avgTradeNoSlipPct": 7.45041254249524,
+          "winRatePct": 42.5,
+          "profitFactor": 2.13,
+          "worstTradePct": -33.7,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 102.7595,
+          "cagr": 7.3295,
+          "dd": 62.6735,
+          "sharpe": 0.4431,
+          "trades": 2126,
+          "winRate": 35.842,
+          "exposure": 81.6076
+        },
+        "diff": {
+          "returnPp": -6739.5,
+          "winRatePp": -6.7,
+          "trades": 1239
+        }
+      },
+      {
+        "key": "blackflag+dotdyn+asrz|atr2",
+        "components": [
+          "blackflag",
+          "dotdyn",
+          "asrz"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 15206.8,
+          "afterSlipPct": 6564.8,
+          "excessNoSlipPts": 13957.5,
+          "excessAfterSlipPts": 5315.5,
+          "ddPct": 44.1,
+          "trades": 936,
+          "avgTradeAfterSlipPct": 6.091411426666967,
+          "avgTradeNoSlipPct": 7.135993595140529,
+          "winRatePct": 41.0,
+          "profitFactor": 2.07,
+          "worstTradePct": -33.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 184.2463,
+          "cagr": 11.0198,
+          "dd": 51.0826,
+          "sharpe": 0.62,
+          "trades": 2016,
+          "winRate": 36.3095,
+          "exposure": 73.5489
+        },
+        "diff": {
+          "returnPp": -6380.6,
+          "winRatePp": -4.7,
+          "trades": 1080
+        }
+      },
+      {
+        "key": "triple+ltm|atr2",
+        "components": [
+          "triple",
+          "ltm"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 15113.7,
+          "afterSlipPct": 6884.1,
+          "excessNoSlipPts": 13864.4,
+          "excessAfterSlipPts": 5634.8,
+          "ddPct": 36.6,
+          "trades": 862,
+          "avgTradeAfterSlipPct": 6.468627995744939,
+          "avgTradeNoSlipPct": 7.490132084563155,
+          "winRatePct": 42.6,
+          "profitFactor": 2.04,
+          "worstTradePct": -32.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 418.082,
+          "cagr": 17.8932,
+          "dd": 60.7679,
+          "sharpe": 0.8207,
+          "trades": 1856,
+          "winRate": 36.9073,
+          "exposure": 67.4703
+        },
+        "diff": {
+          "returnPp": -6466.0,
+          "winRatePp": -5.7,
+          "trades": 994
+        }
+      },
+      {
+        "key": "amts+mso+vdpm|atr2",
+        "components": [
+          "amts",
+          "mso",
+          "vdpm"
+        ],
+        "exit": "atr2",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 14850.8,
+          "afterSlipPct": 6824.9,
+          "excessNoSlipPts": 13601.5,
+          "excessAfterSlipPts": 5575.599999999999,
+          "ddPct": 39.8,
+          "trades": 866,
+          "avgTradeAfterSlipPct": 6.993868002749839,
+          "avgTradeNoSlipPct": 8.045774188255853,
+          "winRatePct": 41.0,
+          "profitFactor": 2.16,
+          "worstTradePct": -36.9,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 18.1115,
+          "cagr": 1.6797,
+          "dd": 69.0391,
+          "sharpe": 0.1925,
+          "trades": 2114,
+          "winRate": 34.2006,
+          "exposure": 79.5997
+        },
+        "diff": {
+          "returnPp": -6806.8,
+          "winRatePp": -6.8,
+          "trades": 1248
+        }
+      },
+      {
+        "key": "vdpm+asrz+drz|amts15",
+        "components": [
+          "vdpm",
+          "asrz",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 12727.1,
+          "afterSlipPct": 4921.0,
+          "excessNoSlipPts": 11477.8,
+          "excessAfterSlipPts": 3671.7,
+          "ddPct": 36.6,
+          "trades": 1045,
+          "avgTradeAfterSlipPct": 4.907499040613337,
+          "avgTradeNoSlipPct": 5.939431400181571,
+          "winRatePct": 36.3,
+          "profitFactor": 2.23,
+          "worstTradePct": -27.8,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "vdpm+drz|amts15",
+        "components": [
+          "vdpm",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 12648.1,
+          "afterSlipPct": 4873.9,
+          "excessNoSlipPts": 11398.8,
+          "excessAfterSlipPts": 3624.599999999999,
+          "ddPct": 36.6,
+          "trades": 1048,
+          "avgTradeAfterSlipPct": 4.883148358443213,
+          "avgTradeNoSlipPct": 5.915111370941166,
+          "winRatePct": 36.2,
+          "profitFactor": 2.23,
+          "worstTradePct": -27.8,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "vdpm+triple+drz|amts15",
+        "components": [
+          "vdpm",
+          "triple",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 12239.6,
+          "afterSlipPct": 5554.8,
+          "excessNoSlipPts": 10990.3,
+          "excessAfterSlipPts": 4305.5,
+          "ddPct": 36.8,
+          "trades": 872,
+          "avgTradeAfterSlipPct": 6.052993383598508,
+          "avgTradeNoSlipPct": 7.061033513832346,
+          "winRatePct": 38.0,
+          "profitFactor": 2.21,
+          "worstTradePct": -28.9,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "adst+bayes+drz|amts15",
+        "components": [
+          "adst",
+          "bayes",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 11371.8,
+          "afterSlipPct": 4345.8,
+          "excessNoSlipPts": 10122.5,
+          "excessAfterSlipPts": 3096.5,
+          "ddPct": 34.6,
+          "trades": 1057,
+          "avgTradeAfterSlipPct": 4.757247018883842,
+          "avgTradeNoSlipPct": 5.800196785698689,
+          "winRatePct": 34.5,
+          "profitFactor": 1.91,
+          "worstTradePct": -27.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "zlts+adst+smc|be15t15",
+        "components": [
+          "zlts",
+          "adst",
+          "smc"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 11302.5,
+          "afterSlipPct": 8495.2,
+          "excessNoSlipPts": 10053.2,
+          "excessAfterSlipPts": 7245.900000000001,
+          "ddPct": 36.5,
+          "trades": 342,
+          "avgTradeAfterSlipPct": 21.08750951516254,
+          "avgTradeNoSlipPct": 21.75882029398491,
+          "winRatePct": 48.0,
+          "profitFactor": 2.81,
+          "worstTradePct": -28.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1413.4948,
+          "cagr": 31.2438,
+          "dd": 50.9038,
+          "sharpe": 1.4901,
+          "trades": 519,
+          "winRate": 50.0963,
+          "exposure": 84.9924
+        },
+        "diff": {
+          "returnPp": -7081.7,
+          "winRatePp": 2.1,
+          "trades": 177
+        }
+      },
+      {
+        "key": "mast+blackflag+freealgo|be15t15",
+        "components": [
+          "mast",
+          "blackflag",
+          "freealgo"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10764.2,
+          "afterSlipPct": 7922.0,
+          "excessNoSlipPts": 9514.900000000001,
+          "excessAfterSlipPts": 6672.7,
+          "ddPct": 36.4,
+          "trades": 360,
+          "avgTradeAfterSlipPct": 19.3931936838611,
+          "avgTradeNoSlipPct": 20.14955922434315,
+          "winRatePct": 50.0,
+          "profitFactor": 2.95,
+          "worstTradePct": -33.6,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1364.6364,
+          "cagr": 30.8136,
+          "dd": 54.1645,
+          "sharpe": 1.5154,
+          "trades": 490,
+          "winRate": 47.551,
+          "exposure": 84.4129
+        },
+        "diff": {
+          "returnPp": -6557.4,
+          "winRatePp": -2.4,
+          "trades": 130
+        }
+      },
+      {
+        "key": "trendmagic+dgt+drz|atr3",
+        "components": [
+          "trendmagic",
+          "dgt",
+          "drz"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10762.7,
+          "afterSlipPct": 6724.8,
+          "excessNoSlipPts": 9513.400000000001,
+          "excessAfterSlipPts": 5475.5,
+          "ddPct": 31.8,
+          "trades": 536,
+          "avgTradeAfterSlipPct": 11.35931626619522,
+          "avgTradeNoSlipPct": 12.36766367512993,
+          "winRatePct": 44.0,
+          "profitFactor": 2.32,
+          "worstTradePct": -38.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 175.5543,
+          "cagr": 10.6753,
+          "dd": 65.2234,
+          "sharpe": 0.5947,
+          "trades": 1062,
+          "winRate": 37.7589,
+          "exposure": 89.974
+        },
+        "diff": {
+          "returnPp": -6549.2,
+          "winRatePp": -6.2,
+          "trades": 526
+        }
+      },
+      {
+        "key": "zlts+loken+atf|be15t15",
+        "components": [
+          "zlts",
+          "loken",
+          "atf"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10734.1,
+          "afterSlipPct": 8072.4,
+          "excessNoSlipPts": 9484.800000000001,
+          "excessAfterSlipPts": 6823.099999999999,
+          "ddPct": 35.3,
+          "trades": 332,
+          "avgTradeAfterSlipPct": 19.39350258525545,
+          "avgTradeNoSlipPct": 21.89569474814449,
+          "winRatePct": 51.2,
+          "profitFactor": 4.81,
+          "worstTradePct": -28.9,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 546.0351,
+          "cagr": 20.5261,
+          "dd": 55.367,
+          "sharpe": 1.0798,
+          "trades": 509,
+          "winRate": 46.9548,
+          "exposure": 86.6483
+        },
+        "diff": {
+          "returnPp": -7526.4,
+          "winRatePp": -4.2,
+          "trades": 177
+        }
+      },
+      {
+        "key": "zlts+vdpm+loken|be15t15",
+        "components": [
+          "zlts",
+          "vdpm",
+          "loken"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10711.1,
+          "afterSlipPct": 7826.1,
+          "excessNoSlipPts": 9461.800000000001,
+          "excessAfterSlipPts": 6576.8,
+          "ddPct": 37.9,
+          "trades": 365,
+          "avgTradeAfterSlipPct": 17.05812677517163,
+          "avgTradeNoSlipPct": 18.3710628185898,
+          "winRatePct": 51.0,
+          "profitFactor": 3.49,
+          "worstTradePct": -28.9,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 359.0969,
+          "cagr": 16.4758,
+          "dd": 54.1444,
+          "sharpe": 0.9017,
+          "trades": 502,
+          "winRate": 48.008,
+          "exposure": 86.9726
+        },
+        "diff": {
+          "returnPp": -7467.0,
+          "winRatePp": -3.0,
+          "trades": 137
+        }
+      },
+      {
+        "key": "vdpm+utlr+ltm|be15t15",
+        "components": [
+          "vdpm",
+          "utlr",
+          "ltm"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10668.3,
+          "afterSlipPct": 7832.3,
+          "excessNoSlipPts": 9419.0,
+          "excessAfterSlipPts": 6583.0,
+          "ddPct": 38.1,
+          "trades": 360,
+          "avgTradeAfterSlipPct": 18.88356925266657,
+          "avgTradeNoSlipPct": 19.59934749649415,
+          "winRatePct": 50.8,
+          "profitFactor": 2.97,
+          "worstTradePct": -45.5,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 510.3487,
+          "cagr": 19.8427,
+          "dd": 48.5915,
+          "sharpe": 1.0411,
+          "trades": 552,
+          "winRate": 47.8261,
+          "exposure": 89.2707
+        },
+        "diff": {
+          "returnPp": -7322.0,
+          "winRatePp": -3.0,
+          "trades": 192
+        }
+      },
+      {
+        "key": "andean+adst+drz|amts15",
+        "components": [
+          "andean",
+          "adst",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 10648.9,
+          "afterSlipPct": 4374.6,
+          "excessNoSlipPts": 9399.6,
+          "excessAfterSlipPts": 3125.3,
+          "ddPct": 45.2,
+          "trades": 983,
+          "avgTradeAfterSlipPct": 5.308644614636837,
+          "avgTradeNoSlipPct": 6.364024797035809,
+          "winRatePct": 35.2,
+          "profitFactor": 2.2,
+          "worstTradePct": -27.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "trendmagic+vdpm+drz|amts15",
+        "components": [
+          "trendmagic",
+          "vdpm",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 10442.4,
+          "afterSlipPct": 4505.7,
+          "excessNoSlipPts": 9193.1,
+          "excessAfterSlipPts": 3256.4,
+          "ddPct": 39.9,
+          "trades": 923,
+          "avgTradeAfterSlipPct": 5.545216344623329,
+          "avgTradeNoSlipPct": 6.565919049318046,
+          "winRatePct": 35.8,
+          "profitFactor": 2.13,
+          "worstTradePct": -29.3,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mso+vdpm+utlr|atr3",
+        "components": [
+          "mso",
+          "vdpm",
+          "utlr"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10164.7,
+          "afterSlipPct": 6605.6,
+          "excessNoSlipPts": 8915.400000000001,
+          "excessAfterSlipPts": 5356.3,
+          "ddPct": 36.0,
+          "trades": 512,
+          "avgTradeAfterSlipPct": 12.9745039094961,
+          "avgTradeNoSlipPct": 13.90914385954516,
+          "winRatePct": 43.4,
+          "profitFactor": 3.03,
+          "worstTradePct": -35.5,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 245.0862,
+          "cagr": 13.1956,
+          "dd": 50.9885,
+          "sharpe": 0.6869,
+          "trades": 1058,
+          "winRate": 38.4688,
+          "exposure": 87.7002
+        },
+        "diff": {
+          "returnPp": -6360.5,
+          "winRatePp": -4.9,
+          "trades": 546
+        }
+      },
+      {
+        "key": "mast+adst+dotdyn|atr3",
+        "components": [
+          "mast",
+          "adst",
+          "dotdyn"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10164.7,
+          "afterSlipPct": 6277.4,
+          "excessNoSlipPts": 8915.400000000001,
+          "excessAfterSlipPts": 5028.099999999999,
+          "ddPct": 41.0,
+          "trades": 549,
+          "avgTradeAfterSlipPct": 11.34603254048113,
+          "avgTradeNoSlipPct": 12.19048032453648,
+          "winRatePct": 44.4,
+          "profitFactor": 2.79,
+          "worstTradePct": -35.3,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 85.3266,
+          "cagr": 6.3683,
+          "dd": 60.1283,
+          "sharpe": 0.3984,
+          "trades": 1070,
+          "winRate": 38.0374,
+          "exposure": 86.391
+        },
+        "diff": {
+          "returnPp": -6192.1,
+          "winRatePp": -6.4,
+          "trades": 521
+        }
+      },
+      {
+        "key": "bayes+smctl+ltm|be15t15",
+        "components": [
+          "bayes",
+          "smctl",
+          "ltm"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 10121.5,
+          "afterSlipPct": 7663.0,
+          "excessNoSlipPts": 8872.2,
+          "excessAfterSlipPts": 6413.7,
+          "ddPct": 36.5,
+          "trades": 328,
+          "avgTradeAfterSlipPct": 20.9881425616143,
+          "avgTradeNoSlipPct": 22.1260221715365,
+          "winRatePct": 51.2,
+          "profitFactor": 4.19,
+          "worstTradePct": -28.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 845.7164,
+          "cagr": 25.2111,
+          "dd": 35.9526,
+          "sharpe": 1.2563,
+          "trades": 459,
+          "winRate": 50.9804,
+          "exposure": 85.4439
+        },
+        "diff": {
+          "returnPp": -6817.3,
+          "winRatePp": -0.2,
+          "trades": 131
+        }
+      },
+      {
+        "key": "mso+triple+drz|amts15",
+        "components": [
+          "mso",
+          "triple",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 10063.4,
+          "afterSlipPct": 4157.8,
+          "excessNoSlipPts": 8814.1,
+          "excessAfterSlipPts": 2908.5,
+          "ddPct": 40.7,
+          "trades": 962,
+          "avgTradeAfterSlipPct": 5.27715645753042,
+          "avgTradeNoSlipPct": 6.303867606453839,
+          "winRatePct": 35.7,
+          "profitFactor": 2.05,
+          "worstTradePct": -30.0,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "cdst+bayes+dotdyn|atr3",
+        "components": [
+          "cdst",
+          "bayes",
+          "dotdyn"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9819.1,
+          "afterSlipPct": 6113.5,
+          "excessNoSlipPts": 8569.800000000001,
+          "excessAfterSlipPts": 4864.2,
+          "ddPct": 40.7,
+          "trades": 537,
+          "avgTradeAfterSlipPct": 11.70433863289953,
+          "avgTradeNoSlipPct": 12.62558058700139,
+          "winRatePct": 45.3,
+          "profitFactor": 2.79,
+          "worstTradePct": -35.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 501.5351,
+          "cagr": 19.6684,
+          "dd": 54.7073,
+          "sharpe": 0.9983,
+          "trades": 1074,
+          "winRate": 40.4097,
+          "exposure": 87.0662
+        },
+        "diff": {
+          "returnPp": -5612.0,
+          "winRatePp": -4.9,
+          "trades": 537
+        }
+      },
+      {
+        "key": "mast+bayes+dotdyn|atr3",
+        "components": [
+          "mast",
+          "bayes",
+          "dotdyn"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9728.8,
+          "afterSlipPct": 6056.6,
+          "excessNoSlipPts": 8479.5,
+          "excessAfterSlipPts": 4807.3,
+          "ddPct": 40.7,
+          "trades": 537,
+          "avgTradeAfterSlipPct": 11.6873659289871,
+          "avgTradeNoSlipPct": 12.60875654493508,
+          "winRatePct": 45.3,
+          "profitFactor": 2.77,
+          "worstTradePct": -35.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 557.0829,
+          "cagr": 20.7308,
+          "dd": 55.1844,
+          "sharpe": 1.0437,
+          "trades": 1057,
+          "winRate": 40.2081,
+          "exposure": 86.8135
+        },
+        "diff": {
+          "returnPp": -5499.5,
+          "winRatePp": -5.1,
+          "trades": 520
+        }
+      },
+      {
+        "key": "dgt+dotdyn|atr3",
+        "components": [
+          "dgt",
+          "dotdyn"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9698.7,
+          "afterSlipPct": 6085.0,
+          "excessNoSlipPts": 8449.400000000001,
+          "excessAfterSlipPts": 4835.7,
+          "ddPct": 34.6,
+          "trades": 530,
+          "avgTradeAfterSlipPct": 11.71925561206711,
+          "avgTradeNoSlipPct": 12.62102299259095,
+          "winRatePct": 43.6,
+          "profitFactor": 2.98,
+          "worstTradePct": -35.4,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 102.552,
+          "cagr": 7.3185,
+          "dd": 59.6112,
+          "sharpe": 0.4456,
+          "trades": 1087,
+          "winRate": 35.9706,
+          "exposure": 91.5783
+        },
+        "diff": {
+          "returnPp": -5982.4,
+          "winRatePp": -7.6,
+          "trades": 557
+        }
+      },
+      {
+        "key": "zlema+loken+smc|be15t15",
+        "components": [
+          "zlema",
+          "loken",
+          "smc"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9282.3,
+          "afterSlipPct": 6813.3,
+          "excessNoSlipPts": 8032.999999999999,
+          "excessAfterSlipPts": 5564.0,
+          "ddPct": 34.9,
+          "trades": 354,
+          "avgTradeAfterSlipPct": 16.80611954975917,
+          "avgTradeNoSlipPct": 17.54208790516606,
+          "winRatePct": 53.1,
+          "profitFactor": 3.34,
+          "worstTradePct": -28.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 2489.9309,
+          "cagr": 38.4923,
+          "dd": 42.0264,
+          "sharpe": 1.6837,
+          "trades": 560,
+          "winRate": 51.25,
+          "exposure": 87.2225
+        },
+        "diff": {
+          "returnPp": -4323.4,
+          "winRatePp": -1.9,
+          "trades": 206
+        }
+      },
+      {
+        "key": "triple+stc+atf|atr3",
+        "components": [
+          "triple",
+          "stc",
+          "atf"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9212.3,
+          "afterSlipPct": 5887.9,
+          "excessNoSlipPts": 7962.999999999999,
+          "excessAfterSlipPts": 4638.599999999999,
+          "ddPct": 39.6,
+          "trades": 527,
+          "avgTradeAfterSlipPct": 12.75991056283393,
+          "avgTradeNoSlipPct": 13.697763716752,
+          "winRatePct": 44.0,
+          "profitFactor": 2.23,
+          "worstTradePct": -35.3,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 968.2476,
+          "cagr": 26.747,
+          "dd": 74.4484,
+          "sharpe": 0.4871,
+          "trades": 1022,
+          "winRate": 39.9217,
+          "exposure": 81.6346
+        },
+        "diff": {
+          "returnPp": -4919.7,
+          "winRatePp": -4.1,
+          "trades": 495
+        }
+      },
+      {
+        "key": "dgt+dotdyn+asrz|atr3",
+        "components": [
+          "dgt",
+          "dotdyn",
+          "asrz"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9210.4,
+          "afterSlipPct": 5749.9,
+          "excessNoSlipPts": 7961.099999999999,
+          "excessAfterSlipPts": 4500.599999999999,
+          "ddPct": 34.6,
+          "trades": 535,
+          "avgTradeAfterSlipPct": 11.59310652132722,
+          "avgTradeNoSlipPct": 12.4980534834769,
+          "winRatePct": 43.2,
+          "profitFactor": 2.88,
+          "worstTradePct": -35.4,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 275.9753,
+          "cagr": 14.1709,
+          "dd": 65.2314,
+          "sharpe": 0.7504,
+          "trades": 1030,
+          "winRate": 38.0583,
+          "exposure": 90.5903
+        },
+        "diff": {
+          "returnPp": -5473.9,
+          "winRatePp": -5.1,
+          "trades": 495
+        }
+      },
+      {
+        "key": "adst+drz+ltm|atr3",
+        "components": [
+          "adst",
+          "drz",
+          "ltm"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9200.9,
+          "afterSlipPct": 5680.5,
+          "excessNoSlipPts": 7951.599999999999,
+          "excessAfterSlipPts": 4431.2,
+          "ddPct": 38.8,
+          "trades": 540,
+          "avgTradeAfterSlipPct": 10.6449714378384,
+          "avgTradeNoSlipPct": 12.22280413450207,
+          "winRatePct": 44.3,
+          "profitFactor": 2.5,
+          "worstTradePct": -35.0,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 2375.214,
+          "cagr": 37.8659,
+          "dd": 47.3393,
+          "sharpe": 1.4529,
+          "trades": 980,
+          "winRate": 41.8367,
+          "exposure": 76.3903
+        },
+        "diff": {
+          "returnPp": -3305.3,
+          "winRatePp": -2.5,
+          "trades": 440
+        }
+      },
+      {
+        "key": "adst+loken+drz|amts15",
+        "components": [
+          "adst",
+          "loken",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 9195.3,
+          "afterSlipPct": 3788.3,
+          "excessNoSlipPts": 7945.999999999999,
+          "excessAfterSlipPts": 2539.0,
+          "ddPct": 44.5,
+          "trades": 962,
+          "avgTradeAfterSlipPct": 5.109907884852145,
+          "avgTradeNoSlipPct": 6.102295981882764,
+          "winRatePct": 36.6,
+          "profitFactor": 2.11,
+          "worstTradePct": -27.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+dgt+dotdyn|atr3",
+        "components": [
+          "mast",
+          "dgt",
+          "dotdyn"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9190.7,
+          "afterSlipPct": 5776.2,
+          "excessNoSlipPts": 7941.400000000001,
+          "excessAfterSlipPts": 4526.9,
+          "ddPct": 36.1,
+          "trades": 529,
+          "avgTradeAfterSlipPct": 11.86364756576102,
+          "avgTradeNoSlipPct": 12.84221190535136,
+          "winRatePct": 43.5,
+          "profitFactor": 3.47,
+          "worstTradePct": -36.9,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 90.4576,
+          "cagr": 6.6594,
+          "dd": 69.1408,
+          "sharpe": 0.4142,
+          "trades": 1077,
+          "winRate": 36.676,
+          "exposure": 89.9597
+        },
+        "diff": {
+          "returnPp": -5685.7,
+          "winRatePp": -6.8,
+          "trades": 548
+        }
+      },
+      {
+        "key": "adst+drz|atr3",
+        "components": [
+          "adst",
+          "drz"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9137.5,
+          "afterSlipPct": 5650.0,
+          "excessNoSlipPts": 7888.2,
+          "excessAfterSlipPts": 4400.7,
+          "ddPct": 36.3,
+          "trades": 535,
+          "avgTradeAfterSlipPct": 10.66274678817365,
+          "avgTradeNoSlipPct": 12.32601861724352,
+          "winRatePct": 43.6,
+          "profitFactor": 3.12,
+          "worstTradePct": -35.0,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1268.1352,
+          "cagr": 29.9244,
+          "dd": 65.9712,
+          "sharpe": 0.6107,
+          "trades": 1001,
+          "winRate": 40.4595,
+          "exposure": 79.7823
+        },
+        "diff": {
+          "returnPp": -4381.9,
+          "winRatePp": -3.1,
+          "trades": 466
+        }
+      },
+      {
+        "key": "trendmagic+stc+ltm|be15t15",
+        "components": [
+          "trendmagic",
+          "stc",
+          "ltm"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9115.7,
+          "afterSlipPct": 6853.4,
+          "excessNoSlipPts": 7866.400000000001,
+          "excessAfterSlipPts": 5604.099999999999,
+          "ddPct": 37.1,
+          "trades": 342,
+          "avgTradeAfterSlipPct": 21.14877961456791,
+          "avgTradeNoSlipPct": 21.66837576561233,
+          "winRatePct": 49.7,
+          "profitFactor": 2.9,
+          "worstTradePct": -45.7,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1236.7106,
+          "cagr": 29.6226,
+          "dd": 48.2325,
+          "sharpe": 1.4703,
+          "trades": 454,
+          "winRate": 52.6432,
+          "exposure": 86.0206
+        },
+        "diff": {
+          "returnPp": -5616.7,
+          "winRatePp": 2.9,
+          "trades": 112
+        }
+      },
+      {
+        "key": "drz+obvd+brk|amts15",
+        "components": [
+          "drz",
+          "obvd",
+          "brk"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 9056.1,
+          "afterSlipPct": 3895.4,
+          "excessNoSlipPts": 7806.8,
+          "excessAfterSlipPts": 2646.1,
+          "ddPct": 44.4,
+          "trades": 929,
+          "avgTradeAfterSlipPct": 5.739420634894366,
+          "avgTradeNoSlipPct": 6.738733592620433,
+          "winRatePct": 36.3,
+          "profitFactor": 2.11,
+          "worstTradePct": -30.0,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mso+vdpm+radar60|atr3",
+        "components": [
+          "mso",
+          "vdpm",
+          "radar60"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9052.6,
+          "afterSlipPct": 5614.0,
+          "excessNoSlipPts": 7803.3,
+          "excessAfterSlipPts": 4364.7,
+          "ddPct": 41.4,
+          "trades": 550,
+          "avgTradeAfterSlipPct": 10.94165429697014,
+          "avgTradeNoSlipPct": 12.05528228943809,
+          "winRatePct": 44.2,
+          "profitFactor": 2.68,
+          "worstTradePct": -33.9,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 156.1744,
+          "cagr": 9.8706,
+          "dd": 76.4789,
+          "sharpe": 0.3395,
+          "trades": 986,
+          "winRate": 35.5984,
+          "exposure": 81.6226
+        },
+        "diff": {
+          "returnPp": -5457.8,
+          "winRatePp": -8.6,
+          "trades": 436
+        }
+      },
+      {
+        "key": "blackflag+triple+ctiv3|atr3",
+        "components": [
+          "blackflag",
+          "triple",
+          "ctiv3"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 9033.7,
+          "afterSlipPct": 5739.2,
+          "excessNoSlipPts": 7784.400000000001,
+          "excessAfterSlipPts": 4489.9,
+          "ddPct": 36.7,
+          "trades": 523,
+          "avgTradeAfterSlipPct": 10.94001139944358,
+          "avgTradeNoSlipPct": 12.57603616903017,
+          "winRatePct": 45.5,
+          "profitFactor": 2.62,
+          "worstTradePct": -38.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 354.5954,
+          "cagr": 16.361,
+          "dd": 50.3499,
+          "sharpe": 0.7,
+          "trades": 1008,
+          "winRate": 36.4087,
+          "exposure": 83.8866
+        },
+        "diff": {
+          "returnPp": -5384.6,
+          "winRatePp": -9.1,
+          "trades": 485
+        }
+      },
+      {
+        "key": "adst+mso+drz|amts15",
+        "components": [
+          "adst",
+          "mso",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 8987.8,
+          "afterSlipPct": 3315.9,
+          "excessNoSlipPts": 7738.499999999999,
+          "excessAfterSlipPts": 2066.6,
+          "ddPct": 38.6,
+          "trades": 1097,
+          "avgTradeAfterSlipPct": 4.484768735681556,
+          "avgTradeNoSlipPct": 5.51617615866322,
+          "winRatePct": 32.4,
+          "profitFactor": 1.91,
+          "worstTradePct": -28.9,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "zlema+vcf+morkst|be15t15",
+        "components": [
+          "zlema",
+          "vcf",
+          "morkst"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8951.2,
+          "afterSlipPct": 6906.5,
+          "excessNoSlipPts": 7701.900000000001,
+          "excessAfterSlipPts": 5657.2,
+          "ddPct": 35.5,
+          "trades": 324,
+          "avgTradeAfterSlipPct": 22.09349513182751,
+          "avgTradeNoSlipPct": 23.01288708165403,
+          "winRatePct": 47.8,
+          "profitFactor": 3.47,
+          "worstTradePct": -43.4,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 875.5354,
+          "cagr": 25.6007,
+          "dd": 53.3362,
+          "sharpe": 1.208,
+          "trades": 529,
+          "winRate": 48.2042,
+          "exposure": 90.4246
+        },
+        "diff": {
+          "returnPp": -6031.0,
+          "winRatePp": 0.4,
+          "trades": 205
+        }
+      },
+      {
+        "key": "adst+hyt+utlr|atr3",
+        "components": [
+          "adst",
+          "hyt",
+          "utlr"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8854.4,
+          "afterSlipPct": 5515.6,
+          "excessNoSlipPts": 7605.099999999999,
+          "excessAfterSlipPts": 4266.3,
+          "ddPct": 39.5,
+          "trades": 542,
+          "avgTradeAfterSlipPct": 11.86376431253155,
+          "avgTradeNoSlipPct": 12.72243729548489,
+          "winRatePct": 44.1,
+          "profitFactor": 2.59,
+          "worstTradePct": -41.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 230.6691,
+          "cagr": 12.7132,
+          "dd": 60.3102,
+          "sharpe": 0.6737,
+          "trades": 1113,
+          "winRate": 38.2749,
+          "exposure": 86.6603
+        },
+        "diff": {
+          "returnPp": -5284.9,
+          "winRatePp": -5.8,
+          "trades": 571
+        }
+      },
+      {
+        "key": "adst+vdpm+drz|amts15",
+        "components": [
+          "adst",
+          "vdpm",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 8821.6,
+          "afterSlipPct": 3602.3,
+          "excessNoSlipPts": 7572.3,
+          "excessAfterSlipPts": 2353.0,
+          "ddPct": 33.6,
+          "trades": 971,
+          "avgTradeAfterSlipPct": 5.022360443420434,
+          "avgTradeNoSlipPct": 6.024958900357942,
+          "winRatePct": 36.4,
+          "profitFactor": 1.93,
+          "worstTradePct": -29.0,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+dotdyn+ltm|atr3",
+        "components": [
+          "mast",
+          "dotdyn",
+          "ltm"
+        ],
+        "exit": "atr3",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8796.1,
+          "afterSlipPct": 5345.7,
+          "excessNoSlipPts": 7546.8,
+          "excessAfterSlipPts": 4096.4,
+          "ddPct": 41.7,
+          "trades": 557,
+          "avgTradeAfterSlipPct": 10.37472535745995,
+          "avgTradeNoSlipPct": 11.31373626015412,
+          "winRatePct": 44.5,
+          "profitFactor": 3.09,
+          "worstTradePct": -34.3,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 932.3597,
+          "cagr": 26.3143,
+          "dd": 50.2489,
+          "sharpe": 1.2343,
+          "trades": 1049,
+          "winRate": 42.9933,
+          "exposure": 82.9154
+        },
+        "diff": {
+          "returnPp": -4413.3,
+          "winRatePp": -1.5,
+          "trades": 492
+        }
+      },
+      {
+        "key": "zlema+vcf+dotdyn|be15t15",
+        "components": [
+          "zlema",
+          "vcf",
+          "dotdyn"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8763.5,
+          "afterSlipPct": 6295.3,
+          "excessNoSlipPts": 7514.2,
+          "excessAfterSlipPts": 5046.0,
+          "ddPct": 38.1,
+          "trades": 388,
+          "avgTradeAfterSlipPct": 16.86634919429433,
+          "avgTradeNoSlipPct": 17.66454909408188,
+          "winRatePct": 52.3,
+          "profitFactor": 2.93,
+          "worstTradePct": -31.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1357.8754,
+          "cagr": 30.753,
+          "dd": 51.9952,
+          "sharpe": 1.3803,
+          "trades": 518,
+          "winRate": 50.9653,
+          "exposure": 93.1909
+        },
+        "diff": {
+          "returnPp": -4937.4,
+          "winRatePp": -1.3,
+          "trades": 130
+        }
+      },
+      {
+        "key": "andean+triple+drz|amts15",
+        "components": [
+          "andean",
+          "triple",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 8762.8,
+          "afterSlipPct": 3764.7,
+          "excessNoSlipPts": 7513.499999999999,
+          "excessAfterSlipPts": 2515.4,
+          "ddPct": 42.5,
+          "trades": 922,
+          "avgTradeAfterSlipPct": 5.438038399587803,
+          "avgTradeNoSlipPct": 6.503817436866995,
+          "winRatePct": 36.1,
+          "profitFactor": 2.26,
+          "worstTradePct": -28.9,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "mast+mts+ltm|amts15",
+        "components": [
+          "mast",
+          "mts",
+          "ltm"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 8733.7,
+          "afterSlipPct": 3104.1,
+          "excessNoSlipPts": 7484.400000000001,
+          "excessAfterSlipPts": 1854.8,
+          "ddPct": 40.2,
+          "trades": 1113,
+          "avgTradeAfterSlipPct": 4.124167677089543,
+          "avgTradeNoSlipPct": 5.214736234980329,
+          "winRatePct": 35.2,
+          "profitFactor": 2.03,
+          "worstTradePct": -28.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "adxdi+andean+utlr|be15t15",
+        "components": [
+          "adxdi",
+          "andean",
+          "utlr"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8700.0,
+          "afterSlipPct": 6549.6,
+          "excessNoSlipPts": 7450.7,
+          "excessAfterSlipPts": 5300.3,
+          "ddPct": 37.6,
+          "trades": 340,
+          "avgTradeAfterSlipPct": 21.30671390355284,
+          "avgTradeNoSlipPct": 21.84299345528554,
+          "winRatePct": 49.4,
+          "profitFactor": 2.97,
+          "worstTradePct": -29.3,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1439.985,
+          "cagr": 31.4719,
+          "dd": 58.8496,
+          "sharpe": 1.4926,
+          "trades": 498,
+          "winRate": 50,
+          "exposure": 88.6013
+        },
+        "diff": {
+          "returnPp": -5109.6,
+          "winRatePp": 0.6,
+          "trades": 158
+        }
+      },
+      {
+        "key": "loken+drz|amts15",
+        "components": [
+          "loken",
+          "drz"
+        ],
+        "exit": "amts15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر amts موجود، لكن مفيش خروج AMTS15 في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "amts15",
+        "instinct": {
+          "noSlipPct": 8640.1,
+          "afterSlipPct": 3406.8,
+          "excessNoSlipPts": 7390.8,
+          "excessAfterSlipPts": 2157.5,
+          "ddPct": 39.2,
+          "trades": 1004,
+          "avgTradeAfterSlipPct": 4.432403770273792,
+          "avgTradeNoSlipPct": 5.444074812708162,
+          "winRatePct": 35.5,
+          "profitFactor": 2.35,
+          "worstTradePct": -29.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "adst+atf+smc|be15t15",
+        "components": [
+          "adst",
+          "atf",
+          "smc"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8402.1,
+          "afterSlipPct": 6173.7,
+          "excessNoSlipPts": 7152.8,
+          "excessAfterSlipPts": 4924.4,
+          "ddPct": 37.4,
+          "trades": 355,
+          "avgTradeAfterSlipPct": 17.156758924337,
+          "avgTradeNoSlipPct": 18.31234278466307,
+          "winRatePct": 48.7,
+          "profitFactor": 3.21,
+          "worstTradePct": -28.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 2095.214,
+          "cagr": 36.2196,
+          "dd": 37.783,
+          "sharpe": 1.7086,
+          "trades": 488,
+          "winRate": 53.8934,
+          "exposure": 81.7028
+        },
+        "diff": {
+          "returnPp": -4078.5,
+          "winRatePp": 5.2,
+          "trades": 133
+        }
+      },
+      {
+        "key": "adxdi+mso+dotdyn|be15t15",
+        "components": [
+          "adxdi",
+          "mso",
+          "dotdyn"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8399.2,
+          "afterSlipPct": 6280.9,
+          "excessNoSlipPts": 7149.900000000001,
+          "excessAfterSlipPts": 5031.599999999999,
+          "ddPct": 34.9,
+          "trades": 350,
+          "avgTradeAfterSlipPct": 18.94858960303786,
+          "avgTradeNoSlipPct": 19.55430203039575,
+          "winRatePct": 49.7,
+          "profitFactor": 3.16,
+          "worstTradePct": -42.9,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1213.1808,
+          "cagr": 29.3925,
+          "dd": 49.0826,
+          "sharpe": 1.4299,
+          "trades": 512,
+          "winRate": 51.5625,
+          "exposure": 91.7205
+        },
+        "diff": {
+          "returnPp": -5067.7,
+          "winRatePp": 1.9,
+          "trades": 162
+        }
+      },
+      {
+        "key": "triple+morksys+mgsig|be15t15",
+        "components": [
+          "triple",
+          "morksys",
+          "mgsig"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 8316.1,
+          "afterSlipPct": 6320.6,
+          "excessNoSlipPts": 7066.8,
+          "excessAfterSlipPts": 5071.3,
+          "ddPct": 37.7,
+          "trades": 328,
+          "avgTradeAfterSlipPct": 20.33866066302828,
+          "avgTradeNoSlipPct": 20.94720593165068,
+          "winRatePct": 48.2,
+          "profitFactor": 2.9,
+          "worstTradePct": -32.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1146.3024,
+          "cagr": 28.7174,
+          "dd": 50.9453,
+          "sharpe": 1.3796,
+          "trades": 500,
+          "winRate": 46.8,
+          "exposure": 86.7265
+        },
+        "diff": {
+          "returnPp": -5174.3,
+          "winRatePp": -1.4,
+          "trades": 172
+        }
+      },
+      {
+        "key": "blackflag+scm+scalp|hold120",
+        "components": [
+          "blackflag",
+          "scm",
+          "scalp"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 7534.0,
+          "afterSlipPct": 6338.4,
+          "excessNoSlipPts": 6284.7,
+          "excessAfterSlipPts": 5089.099999999999,
+          "ddPct": 36.8,
+          "trades": 194,
+          "avgTradeAfterSlipPct": 33.62392271811541,
+          "avgTradeNoSlipPct": 32.55626492086179,
+          "winRatePct": 61.9,
+          "profitFactor": 4.15,
+          "worstTradePct": -71.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "vdpm+atf+smc|hold120",
+        "components": [
+          "vdpm",
+          "atf",
+          "smc"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 7142.9,
+          "afterSlipPct": 6022.1,
+          "excessNoSlipPts": 5893.599999999999,
+          "excessAfterSlipPts": 4772.8,
+          "ddPct": 34.9,
+          "trades": 190,
+          "avgTradeAfterSlipPct": 34.71155209401297,
+          "avgTradeNoSlipPct": 33.13392028240612,
+          "winRatePct": 59.5,
+          "profitFactor": 3.19,
+          "worstTradePct": -59.5,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "stai+smc+ltm|hold120",
+        "components": [
+          "stai",
+          "smc",
+          "ltm"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 7083.6,
+          "afterSlipPct": 6004.8,
+          "excessNoSlipPts": 5834.3,
+          "excessAfterSlipPts": 4755.5,
+          "ddPct": 34.5,
+          "trades": 186,
+          "avgTradeAfterSlipPct": 31.91740035383648,
+          "avgTradeNoSlipPct": 31.74441664076283,
+          "winRatePct": 60.8,
+          "profitFactor": 5.36,
+          "worstTradePct": -62.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "dgt+dcmid+freealgo|hold120",
+        "components": [
+          "dgt",
+          "dcmid",
+          "freealgo"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 6183.3,
+          "afterSlipPct": 5217.2,
+          "excessNoSlipPts": 4934.0,
+          "excessAfterSlipPts": 3967.9,
+          "ddPct": 37.0,
+          "trades": 190,
+          "avgTradeAfterSlipPct": 29.3958439686787,
+          "avgTradeNoSlipPct": 28.66849505667467,
+          "winRatePct": 61.6,
+          "profitFactor": 5.27,
+          "worstTradePct": -59.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "atf+smc+ltm|hold120",
+        "components": [
+          "atf",
+          "smc",
+          "ltm"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 5621.6,
+          "afterSlipPct": 4742.4,
+          "excessNoSlipPts": 4372.3,
+          "excessAfterSlipPts": 3493.099999999999,
+          "ddPct": 36.0,
+          "trades": 188,
+          "avgTradeAfterSlipPct": 30.12436828463048,
+          "avgTradeNoSlipPct": 29.54531428844635,
+          "winRatePct": 60.6,
+          "profitFactor": 4.09,
+          "worstTradePct": -62.7,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "dgt+freealgo+brk|hold120",
+        "components": [
+          "dgt",
+          "freealgo",
+          "brk"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 5591.6,
+          "afterSlipPct": 4715.1,
+          "excessNoSlipPts": 4342.3,
+          "excessAfterSlipPts": 3465.8,
+          "ddPct": 34.9,
+          "trades": 190,
+          "avgTradeAfterSlipPct": 28.07421039647302,
+          "avgTradeNoSlipPct": 27.68242188292327,
+          "winRatePct": 63.2,
+          "profitFactor": 6.1,
+          "worstTradePct": -63.1,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "ao+vdpm+cmbtf|hold120",
+        "components": [
+          "ao",
+          "vdpm",
+          "cmbtf"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4964.2,
+          "afterSlipPct": 4158.9,
+          "excessNoSlipPts": 3714.9,
+          "excessAfterSlipPts": 2909.599999999999,
+          "ddPct": 35.6,
+          "trades": 195,
+          "avgTradeAfterSlipPct": 27.7903770711118,
+          "avgTradeNoSlipPct": 28.04160266194384,
+          "winRatePct": 62.1,
+          "profitFactor": 4.95,
+          "worstTradePct": -57.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "stai+frama+fvgvp|hold120",
+        "components": [
+          "stai",
+          "frama",
+          "fvgvp"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4919.1,
+          "afterSlipPct": 4131.7,
+          "excessNoSlipPts": 3669.8,
+          "excessAfterSlipPts": 2882.4,
+          "ddPct": 36.1,
+          "trades": 194,
+          "avgTradeAfterSlipPct": 29.70035568611358,
+          "avgTradeNoSlipPct": 29.00670361727336,
+          "winRatePct": 62.9,
+          "profitFactor": 3.46,
+          "worstTradePct": -75.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "triple+atf+cmbtf|hold120",
+        "components": [
+          "triple",
+          "atf",
+          "cmbtf"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4873.0,
+          "afterSlipPct": 4101.5,
+          "excessNoSlipPts": 3623.7,
+          "excessAfterSlipPts": 2852.2,
+          "ddPct": 32.7,
+          "trades": 192,
+          "avgTradeAfterSlipPct": 27.953517739164,
+          "avgTradeNoSlipPct": 26.9989967240032,
+          "winRatePct": 60.4,
+          "profitFactor": 3.64,
+          "worstTradePct": -78.2,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "adxdi+ao+bayes|hold120",
+        "components": [
+          "adxdi",
+          "ao",
+          "bayes"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4774.1,
+          "afterSlipPct": 3997.7,
+          "excessNoSlipPts": 3524.8,
+          "excessAfterSlipPts": 2748.4,
+          "ddPct": 36.7,
+          "trades": 196,
+          "avgTradeAfterSlipPct": 28.84100360378753,
+          "avgTradeNoSlipPct": 28.04382591983715,
+          "winRatePct": 59.7,
+          "profitFactor": 4.34,
+          "worstTradePct": -43.5,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 0% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "ivt+scm+arrsi|hold120",
+        "components": [
+          "ivt",
+          "scm",
+          "arrsi"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4635.0,
+          "afterSlipPct": 3886.2,
+          "excessNoSlipPts": 3385.7,
+          "excessAfterSlipPts": 2636.9,
+          "ddPct": 34.7,
+          "trades": 194,
+          "avgTradeAfterSlipPct": 30.06962246368662,
+          "avgTradeNoSlipPct": 28.96998871024732,
+          "winRatePct": 60.8,
+          "profitFactor": 4.16,
+          "worstTradePct": -58.0,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "ivt+mgsig+utlr|hold120",
+        "components": [
+          "ivt",
+          "mgsig",
+          "utlr"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4434.3,
+          "afterSlipPct": 3724.7,
+          "excessNoSlipPts": 3185.0,
+          "excessAfterSlipPts": 2475.4,
+          "ddPct": 34.9,
+          "trades": 192,
+          "avgTradeAfterSlipPct": 28.45348953026573,
+          "avgTradeNoSlipPct": 28.08889050154228,
+          "winRatePct": 58.3,
+          "profitFactor": 4.84,
+          "worstTradePct": -74.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "adxdi+blackflag+scalp|hold120",
+        "components": [
+          "adxdi",
+          "blackflag",
+          "scalp"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4348.7,
+          "afterSlipPct": 3682.6,
+          "excessNoSlipPts": 3099.4,
+          "excessAfterSlipPts": 2433.3,
+          "ddPct": 33.6,
+          "trades": 185,
+          "avgTradeAfterSlipPct": 27.54315723970802,
+          "avgTradeNoSlipPct": 27.1994389328017,
+          "winRatePct": 62.2,
+          "profitFactor": 4.91,
+          "worstTradePct": -71.3,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "vdpm+bayes+drz|hold120",
+        "components": [
+          "vdpm",
+          "bayes",
+          "drz"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4315.5,
+          "afterSlipPct": 3614.6,
+          "excessNoSlipPts": 3066.2,
+          "excessAfterSlipPts": 2365.3,
+          "ddPct": 32.2,
+          "trades": 195,
+          "avgTradeAfterSlipPct": 26.85600931487923,
+          "avgTradeNoSlipPct": 27.28127840291167,
+          "winRatePct": 62.1,
+          "profitFactor": 5.5,
+          "worstTradePct": -63.2,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "amts+ao+mgsig|hold120",
+        "components": [
+          "amts",
+          "ao",
+          "mgsig"
+        ],
+        "exit": "hold120",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مفيش خروج hold120 موثق في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "hold120",
+        "instinct": {
+          "noSlipPct": 4233.7,
+          "afterSlipPct": 3536.6,
+          "excessNoSlipPts": 2984.4,
+          "excessAfterSlipPts": 2287.3,
+          "ddPct": 32.9,
+          "trades": 197,
+          "avgTradeAfterSlipPct": 27.75326600476764,
+          "avgTradeNoSlipPct": 27.08970785998321,
+          "winRatePct": 58.4,
+          "profitFactor": 4.47,
+          "worstTradePct": -45.3,
+          "stabilityNote": "استقرار: FRAGILE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "ultmork+smc|psar",
+        "components": [
+          "ultmork",
+          "smc"
+        ],
+        "exit": "psar",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "unmeasured",
+        "reason": "مؤشر psar موجود، لكن مفيش خروج PSAR في المحرك؛ التعريف التنفيذي ناقص.",
+        "missingExit": "psar",
+        "instinct": {
+          "noSlipPct": 4086.1,
+          "afterSlipPct": 750.7,
+          "excessNoSlipPts": 2836.8,
+          "excessAfterSlipPts": -498.5999999999999,
+          "ddPct": 40.3,
+          "trades": 1664,
+          "avgTradeAfterSlipPct": 1.569083740457999,
+          "avgTradeNoSlipPct": 2.581540648974446,
+          "winRatePct": 36.2,
+          "profitFactor": 1.37,
+          "worstTradePct": -28.1,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": null,
+        "diff": null
+      },
+      {
+        "key": "adxdi+ztp|be15t15",
+        "components": [
+          "adxdi",
+          "ztp"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 2636.4,
+          "afterSlipPct": 2206.0,
+          "excessNoSlipPts": 1387.1,
+          "excessAfterSlipPts": 956.7,
+          "ddPct": 35.1,
+          "trades": 217,
+          "avgTradeAfterSlipPct": 25.4726418922434,
+          "avgTradeNoSlipPct": 26.28733938872044,
+          "winRatePct": 49.8,
+          "profitFactor": 3.4,
+          "worstTradePct": -41.6,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1226.2516,
+          "cagr": 29.5208,
+          "dd": 54.9302,
+          "sharpe": 1.4464,
+          "trades": 513,
+          "winRate": 49.3177,
+          "exposure": 88.576
+        },
+        "diff": {
+          "returnPp": -979.7,
+          "winRatePp": -0.5,
+          "trades": 296
+        }
+      },
+      {
+        "key": "ztp+mas15|be15t15",
+        "components": [
+          "ztp",
+          "mas15"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 2104.1,
+          "afterSlipPct": 1815.5,
+          "excessNoSlipPts": 854.8,
+          "excessAfterSlipPts": 566.2,
+          "ddPct": 38.4,
+          "trades": 166,
+          "avgTradeAfterSlipPct": 35.85130541923322,
+          "avgTradeNoSlipPct": 36.16069340675575,
+          "winRatePct": 50.6,
+          "profitFactor": 3.26,
+          "worstTradePct": -44.8,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 660.2814,
+          "cagr": 22.5061,
+          "dd": 63.6675,
+          "sharpe": 1.0982,
+          "trades": 523,
+          "winRate": 46.4627,
+          "exposure": 87.8622
+        },
+        "diff": {
+          "returnPp": -1155.2,
+          "winRatePp": -4.1,
+          "trades": 357
+        }
+      },
+      {
+        "key": "rtx+ztp|be15t15",
+        "components": [
+          "rtx",
+          "ztp"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 1947.2,
+          "afterSlipPct": 1630.9,
+          "excessNoSlipPts": 697.9000000000001,
+          "excessAfterSlipPts": 381.6000000000001,
+          "ddPct": 33.7,
+          "trades": 204,
+          "avgTradeAfterSlipPct": 26.72849062478697,
+          "avgTradeNoSlipPct": 27.30301818954637,
+          "winRatePct": 52.9,
+          "profitFactor": 2.86,
+          "worstTradePct": -36.9,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 216.4957,
+          "cagr": 12.2202,
+          "dd": 48.2423,
+          "sharpe": 0.6947,
+          "trades": 508,
+          "winRate": 43.8976,
+          "exposure": 88.3544
+        },
+        "diff": {
+          "returnPp": -1414.4,
+          "winRatePp": -9.0,
+          "trades": 304
+        }
+      },
+      {
+        "key": "andean+ztp+vdpm|be15t15",
+        "components": [
+          "andean",
+          "ztp",
+          "vdpm"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 1525.1,
+          "afterSlipPct": 1271.6,
+          "excessNoSlipPts": 275.8,
+          "excessAfterSlipPts": 22.29999999999995,
+          "ddPct": 27.8,
+          "trades": 200,
+          "avgTradeAfterSlipPct": 19.08408699460652,
+          "avgTradeNoSlipPct": 19.89201545347751,
+          "winRatePct": 54.0,
+          "profitFactor": 3.27,
+          "worstTradePct": -45.5,
+          "stabilityNote": "استقرار: STABLE، أسوأ حالة 1% من العائد",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1050.0513,
+          "cagr": 27.6863,
+          "dd": 59.2958,
+          "sharpe": 1.3382,
+          "trades": 510,
+          "winRate": 51.3725,
+          "exposure": 86.7219
+        },
+        "diff": {
+          "returnPp": -221.5,
+          "winRatePp": -2.6,
+          "trades": 310
+        }
+      },
+      {
+        "key": "andean+ztp+dcmid|be15t15",
+        "components": [
+          "andean",
+          "ztp",
+          "dcmid"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 1343.6,
+          "afterSlipPct": 1104.1,
+          "excessNoSlipPts": 94.29999999999995,
+          "excessAfterSlipPts": -145.2,
+          "ddPct": 29.0,
+          "trades": 218,
+          "avgTradeAfterSlipPct": 16.63833159640228,
+          "avgTradeNoSlipPct": 17.51044940140089,
+          "winRatePct": 50.5,
+          "profitFactor": 2.99,
+          "worstTradePct": -45.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1306.9423,
+          "cagr": 30.2886,
+          "dd": 50.0099,
+          "sharpe": 1.4357,
+          "trades": 516,
+          "winRate": 48.6434,
+          "exposure": 86.2709
+        },
+        "diff": {
+          "returnPp": 202.8,
+          "winRatePp": -1.9,
+          "trades": 298
+        }
+      },
+      {
+        "key": "andean+ztp|be15t15",
+        "components": [
+          "andean",
+          "ztp"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 1328.9,
+          "afterSlipPct": 1090.1,
+          "excessNoSlipPts": 79.60000000000014,
+          "excessAfterSlipPts": -159.2,
+          "ddPct": 28.9,
+          "trades": 219,
+          "avgTradeAfterSlipPct": 16.44166593107965,
+          "avgTradeNoSlipPct": 17.31771284858682,
+          "winRatePct": 51.6,
+          "profitFactor": 2.83,
+          "worstTradePct": -45.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 654.9251,
+          "cagr": 22.4195,
+          "dd": 58.2408,
+          "sharpe": 1.1296,
+          "trades": 494,
+          "winRate": 47.9757,
+          "exposure": 88.649
+        },
+        "diff": {
+          "returnPp": -435.2,
+          "winRatePp": -3.6,
+          "trades": 275
+        }
+      },
+      {
+        "key": "ztp+bayes|be15t15",
+        "components": [
+          "ztp",
+          "bayes"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 1318.2,
+          "afterSlipPct": 1089.2,
+          "excessNoSlipPts": 68.90000000000009,
+          "excessAfterSlipPts": -160.0999999999999,
+          "ddPct": 29.7,
+          "trades": 212,
+          "avgTradeAfterSlipPct": 16.41888965137252,
+          "avgTradeNoSlipPct": 17.28826144743193,
+          "winRatePct": 51.9,
+          "profitFactor": 3.02,
+          "worstTradePct": -33.2,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 550.3179,
+          "cagr": 20.6058,
+          "dd": 55.4014,
+          "sharpe": 1.0884,
+          "trades": 459,
+          "winRate": 48.8017,
+          "exposure": 90.6657
+        },
+        "diff": {
+          "returnPp": -538.9,
+          "winRatePp": -3.1,
+          "trades": 247
+        }
+      },
+      {
+        "key": "andean+ztp+smctl|be15t15",
+        "components": [
+          "andean",
+          "ztp",
+          "smctl"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 1246.0,
+          "afterSlipPct": 1019.6,
+          "excessNoSlipPts": -3.299999999999955,
+          "excessAfterSlipPts": -229.6999999999999,
+          "ddPct": 28.9,
+          "trades": 222,
+          "avgTradeAfterSlipPct": 15.71993290875919,
+          "avgTradeNoSlipPct": 16.59710907531721,
+          "winRatePct": 49.5,
+          "profitFactor": 2.72,
+          "worstTradePct": -45.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 779.6187,
+          "cagr": 24.3066,
+          "dd": 49.5018,
+          "sharpe": 1.1855,
+          "trades": 505,
+          "winRate": 47.9208,
+          "exposure": 86.3282
+        },
+        "diff": {
+          "returnPp": -240.0,
+          "winRatePp": -1.6,
+          "trades": 283
+        }
+      },
+      {
+        "key": "andean+ztp+smsg|be15t15",
+        "components": [
+          "andean",
+          "ztp",
+          "smsg"
+        ],
+        "exit": "be15t15",
+        "sheets": [
+          "V1",
+          "V2",
+          "V3"
+        ],
+        "status": "measured",
+        "instinct": {
+          "noSlipPct": 1029.8,
+          "afterSlipPct": 842.9,
+          "excessNoSlipPts": -219.5,
+          "excessAfterSlipPts": -406.4,
+          "ddPct": 27.9,
+          "trades": 208,
+          "avgTradeAfterSlipPct": 15.65849572128762,
+          "avgTradeNoSlipPct": 16.53012722773727,
+          "winRatePct": 49.5,
+          "profitFactor": 2.72,
+          "worstTradePct": -45.5,
+          "stabilityNote": "استقرار: UNTESTED",
+          "refusalModelReturnPct": null
+        },
+        "engine": {
+          "cum": 1158.9707,
+          "cagr": 28.8478,
+          "dd": 60.0178,
+          "sharpe": 1.3654,
+          "trades": 490,
+          "winRate": 50,
+          "exposure": 86.5291
+        },
+        "diff": {
+          "returnPp": 316.1,
+          "winRatePp": 0.5,
+          "trades": 282
+        }
+      }
+    ]
+  }
+}
