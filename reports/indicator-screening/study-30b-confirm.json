@@ -1,0 +1,4502 @@
+{
+  "study": "بند 103 — تأكيد قواعد الترتيب والخروج الجديدة على 12 مسار جديد (بند 30ب)",
+  "generatedAt": "2027-01-02T04:39:06.356Z",
+  "oldWork": {
+    "found": false,
+    "searched": [
+      "reports/indicator-screening/study-30b-search.md (غير موجود)",
+      "الفروع المحلية والبعيدة لريبو egx-signals (مفيش feature/30b-wide-search)",
+      "ريبو egx-bot غير موجود في مساحة العمل"
+    ],
+    "action": "إعادة التوليد من نفس كود المحرك الموجود في الريبو؛ الأرقام كلها من تشغيل فعلي ومفيش أرقام مخترعة."
+  },
+  "regeneration": {
+    "method": "all available single-key context paths from 65 indicator states; entry at close of flip 0->1, execution next close; coverage against an old path = share of candidate entries that are also entries of that old path (same stock, same bar); old paths = 16 base key sets + G49 (all 48 arms share base entries); filter max coverage <= 13%; take 12 lowest.",
+    "statesScanned": 65,
+    "qualifiedCount": 18,
+    "chosenCount": 12,
+    "chosen": [
+      {
+        "key": "zlema",
+        "entries": 39289,
+        "maxCoveragePct": 1.8,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 697
+      },
+      {
+        "key": "mas15",
+        "entries": 5898,
+        "maxCoveragePct": 2.6,
+        "maxAgainst": "G02",
+        "maxOverlapEntries": 153
+      },
+      {
+        "key": "stc",
+        "entries": 5926,
+        "maxCoveragePct": 3.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 183
+      },
+      {
+        "key": "mts",
+        "entries": 17983,
+        "maxCoveragePct": 4,
+        "maxAgainst": "G07",
+        "maxOverlapEntries": 715
+      },
+      {
+        "key": "dgt",
+        "entries": 18852,
+        "maxCoveragePct": 4.2,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 783
+      },
+      {
+        "key": "adxdi",
+        "entries": 10748,
+        "maxCoveragePct": 5.6,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 604
+      },
+      {
+        "key": "vfvg",
+        "entries": 19515,
+        "maxCoveragePct": 6.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1186
+      },
+      {
+        "key": "amts",
+        "entries": 12447,
+        "maxCoveragePct": 8.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1003
+      },
+      {
+        "key": "arrsi",
+        "entries": 9095,
+        "maxCoveragePct": 8.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 770
+      },
+      {
+        "key": "utlr",
+        "entries": 12673,
+        "maxCoveragePct": 8.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1083
+      },
+      {
+        "key": "rti",
+        "entries": 8402,
+        "maxCoveragePct": 9.3,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 782
+      },
+      {
+        "key": "morkst",
+        "entries": 4164,
+        "maxCoveragePct": 10.3,
+        "maxAgainst": "G01",
+        "maxOverlapEntries": 428
+      }
+    ],
+    "otherQualified": [
+      {
+        "key": "bayes",
+        "entries": 7675,
+        "maxCoveragePct": 10.4,
+        "maxAgainst": "G11b"
+      },
+      {
+        "key": "fvgvp",
+        "entries": 8892,
+        "maxCoveragePct": 10.7,
+        "maxAgainst": "G11b"
+      },
+      {
+        "key": "mgsig",
+        "entries": 10589,
+        "maxCoveragePct": 11,
+        "maxAgainst": "G11b"
+      },
+      {
+        "key": "dotdyn",
+        "entries": 10829,
+        "maxCoveragePct": 11.3,
+        "maxAgainst": "G11b"
+      },
+      {
+        "key": "morksys",
+        "entries": 4326,
+        "maxCoveragePct": 11.5,
+        "maxAgainst": "G11b"
+      },
+      {
+        "key": "atrzl",
+        "entries": 2701,
+        "maxCoveragePct": 12.9,
+        "maxAgainst": "G10"
+      }
+    ],
+    "allCandidates": [
+      {
+        "key": "zlema",
+        "entries": 39289,
+        "maxCoveragePct": 1.8,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 697
+      },
+      {
+        "key": "mas15",
+        "entries": 5898,
+        "maxCoveragePct": 2.6,
+        "maxAgainst": "G02",
+        "maxOverlapEntries": 153
+      },
+      {
+        "key": "stc",
+        "entries": 5926,
+        "maxCoveragePct": 3.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 183
+      },
+      {
+        "key": "mts",
+        "entries": 17983,
+        "maxCoveragePct": 4,
+        "maxAgainst": "G07",
+        "maxOverlapEntries": 715
+      },
+      {
+        "key": "dgt",
+        "entries": 18852,
+        "maxCoveragePct": 4.2,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 783
+      },
+      {
+        "key": "adxdi",
+        "entries": 10748,
+        "maxCoveragePct": 5.6,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 604
+      },
+      {
+        "key": "vfvg",
+        "entries": 19515,
+        "maxCoveragePct": 6.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1186
+      },
+      {
+        "key": "amts",
+        "entries": 12447,
+        "maxCoveragePct": 8.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1003
+      },
+      {
+        "key": "arrsi",
+        "entries": 9095,
+        "maxCoveragePct": 8.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 770
+      },
+      {
+        "key": "utlr",
+        "entries": 12673,
+        "maxCoveragePct": 8.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1083
+      },
+      {
+        "key": "rti",
+        "entries": 8402,
+        "maxCoveragePct": 9.3,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 782
+      },
+      {
+        "key": "morkst",
+        "entries": 4164,
+        "maxCoveragePct": 10.3,
+        "maxAgainst": "G01",
+        "maxOverlapEntries": 428
+      },
+      {
+        "key": "bayes",
+        "entries": 7675,
+        "maxCoveragePct": 10.4,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 801
+      },
+      {
+        "key": "fvgvp",
+        "entries": 8892,
+        "maxCoveragePct": 10.7,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 954
+      },
+      {
+        "key": "mgsig",
+        "entries": 10589,
+        "maxCoveragePct": 11,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1167
+      },
+      {
+        "key": "dotdyn",
+        "entries": 10829,
+        "maxCoveragePct": 11.3,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1227
+      },
+      {
+        "key": "morksys",
+        "entries": 4326,
+        "maxCoveragePct": 11.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 498
+      },
+      {
+        "key": "atrzl",
+        "entries": 2701,
+        "maxCoveragePct": 12.9,
+        "maxAgainst": "G10",
+        "maxOverlapEntries": 349
+      },
+      {
+        "key": "ao",
+        "entries": 9445,
+        "maxCoveragePct": 13.3,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1260
+      },
+      {
+        "key": "ztp",
+        "entries": 6679,
+        "maxCoveragePct": 14.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 942
+      },
+      {
+        "key": "radarS",
+        "entries": 4063,
+        "maxCoveragePct": 14.3,
+        "maxAgainst": "G01",
+        "maxOverlapEntries": 583
+      },
+      {
+        "key": "diyrf",
+        "entries": 9437,
+        "maxCoveragePct": 14.4,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1363
+      },
+      {
+        "key": "smsg",
+        "entries": 3489,
+        "maxCoveragePct": 14.6,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 510
+      },
+      {
+        "key": "drz",
+        "entries": 3825,
+        "maxCoveragePct": 16.2,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 619
+      },
+      {
+        "key": "radar60",
+        "entries": 3128,
+        "maxCoveragePct": 16.3,
+        "maxAgainst": "G04",
+        "maxOverlapEntries": 509
+      },
+      {
+        "key": "ctiv3",
+        "entries": 6431,
+        "maxCoveragePct": 17,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1093
+      },
+      {
+        "key": "vcf",
+        "entries": 4212,
+        "maxCoveragePct": 17.3,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 727
+      },
+      {
+        "key": "atrch",
+        "entries": 4738,
+        "maxCoveragePct": 18.6,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 880
+      },
+      {
+        "key": "andean",
+        "entries": 7695,
+        "maxCoveragePct": 20.3,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1562
+      },
+      {
+        "key": "obvfc",
+        "entries": 3725,
+        "maxCoveragePct": 20.3,
+        "maxAgainst": "G09",
+        "maxOverlapEntries": 758
+      },
+      {
+        "key": "adst",
+        "entries": 5311,
+        "maxCoveragePct": 20.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1090
+      },
+      {
+        "key": "vdpm",
+        "entries": 5212,
+        "maxCoveragePct": 21.1,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1100
+      },
+      {
+        "key": "ltm",
+        "entries": 1480,
+        "maxCoveragePct": 21.4,
+        "maxAgainst": "G10",
+        "maxOverlapEntries": 317
+      },
+      {
+        "key": "asrz",
+        "entries": 4646,
+        "maxCoveragePct": 21.7,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1008
+      },
+      {
+        "key": "zlts",
+        "entries": 4551,
+        "maxCoveragePct": 21.8,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 990
+      },
+      {
+        "key": "cmbtf",
+        "entries": 6622,
+        "maxCoveragePct": 22.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1489
+      },
+      {
+        "key": "triple",
+        "entries": 6531,
+        "maxCoveragePct": 22.7,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1485
+      },
+      {
+        "key": "hyt",
+        "entries": 4986,
+        "maxCoveragePct": 24.3,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 1213
+      },
+      {
+        "key": "atf",
+        "entries": 5129,
+        "maxCoveragePct": 24.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 1257
+      },
+      {
+        "key": "cdst",
+        "entries": 4760,
+        "maxCoveragePct": 24.6,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 1173
+      },
+      {
+        "key": "mast",
+        "entries": 4765,
+        "maxCoveragePct": 24.6,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 1173
+      },
+      {
+        "key": "apex",
+        "entries": 1730,
+        "maxCoveragePct": 25,
+        "maxAgainst": "G08",
+        "maxOverlapEntries": 432
+      },
+      {
+        "key": "freealgo",
+        "entries": 2046,
+        "maxCoveragePct": 25.1,
+        "maxAgainst": "G10",
+        "maxOverlapEntries": 513
+      },
+      {
+        "key": "loken",
+        "entries": 731,
+        "maxCoveragePct": 25.2,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 184
+      },
+      {
+        "key": "kama",
+        "entries": 4059,
+        "maxCoveragePct": 26.8,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 1089
+      },
+      {
+        "key": "radarT",
+        "entries": 4514,
+        "maxCoveragePct": 27.7,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 1249
+      },
+      {
+        "key": "bayes_int",
+        "entries": 7884,
+        "maxCoveragePct": 27.8,
+        "maxAgainst": "G04",
+        "maxOverlapEntries": 2195
+      },
+      {
+        "key": "btm",
+        "entries": 6448,
+        "maxCoveragePct": 29.3,
+        "maxAgainst": "G05",
+        "maxOverlapEntries": 1891
+      },
+      {
+        "key": "ema73050200",
+        "entries": 5988,
+        "maxCoveragePct": 32.7,
+        "maxAgainst": "G06",
+        "maxOverlapEntries": 1956
+      },
+      {
+        "key": "brk",
+        "entries": 3562,
+        "maxCoveragePct": 36.7,
+        "maxAgainst": "G03",
+        "maxOverlapEntries": 1308
+      },
+      {
+        "key": "dcmid",
+        "entries": 3877,
+        "maxCoveragePct": 40.5,
+        "maxAgainst": "G03",
+        "maxOverlapEntries": 1571
+      },
+      {
+        "key": "lnl80",
+        "entries": 6977,
+        "maxCoveragePct": 45.9,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 3201
+      },
+      {
+        "key": "volob",
+        "entries": 3501,
+        "maxCoveragePct": 45.9,
+        "maxAgainst": "G07",
+        "maxOverlapEntries": 1608
+      },
+      {
+        "key": "trendmagic",
+        "entries": 5243,
+        "maxCoveragePct": 49.6,
+        "maxAgainst": "G08",
+        "maxOverlapEntries": 2601
+      },
+      {
+        "key": "lnl",
+        "entries": 5399,
+        "maxCoveragePct": 51,
+        "maxAgainst": "G11",
+        "maxOverlapEntries": 2753
+      },
+      {
+        "key": "pac",
+        "entries": 559,
+        "maxCoveragePct": 52.4,
+        "maxAgainst": "G07",
+        "maxOverlapEntries": 293
+      },
+      {
+        "key": "smc",
+        "entries": 559,
+        "maxCoveragePct": 52.4,
+        "maxAgainst": "G07",
+        "maxOverlapEntries": 293
+      },
+      {
+        "key": "emax_50_200",
+        "entries": 1182,
+        "maxCoveragePct": 54.1,
+        "maxAgainst": "G01",
+        "maxOverlapEntries": 640
+      },
+      {
+        "key": "blackflag",
+        "entries": 2475,
+        "maxCoveragePct": 55.2,
+        "maxAgainst": "G10",
+        "maxOverlapEntries": 1367
+      },
+      {
+        "key": "frama",
+        "entries": 4221,
+        "maxCoveragePct": 58.5,
+        "maxAgainst": "G09",
+        "maxOverlapEntries": 2471
+      },
+      {
+        "key": "scalp",
+        "entries": 4362,
+        "maxCoveragePct": 63.9,
+        "maxAgainst": "G05",
+        "maxOverlapEntries": 2786
+      },
+      {
+        "key": "mso",
+        "entries": 7831,
+        "maxCoveragePct": 66.5,
+        "maxAgainst": "G11b",
+        "maxOverlapEntries": 5204
+      },
+      {
+        "key": "ats",
+        "entries": 525,
+        "maxCoveragePct": 80,
+        "maxAgainst": "G09",
+        "maxOverlapEntries": 420
+      },
+      {
+        "key": "smctl",
+        "entries": 908,
+        "maxCoveragePct": 90.6,
+        "maxAgainst": "G04",
+        "maxOverlapEntries": 823
+      },
+      {
+        "key": "rtx",
+        "entries": 1005,
+        "maxCoveragePct": 92.1,
+        "maxAgainst": "G02",
+        "maxOverlapEntries": 926
+      }
+    ]
+  },
+  "dataLastDate": "2026-12-31",
+  "universe": {
+    "stocks": 275,
+    "prepped": 258,
+    "watchlist": 275,
+    "liquidityFloorEgp": 250000,
+    "liquidityWindowSessions": 60
+  },
+  "settings": {
+    "feePct": 0.0018,
+    "feeFlat": 2,
+    "slippagePct": 0.5,
+    "tickGrid": "0.01 EGP at or above 2 EGP, 0.001 EGP below 2 EGP",
+    "wholeShares": true,
+    "liqCapOfADV": 0.05,
+    "execution": "signal at close; entry/exit at next session close with slippage and tick grid; zero-volume bars are untradeable",
+    "window": [
+      2017,
+      2026
+    ],
+    "ranking": {
+      "old": "armSim(base): 10 slots, rank alpha = ticker alphabetical",
+      "new": "armSim(p): 12 slots, rank prof = winner-profile score (near 200-day high, volume vs 20-day average, low price)"
+    },
+    "exits": {
+      "old": "variant 7, rule any: exit on next close after the single key turns off",
+      "atr2": "variant 12, trailIdx 1: signal exit OR ATR x2 stop (lib.mjs exitsFor[1])",
+      "hold40": "variant 14, maxHold 40: signal exit OR 40-session time cap",
+      "both": "variant 12 trailIdx 1, then exit capped at entry+40: signal exit OR ATR x2 OR 40-session cap"
+    }
+  },
+  "paths": [
+    {
+      "key": "zlema",
+      "entries": 39289,
+      "maxCoveragePct": 1.8,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 697,
+      "rows": [
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": -100,
+            "cagr": -100,
+            "dd": 100,
+            "sharpe": -0.77,
+            "trades": 3401,
+            "winRate": 27.9,
+            "exposure": 98
+          }
+        },
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -100,
+            "cagr": -100,
+            "dd": 100,
+            "sharpe": -2.82,
+            "trades": 3003,
+            "winRate": 27.1,
+            "exposure": 88
+          }
+        },
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": -100,
+            "cagr": -100,
+            "dd": 100,
+            "sharpe": -2.16,
+            "trades": 3508,
+            "winRate": 27.9,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -100,
+            "cagr": -100,
+            "dd": 100,
+            "sharpe": -1.91,
+            "trades": 3002,
+            "winRate": 27.1,
+            "exposure": 87
+          }
+        },
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": -49.8,
+            "cagr": -6.67,
+            "dd": 84.2,
+            "sharpe": -0.17,
+            "trades": 3372,
+            "winRate": 31,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -96,
+            "cagr": -27.54,
+            "dd": 96.7,
+            "sharpe": -1.3,
+            "trades": 4191,
+            "winRate": 31.7,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": -51.3,
+            "cagr": -6.95,
+            "dd": 84.2,
+            "sharpe": -0.19,
+            "trades": 3380,
+            "winRate": 30.9,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "zlema",
+          "key": "zlema",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -96.4,
+            "cagr": -28.22,
+            "dd": 97,
+            "sharpe": -1.34,
+            "trades": 4201,
+            "winRate": 31.6,
+            "exposure": 91
+          }
+        }
+      ]
+    },
+    {
+      "key": "mas15",
+      "entries": 5898,
+      "maxCoveragePct": 2.6,
+      "maxAgainst": "G02",
+      "maxOverlapEntries": 153,
+      "rows": [
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 270.9,
+            "cagr": 14.02,
+            "dd": 59.3,
+            "sharpe": 0.71,
+            "trades": 1184,
+            "winRate": 33.3,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -55.7,
+            "cagr": -7.83,
+            "dd": 71,
+            "sharpe": -0.31,
+            "trades": 2310,
+            "winRate": 33.1,
+            "exposure": 68
+          }
+        },
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 435.1,
+            "cagr": 18.28,
+            "dd": 56.6,
+            "sharpe": 0.91,
+            "trades": 1253,
+            "winRate": 34.6,
+            "exposure": 81
+          }
+        },
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -55.7,
+            "cagr": -7.83,
+            "dd": 71,
+            "sharpe": -0.31,
+            "trades": 2310,
+            "winRate": 33.1,
+            "exposure": 68
+          }
+        },
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 331,
+            "cagr": 15.74,
+            "dd": 58.8,
+            "sharpe": 0.78,
+            "trades": 1143,
+            "winRate": 34.8,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": 36.3,
+            "cagr": 3.15,
+            "dd": 62.3,
+            "sharpe": 0.26,
+            "trades": 2266,
+            "winRate": 35.7,
+            "exposure": 68
+          }
+        },
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 521.2,
+            "cagr": 20.05,
+            "dd": 60.2,
+            "sharpe": 0.94,
+            "trades": 1213,
+            "winRate": 35.6,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "mas15",
+          "key": "mas15",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": 29.8,
+            "cagr": 2.64,
+            "dd": 62.9,
+            "sharpe": 0.23,
+            "trades": 2273,
+            "winRate": 35.5,
+            "exposure": 68
+          }
+        }
+      ]
+    },
+    {
+      "key": "stc",
+      "entries": 5926,
+      "maxCoveragePct": 3.1,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 183,
+      "rows": [
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 387.9,
+            "cagr": 17.19,
+            "dd": 54.3,
+            "sharpe": 0.86,
+            "trades": 622,
+            "winRate": 50.3,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": 18.4,
+            "cagr": 1.71,
+            "dd": 77.6,
+            "sharpe": 0.2,
+            "trades": 1778,
+            "winRate": 37.4,
+            "exposure": 73
+          }
+        },
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 895.4,
+            "cagr": 25.85,
+            "dd": 52.9,
+            "sharpe": 1.2,
+            "trades": 856,
+            "winRate": 52.3,
+            "exposure": 87
+          }
+        },
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": 16.4,
+            "cagr": 1.53,
+            "dd": 78.4,
+            "sharpe": 0.2,
+            "trades": 1788,
+            "winRate": 37.3,
+            "exposure": 72
+          }
+        },
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 750.6,
+            "cagr": 23.89,
+            "dd": 50.6,
+            "sharpe": 1.12,
+            "trades": 682,
+            "winRate": 53.4,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -22.9,
+            "cagr": -2.57,
+            "dd": 73.7,
+            "sharpe": -0.06,
+            "trades": 1828,
+            "winRate": 37.6,
+            "exposure": 72
+          }
+        },
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 691.7,
+            "cagr": 23,
+            "dd": 55.1,
+            "sharpe": 1.1,
+            "trades": 910,
+            "winRate": 50.8,
+            "exposure": 88
+          }
+        },
+        {
+          "path": "stc",
+          "key": "stc",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -30.4,
+            "cagr": -3.56,
+            "dd": 74.9,
+            "sharpe": -0.11,
+            "trades": 1837,
+            "winRate": 37.3,
+            "exposure": 72
+          }
+        }
+      ]
+    },
+    {
+      "key": "mts",
+      "entries": 17983,
+      "maxCoveragePct": 4,
+      "maxAgainst": "G07",
+      "maxOverlapEntries": 715,
+      "rows": [
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": -16.8,
+            "cagr": -1.83,
+            "dd": 77.4,
+            "sharpe": 0.04,
+            "trades": 1909,
+            "winRate": 23.9,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -100,
+            "cagr": -100,
+            "dd": 100,
+            "sharpe": -0.54,
+            "trades": 3707,
+            "winRate": 27.1,
+            "exposure": 83
+          }
+        },
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": -68.3,
+            "cagr": -10.87,
+            "dd": 84.9,
+            "sharpe": -0.41,
+            "trades": 2278,
+            "winRate": 24,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -100,
+            "cagr": -100,
+            "dd": 100,
+            "sharpe": -2.31,
+            "trades": 3454,
+            "winRate": 26.8,
+            "exposure": 83
+          }
+        },
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 21.7,
+            "cagr": 1.99,
+            "dd": 78.9,
+            "sharpe": 0.21,
+            "trades": 1549,
+            "winRate": 26,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -84.7,
+            "cagr": -17.11,
+            "dd": 86.6,
+            "sharpe": -0.79,
+            "trades": 3521,
+            "winRate": 29.7,
+            "exposure": 84
+          }
+        },
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": -9.9,
+            "cagr": -1.04,
+            "dd": 77.8,
+            "sharpe": 0.07,
+            "trades": 1786,
+            "winRate": 26.8,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "mts",
+          "key": "mts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -83,
+            "cagr": -16.25,
+            "dd": 85.1,
+            "sharpe": -0.74,
+            "trades": 3534,
+            "winRate": 29.9,
+            "exposure": 84
+          }
+        }
+      ]
+    },
+    {
+      "key": "dgt",
+      "entries": 18852,
+      "maxCoveragePct": 4.2,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 783,
+      "rows": [
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": -31.5,
+            "cagr": -3.72,
+            "dd": 74.5,
+            "sharpe": -0.06,
+            "trades": 1828,
+            "winRate": 26.6,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -97.3,
+            "cagr": -30.43,
+            "dd": 97.6,
+            "sharpe": -1.62,
+            "trades": 3669,
+            "winRate": 26.8,
+            "exposure": 85
+          }
+        },
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": -42,
+            "cagr": -5.31,
+            "dd": 70.3,
+            "sharpe": -0.14,
+            "trades": 2081,
+            "winRate": 26.5,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -97.9,
+            "cagr": -31.97,
+            "dd": 98.1,
+            "sharpe": -1.72,
+            "trades": 3697,
+            "winRate": 26.8,
+            "exposure": 85
+          }
+        },
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 21.6,
+            "cagr": 1.97,
+            "dd": 73.8,
+            "sharpe": 0.2,
+            "trades": 1509,
+            "winRate": 26.5,
+            "exposure": 92
+          }
+        },
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -80.9,
+            "cagr": -15.26,
+            "dd": 85.7,
+            "sharpe": -0.69,
+            "trades": 3362,
+            "winRate": 29,
+            "exposure": 85
+          }
+        },
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": -21.1,
+            "cagr": -2.34,
+            "dd": 76,
+            "sharpe": 0.02,
+            "trades": 1786,
+            "winRate": 26.7,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "dgt",
+          "key": "dgt",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -84.2,
+            "cagr": -16.85,
+            "dd": 87.9,
+            "sharpe": -0.78,
+            "trades": 3369,
+            "winRate": 29.1,
+            "exposure": 85
+          }
+        }
+      ]
+    },
+    {
+      "key": "adxdi",
+      "entries": 10748,
+      "maxCoveragePct": 5.6,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 604,
+      "rows": [
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 91.4,
+            "cagr": 6.71,
+            "dd": 72.5,
+            "sharpe": 0.4,
+            "trades": 1659,
+            "winRate": 30.3,
+            "exposure": 88
+          }
+        },
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -77.7,
+            "cagr": -13.95,
+            "dd": 85,
+            "sharpe": -0.41,
+            "trades": 3314,
+            "winRate": 32.2,
+            "exposure": 80
+          }
+        },
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 12.3,
+            "cagr": 1.16,
+            "dd": 72.6,
+            "sharpe": 0.17,
+            "trades": 1836,
+            "winRate": 30.2,
+            "exposure": 88
+          }
+        },
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -85,
+            "cagr": -17.28,
+            "dd": 89.7,
+            "sharpe": -0.57,
+            "trades": 3410,
+            "winRate": 32.1,
+            "exposure": 79
+          }
+        },
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 342.9,
+            "cagr": 16.06,
+            "dd": 67.8,
+            "sharpe": 0.76,
+            "trades": 1462,
+            "winRate": 32.6,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -58.7,
+            "cagr": -8.47,
+            "dd": 80.8,
+            "sharpe": -0.19,
+            "trades": 3180,
+            "winRate": 32.9,
+            "exposure": 80
+          }
+        },
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 195,
+            "cagr": 11.43,
+            "dd": 66.6,
+            "sharpe": 0.59,
+            "trades": 1604,
+            "winRate": 33.1,
+            "exposure": 89
+          }
+        },
+        {
+          "path": "adxdi",
+          "key": "adxdi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -79.8,
+            "cagr": -14.78,
+            "dd": 85.3,
+            "sharpe": -0.52,
+            "trades": 3272,
+            "winRate": 32.7,
+            "exposure": 79
+          }
+        }
+      ]
+    },
+    {
+      "key": "vfvg",
+      "entries": 19515,
+      "maxCoveragePct": 6.1,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 1186,
+      "rows": [
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 251.6,
+            "cagr": 13.41,
+            "dd": 68.4,
+            "sharpe": 0.68,
+            "trades": 2241,
+            "winRate": 32.8,
+            "exposure": 87
+          }
+        },
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -47.3,
+            "cagr": -6.2,
+            "dd": 67.5,
+            "sharpe": -0.2,
+            "trades": 3063,
+            "winRate": 32.9,
+            "exposure": 83
+          }
+        },
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 177.3,
+            "cagr": 10.75,
+            "dd": 68.5,
+            "sharpe": 0.57,
+            "trades": 2290,
+            "winRate": 33.1,
+            "exposure": 87
+          }
+        },
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -50.2,
+            "cagr": -6.74,
+            "dd": 67.5,
+            "sharpe": -0.23,
+            "trades": 3070,
+            "winRate": 32.8,
+            "exposure": 83
+          }
+        },
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 413.8,
+            "cagr": 17.8,
+            "dd": 72.5,
+            "sharpe": 0.83,
+            "trades": 2087,
+            "winRate": 33.8,
+            "exposure": 89
+          }
+        },
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -1.1,
+            "cagr": -0.11,
+            "dd": 74.2,
+            "sharpe": 0.11,
+            "trades": 2973,
+            "winRate": 35,
+            "exposure": 84
+          }
+        },
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 411.2,
+            "cagr": 17.74,
+            "dd": 73.1,
+            "sharpe": 0.83,
+            "trades": 2146,
+            "winRate": 33.7,
+            "exposure": 89
+          }
+        },
+        {
+          "path": "vfvg",
+          "key": "vfvg",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": 7.1,
+            "cagr": 0.69,
+            "dd": 73.5,
+            "sharpe": 0.14,
+            "trades": 3007,
+            "winRate": 35,
+            "exposure": 83
+          }
+        }
+      ]
+    },
+    {
+      "key": "amts",
+      "entries": 12447,
+      "maxCoveragePct": 8.1,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 1003,
+      "rows": [
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 156.3,
+            "cagr": 9.87,
+            "dd": 60.6,
+            "sharpe": 0.49,
+            "trades": 1187,
+            "winRate": 27.3,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -35.9,
+            "cagr": -4.35,
+            "dd": 71.3,
+            "sharpe": -0.08,
+            "trades": 2507,
+            "winRate": 30.5,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 218.1,
+            "cagr": 12.28,
+            "dd": 62.5,
+            "sharpe": 0.6,
+            "trades": 1350,
+            "winRate": 28.8,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -50.9,
+            "cagr": -6.86,
+            "dd": 71.3,
+            "sharpe": -0.19,
+            "trades": 2574,
+            "winRate": 30.3,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 172.3,
+            "cagr": 10.54,
+            "dd": 64.5,
+            "sharpe": 0.57,
+            "trades": 1106,
+            "winRate": 28.8,
+            "exposure": 91
+          }
+        },
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": 21.1,
+            "cagr": 1.94,
+            "dd": 70.3,
+            "sharpe": 0.2,
+            "trades": 2538,
+            "winRate": 32.1,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 339.7,
+            "cagr": 15.97,
+            "dd": 66.8,
+            "sharpe": 0.79,
+            "trades": 1268,
+            "winRate": 30.4,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "amts",
+          "key": "amts",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": 23.6,
+            "cagr": 2.14,
+            "dd": 69.8,
+            "sharpe": 0.21,
+            "trades": 2549,
+            "winRate": 32.4,
+            "exposure": 82
+          }
+        }
+      ]
+    },
+    {
+      "key": "arrsi",
+      "entries": 9095,
+      "maxCoveragePct": 8.5,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 770,
+      "rows": [
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 159.5,
+            "cagr": 10.01,
+            "dd": 60.6,
+            "sharpe": 0.52,
+            "trades": 928,
+            "winRate": 22,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -37,
+            "cagr": -4.52,
+            "dd": 72.7,
+            "sharpe": -0.12,
+            "trades": 2552,
+            "winRate": 30.7,
+            "exposure": 75
+          }
+        },
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 92.4,
+            "cagr": 6.77,
+            "dd": 68.6,
+            "sharpe": 0.4,
+            "trades": 1363,
+            "winRate": 25.6,
+            "exposure": 87
+          }
+        },
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -53.1,
+            "cagr": -7.29,
+            "dd": 75.4,
+            "sharpe": -0.27,
+            "trades": 2638,
+            "winRate": 30.6,
+            "exposure": 74
+          }
+        },
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 405.8,
+            "cagr": 17.61,
+            "dd": 61.4,
+            "sharpe": 0.83,
+            "trades": 799,
+            "winRate": 26.9,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -29.2,
+            "cagr": -3.4,
+            "dd": 74.7,
+            "sharpe": -0.07,
+            "trades": 2591,
+            "winRate": 31.2,
+            "exposure": 74
+          }
+        },
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 259.7,
+            "cagr": 13.66,
+            "dd": 60.5,
+            "sharpe": 0.67,
+            "trades": 1253,
+            "winRate": 29.4,
+            "exposure": 88
+          }
+        },
+        {
+          "path": "arrsi",
+          "key": "arrsi",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -26,
+            "cagr": -2.97,
+            "dd": 74.4,
+            "sharpe": -0.04,
+            "trades": 2594,
+            "winRate": 31.4,
+            "exposure": 74
+          }
+        }
+      ]
+    },
+    {
+      "key": "utlr",
+      "entries": 12673,
+      "maxCoveragePct": 8.5,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 1083,
+      "rows": [
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 65.3,
+            "cagr": 5.16,
+            "dd": 63.9,
+            "sharpe": 0.32,
+            "trades": 1140,
+            "winRate": 35.1,
+            "exposure": 89
+          }
+        },
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -60.9,
+            "cagr": -8.96,
+            "dd": 72,
+            "sharpe": -0.23,
+            "trades": 2176,
+            "winRate": 33.5,
+            "exposure": 84
+          }
+        },
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 23.5,
+            "cagr": 2.13,
+            "dd": 65,
+            "sharpe": 0.21,
+            "trades": 1229,
+            "winRate": 35.9,
+            "exposure": 88
+          }
+        },
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -67.4,
+            "cagr": -10.6,
+            "dd": 75.5,
+            "sharpe": -0.29,
+            "trades": 2222,
+            "winRate": 33.2,
+            "exposure": 84
+          }
+        },
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 288.1,
+            "cagr": 14.54,
+            "dd": 69,
+            "sharpe": 0.73,
+            "trades": 1086,
+            "winRate": 36.5,
+            "exposure": 90
+          }
+        },
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -29.3,
+            "cagr": -3.4,
+            "dd": 72.5,
+            "sharpe": -0.07,
+            "trades": 2241,
+            "winRate": 35.2,
+            "exposure": 84
+          }
+        },
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 186.8,
+            "cagr": 11.12,
+            "dd": 67,
+            "sharpe": 0.59,
+            "trades": 1224,
+            "winRate": 36.5,
+            "exposure": 89
+          }
+        },
+        {
+          "path": "utlr",
+          "key": "utlr",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -24.5,
+            "cagr": -2.77,
+            "dd": 72.5,
+            "sharpe": -0.04,
+            "trades": 2301,
+            "winRate": 35.3,
+            "exposure": 83
+          }
+        }
+      ]
+    },
+    {
+      "key": "rti",
+      "entries": 8402,
+      "maxCoveragePct": 9.3,
+      "maxAgainst": "G11b",
+      "maxOverlapEntries": 782,
+      "rows": [
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 539.3,
+            "cagr": 20.4,
+            "dd": 58.9,
+            "sharpe": 0.91,
+            "trades": 852,
+            "winRate": 25.8,
+            "exposure": 92
+          }
+        },
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -85.1,
+            "cagr": -17.34,
+            "dd": 85.6,
+            "sharpe": -0.78,
+            "trades": 3023,
+            "winRate": 28.8,
+            "exposure": 75
+          }
+        },
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 85.1,
+            "cagr": 6.36,
+            "dd": 69.6,
+            "sharpe": 0.38,
+            "trades": 1591,
+            "winRate": 25.1,
+            "exposure": 87
+          }
+        },
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -85.7,
+            "cagr": -17.69,
+            "dd": 86.2,
+            "sharpe": -0.81,
+            "trades": 3025,
+            "winRate": 28.8,
+            "exposure": 74
+          }
+        },
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 534.3,
+            "cagr": 20.31,
+            "dd": 61.5,
+            "sharpe": 0.9,
+            "trades": 782,
+            "winRate": 25.3,
+            "exposure": 92
+          }
+        },
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": -61.1,
+            "cagr": -9.02,
+            "dd": 78.4,
+            "sharpe": -0.32,
+            "trades": 2986,
+            "winRate": 29.9,
+            "exposure": 75
+          }
+        },
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 288.5,
+            "cagr": 14.55,
+            "dd": 71.7,
+            "sharpe": 0.69,
+            "trades": 1484,
+            "winRate": 27.4,
+            "exposure": 88
+          }
+        },
+        {
+          "path": "rti",
+          "key": "rti",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": -63.2,
+            "cagr": -9.51,
+            "dd": 78.5,
+            "sharpe": -0.35,
+            "trades": 2993,
+            "winRate": 30,
+            "exposure": 74
+          }
+        }
+      ]
+    },
+    {
+      "key": "morkst",
+      "entries": 4164,
+      "maxCoveragePct": 10.3,
+      "maxAgainst": "G01",
+      "maxOverlapEntries": 428,
+      "rows": [
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 260,
+            "cagr": 13.68,
+            "dd": 53.5,
+            "sharpe": 0.73,
+            "trades": 899,
+            "winRate": 33.7,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": 159.1,
+            "cagr": 10,
+            "dd": 48.6,
+            "sharpe": 0.62,
+            "trades": 1810,
+            "winRate": 36.3,
+            "exposure": 67
+          }
+        },
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 262.4,
+            "cagr": 13.75,
+            "dd": 58,
+            "sharpe": 0.74,
+            "trades": 989,
+            "winRate": 34.1,
+            "exposure": 81
+          }
+        },
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "old",
+          "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": 154.8,
+            "cagr": 9.81,
+            "dd": 48.6,
+            "sharpe": 0.61,
+            "trades": 1808,
+            "winRate": 36.5,
+            "exposure": 67
+          }
+        },
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "old",
+          "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+          "exitKind": "signal exit only",
+          "metrics": {
+            "cum": 138.4,
+            "cagr": 9.08,
+            "dd": 52.3,
+            "sharpe": 0.54,
+            "trades": 876,
+            "winRate": 33.7,
+            "exposure": 82
+          }
+        },
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "atr2",
+          "exitLabel": "وقف ATR×2 + إشارة",
+          "exitKind": "signal exit OR ATR x2 stop",
+          "metrics": {
+            "cum": 344.5,
+            "cagr": 16.1,
+            "dd": 50.6,
+            "sharpe": 0.9,
+            "trades": 1837,
+            "winRate": 37.8,
+            "exposure": 67
+          }
+        },
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "hold40",
+          "exitLabel": "خروج 40 جلسة + إشارة",
+          "exitKind": "signal exit OR 40-session cap",
+          "metrics": {
+            "cum": 181.5,
+            "cagr": 10.91,
+            "dd": 59.2,
+            "sharpe": 0.62,
+            "trades": 974,
+            "winRate": 34,
+            "exposure": 81
+          }
+        },
+        {
+          "path": "morkst",
+          "key": "morkst",
+          "ranking": "new",
+          "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+          "exit": "both",
+          "exitLabel": "ATR×2 و40 جلسة + إشارة",
+          "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+          "metrics": {
+            "cum": 310.4,
+            "cagr": 15.18,
+            "dd": 51.2,
+            "sharpe": 0.85,
+            "trades": 1838,
+            "winRate": 37.6,
+            "exposure": 67
+          }
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": -100,
+        "cagr": -100,
+        "dd": 100,
+        "sharpe": -0.77,
+        "trades": 3401,
+        "winRate": 27.9,
+        "exposure": 98
+      }
+    },
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -100,
+        "cagr": -100,
+        "dd": 100,
+        "sharpe": -2.82,
+        "trades": 3003,
+        "winRate": 27.1,
+        "exposure": 88
+      }
+    },
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": -100,
+        "cagr": -100,
+        "dd": 100,
+        "sharpe": -2.16,
+        "trades": 3508,
+        "winRate": 27.9,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -100,
+        "cagr": -100,
+        "dd": 100,
+        "sharpe": -1.91,
+        "trades": 3002,
+        "winRate": 27.1,
+        "exposure": 87
+      }
+    },
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": -49.8,
+        "cagr": -6.67,
+        "dd": 84.2,
+        "sharpe": -0.17,
+        "trades": 3372,
+        "winRate": 31,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -96,
+        "cagr": -27.54,
+        "dd": 96.7,
+        "sharpe": -1.3,
+        "trades": 4191,
+        "winRate": 31.7,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": -51.3,
+        "cagr": -6.95,
+        "dd": 84.2,
+        "sharpe": -0.19,
+        "trades": 3380,
+        "winRate": 30.9,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "zlema",
+      "key": "zlema",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -96.4,
+        "cagr": -28.22,
+        "dd": 97,
+        "sharpe": -1.34,
+        "trades": 4201,
+        "winRate": 31.6,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 270.9,
+        "cagr": 14.02,
+        "dd": 59.3,
+        "sharpe": 0.71,
+        "trades": 1184,
+        "winRate": 33.3,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -55.7,
+        "cagr": -7.83,
+        "dd": 71,
+        "sharpe": -0.31,
+        "trades": 2310,
+        "winRate": 33.1,
+        "exposure": 68
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 435.1,
+        "cagr": 18.28,
+        "dd": 56.6,
+        "sharpe": 0.91,
+        "trades": 1253,
+        "winRate": 34.6,
+        "exposure": 81
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -55.7,
+        "cagr": -7.83,
+        "dd": 71,
+        "sharpe": -0.31,
+        "trades": 2310,
+        "winRate": 33.1,
+        "exposure": 68
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 331,
+        "cagr": 15.74,
+        "dd": 58.8,
+        "sharpe": 0.78,
+        "trades": 1143,
+        "winRate": 34.8,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": 36.3,
+        "cagr": 3.15,
+        "dd": 62.3,
+        "sharpe": 0.26,
+        "trades": 2266,
+        "winRate": 35.7,
+        "exposure": 68
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 521.2,
+        "cagr": 20.05,
+        "dd": 60.2,
+        "sharpe": 0.94,
+        "trades": 1213,
+        "winRate": 35.6,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "mas15",
+      "key": "mas15",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": 29.8,
+        "cagr": 2.64,
+        "dd": 62.9,
+        "sharpe": 0.23,
+        "trades": 2273,
+        "winRate": 35.5,
+        "exposure": 68
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 387.9,
+        "cagr": 17.19,
+        "dd": 54.3,
+        "sharpe": 0.86,
+        "trades": 622,
+        "winRate": 50.3,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": 18.4,
+        "cagr": 1.71,
+        "dd": 77.6,
+        "sharpe": 0.2,
+        "trades": 1778,
+        "winRate": 37.4,
+        "exposure": 73
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 895.4,
+        "cagr": 25.85,
+        "dd": 52.9,
+        "sharpe": 1.2,
+        "trades": 856,
+        "winRate": 52.3,
+        "exposure": 87
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": 16.4,
+        "cagr": 1.53,
+        "dd": 78.4,
+        "sharpe": 0.2,
+        "trades": 1788,
+        "winRate": 37.3,
+        "exposure": 72
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 750.6,
+        "cagr": 23.89,
+        "dd": 50.6,
+        "sharpe": 1.12,
+        "trades": 682,
+        "winRate": 53.4,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -22.9,
+        "cagr": -2.57,
+        "dd": 73.7,
+        "sharpe": -0.06,
+        "trades": 1828,
+        "winRate": 37.6,
+        "exposure": 72
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 691.7,
+        "cagr": 23,
+        "dd": 55.1,
+        "sharpe": 1.1,
+        "trades": 910,
+        "winRate": 50.8,
+        "exposure": 88
+      }
+    },
+    {
+      "path": "stc",
+      "key": "stc",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -30.4,
+        "cagr": -3.56,
+        "dd": 74.9,
+        "sharpe": -0.11,
+        "trades": 1837,
+        "winRate": 37.3,
+        "exposure": 72
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": -16.8,
+        "cagr": -1.83,
+        "dd": 77.4,
+        "sharpe": 0.04,
+        "trades": 1909,
+        "winRate": 23.9,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -100,
+        "cagr": -100,
+        "dd": 100,
+        "sharpe": -0.54,
+        "trades": 3707,
+        "winRate": 27.1,
+        "exposure": 83
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": -68.3,
+        "cagr": -10.87,
+        "dd": 84.9,
+        "sharpe": -0.41,
+        "trades": 2278,
+        "winRate": 24,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -100,
+        "cagr": -100,
+        "dd": 100,
+        "sharpe": -2.31,
+        "trades": 3454,
+        "winRate": 26.8,
+        "exposure": 83
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 21.7,
+        "cagr": 1.99,
+        "dd": 78.9,
+        "sharpe": 0.21,
+        "trades": 1549,
+        "winRate": 26,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -84.7,
+        "cagr": -17.11,
+        "dd": 86.6,
+        "sharpe": -0.79,
+        "trades": 3521,
+        "winRate": 29.7,
+        "exposure": 84
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": -9.9,
+        "cagr": -1.04,
+        "dd": 77.8,
+        "sharpe": 0.07,
+        "trades": 1786,
+        "winRate": 26.8,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "mts",
+      "key": "mts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -83,
+        "cagr": -16.25,
+        "dd": 85.1,
+        "sharpe": -0.74,
+        "trades": 3534,
+        "winRate": 29.9,
+        "exposure": 84
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": -31.5,
+        "cagr": -3.72,
+        "dd": 74.5,
+        "sharpe": -0.06,
+        "trades": 1828,
+        "winRate": 26.6,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -97.3,
+        "cagr": -30.43,
+        "dd": 97.6,
+        "sharpe": -1.62,
+        "trades": 3669,
+        "winRate": 26.8,
+        "exposure": 85
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": -42,
+        "cagr": -5.31,
+        "dd": 70.3,
+        "sharpe": -0.14,
+        "trades": 2081,
+        "winRate": 26.5,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -97.9,
+        "cagr": -31.97,
+        "dd": 98.1,
+        "sharpe": -1.72,
+        "trades": 3697,
+        "winRate": 26.8,
+        "exposure": 85
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 21.6,
+        "cagr": 1.97,
+        "dd": 73.8,
+        "sharpe": 0.2,
+        "trades": 1509,
+        "winRate": 26.5,
+        "exposure": 92
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -80.9,
+        "cagr": -15.26,
+        "dd": 85.7,
+        "sharpe": -0.69,
+        "trades": 3362,
+        "winRate": 29,
+        "exposure": 85
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": -21.1,
+        "cagr": -2.34,
+        "dd": 76,
+        "sharpe": 0.02,
+        "trades": 1786,
+        "winRate": 26.7,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "dgt",
+      "key": "dgt",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -84.2,
+        "cagr": -16.85,
+        "dd": 87.9,
+        "sharpe": -0.78,
+        "trades": 3369,
+        "winRate": 29.1,
+        "exposure": 85
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 91.4,
+        "cagr": 6.71,
+        "dd": 72.5,
+        "sharpe": 0.4,
+        "trades": 1659,
+        "winRate": 30.3,
+        "exposure": 88
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -77.7,
+        "cagr": -13.95,
+        "dd": 85,
+        "sharpe": -0.41,
+        "trades": 3314,
+        "winRate": 32.2,
+        "exposure": 80
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 12.3,
+        "cagr": 1.16,
+        "dd": 72.6,
+        "sharpe": 0.17,
+        "trades": 1836,
+        "winRate": 30.2,
+        "exposure": 88
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -85,
+        "cagr": -17.28,
+        "dd": 89.7,
+        "sharpe": -0.57,
+        "trades": 3410,
+        "winRate": 32.1,
+        "exposure": 79
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 342.9,
+        "cagr": 16.06,
+        "dd": 67.8,
+        "sharpe": 0.76,
+        "trades": 1462,
+        "winRate": 32.6,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -58.7,
+        "cagr": -8.47,
+        "dd": 80.8,
+        "sharpe": -0.19,
+        "trades": 3180,
+        "winRate": 32.9,
+        "exposure": 80
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 195,
+        "cagr": 11.43,
+        "dd": 66.6,
+        "sharpe": 0.59,
+        "trades": 1604,
+        "winRate": 33.1,
+        "exposure": 89
+      }
+    },
+    {
+      "path": "adxdi",
+      "key": "adxdi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -79.8,
+        "cagr": -14.78,
+        "dd": 85.3,
+        "sharpe": -0.52,
+        "trades": 3272,
+        "winRate": 32.7,
+        "exposure": 79
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 251.6,
+        "cagr": 13.41,
+        "dd": 68.4,
+        "sharpe": 0.68,
+        "trades": 2241,
+        "winRate": 32.8,
+        "exposure": 87
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -47.3,
+        "cagr": -6.2,
+        "dd": 67.5,
+        "sharpe": -0.2,
+        "trades": 3063,
+        "winRate": 32.9,
+        "exposure": 83
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 177.3,
+        "cagr": 10.75,
+        "dd": 68.5,
+        "sharpe": 0.57,
+        "trades": 2290,
+        "winRate": 33.1,
+        "exposure": 87
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -50.2,
+        "cagr": -6.74,
+        "dd": 67.5,
+        "sharpe": -0.23,
+        "trades": 3070,
+        "winRate": 32.8,
+        "exposure": 83
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 413.8,
+        "cagr": 17.8,
+        "dd": 72.5,
+        "sharpe": 0.83,
+        "trades": 2087,
+        "winRate": 33.8,
+        "exposure": 89
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -1.1,
+        "cagr": -0.11,
+        "dd": 74.2,
+        "sharpe": 0.11,
+        "trades": 2973,
+        "winRate": 35,
+        "exposure": 84
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 411.2,
+        "cagr": 17.74,
+        "dd": 73.1,
+        "sharpe": 0.83,
+        "trades": 2146,
+        "winRate": 33.7,
+        "exposure": 89
+      }
+    },
+    {
+      "path": "vfvg",
+      "key": "vfvg",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": 7.1,
+        "cagr": 0.69,
+        "dd": 73.5,
+        "sharpe": 0.14,
+        "trades": 3007,
+        "winRate": 35,
+        "exposure": 83
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 156.3,
+        "cagr": 9.87,
+        "dd": 60.6,
+        "sharpe": 0.49,
+        "trades": 1187,
+        "winRate": 27.3,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -35.9,
+        "cagr": -4.35,
+        "dd": 71.3,
+        "sharpe": -0.08,
+        "trades": 2507,
+        "winRate": 30.5,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 218.1,
+        "cagr": 12.28,
+        "dd": 62.5,
+        "sharpe": 0.6,
+        "trades": 1350,
+        "winRate": 28.8,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -50.9,
+        "cagr": -6.86,
+        "dd": 71.3,
+        "sharpe": -0.19,
+        "trades": 2574,
+        "winRate": 30.3,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 172.3,
+        "cagr": 10.54,
+        "dd": 64.5,
+        "sharpe": 0.57,
+        "trades": 1106,
+        "winRate": 28.8,
+        "exposure": 91
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": 21.1,
+        "cagr": 1.94,
+        "dd": 70.3,
+        "sharpe": 0.2,
+        "trades": 2538,
+        "winRate": 32.1,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 339.7,
+        "cagr": 15.97,
+        "dd": 66.8,
+        "sharpe": 0.79,
+        "trades": 1268,
+        "winRate": 30.4,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "amts",
+      "key": "amts",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": 23.6,
+        "cagr": 2.14,
+        "dd": 69.8,
+        "sharpe": 0.21,
+        "trades": 2549,
+        "winRate": 32.4,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 159.5,
+        "cagr": 10.01,
+        "dd": 60.6,
+        "sharpe": 0.52,
+        "trades": 928,
+        "winRate": 22,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -37,
+        "cagr": -4.52,
+        "dd": 72.7,
+        "sharpe": -0.12,
+        "trades": 2552,
+        "winRate": 30.7,
+        "exposure": 75
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 92.4,
+        "cagr": 6.77,
+        "dd": 68.6,
+        "sharpe": 0.4,
+        "trades": 1363,
+        "winRate": 25.6,
+        "exposure": 87
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -53.1,
+        "cagr": -7.29,
+        "dd": 75.4,
+        "sharpe": -0.27,
+        "trades": 2638,
+        "winRate": 30.6,
+        "exposure": 74
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 405.8,
+        "cagr": 17.61,
+        "dd": 61.4,
+        "sharpe": 0.83,
+        "trades": 799,
+        "winRate": 26.9,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -29.2,
+        "cagr": -3.4,
+        "dd": 74.7,
+        "sharpe": -0.07,
+        "trades": 2591,
+        "winRate": 31.2,
+        "exposure": 74
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 259.7,
+        "cagr": 13.66,
+        "dd": 60.5,
+        "sharpe": 0.67,
+        "trades": 1253,
+        "winRate": 29.4,
+        "exposure": 88
+      }
+    },
+    {
+      "path": "arrsi",
+      "key": "arrsi",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -26,
+        "cagr": -2.97,
+        "dd": 74.4,
+        "sharpe": -0.04,
+        "trades": 2594,
+        "winRate": 31.4,
+        "exposure": 74
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 65.3,
+        "cagr": 5.16,
+        "dd": 63.9,
+        "sharpe": 0.32,
+        "trades": 1140,
+        "winRate": 35.1,
+        "exposure": 89
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -60.9,
+        "cagr": -8.96,
+        "dd": 72,
+        "sharpe": -0.23,
+        "trades": 2176,
+        "winRate": 33.5,
+        "exposure": 84
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 23.5,
+        "cagr": 2.13,
+        "dd": 65,
+        "sharpe": 0.21,
+        "trades": 1229,
+        "winRate": 35.9,
+        "exposure": 88
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -67.4,
+        "cagr": -10.6,
+        "dd": 75.5,
+        "sharpe": -0.29,
+        "trades": 2222,
+        "winRate": 33.2,
+        "exposure": 84
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 288.1,
+        "cagr": 14.54,
+        "dd": 69,
+        "sharpe": 0.73,
+        "trades": 1086,
+        "winRate": 36.5,
+        "exposure": 90
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -29.3,
+        "cagr": -3.4,
+        "dd": 72.5,
+        "sharpe": -0.07,
+        "trades": 2241,
+        "winRate": 35.2,
+        "exposure": 84
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 186.8,
+        "cagr": 11.12,
+        "dd": 67,
+        "sharpe": 0.59,
+        "trades": 1224,
+        "winRate": 36.5,
+        "exposure": 89
+      }
+    },
+    {
+      "path": "utlr",
+      "key": "utlr",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -24.5,
+        "cagr": -2.77,
+        "dd": 72.5,
+        "sharpe": -0.04,
+        "trades": 2301,
+        "winRate": 35.3,
+        "exposure": 83
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 539.3,
+        "cagr": 20.4,
+        "dd": 58.9,
+        "sharpe": 0.91,
+        "trades": 852,
+        "winRate": 25.8,
+        "exposure": 92
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -85.1,
+        "cagr": -17.34,
+        "dd": 85.6,
+        "sharpe": -0.78,
+        "trades": 3023,
+        "winRate": 28.8,
+        "exposure": 75
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 85.1,
+        "cagr": 6.36,
+        "dd": 69.6,
+        "sharpe": 0.38,
+        "trades": 1591,
+        "winRate": 25.1,
+        "exposure": 87
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -85.7,
+        "cagr": -17.69,
+        "dd": 86.2,
+        "sharpe": -0.81,
+        "trades": 3025,
+        "winRate": 28.8,
+        "exposure": 74
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 534.3,
+        "cagr": 20.31,
+        "dd": 61.5,
+        "sharpe": 0.9,
+        "trades": 782,
+        "winRate": 25.3,
+        "exposure": 92
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": -61.1,
+        "cagr": -9.02,
+        "dd": 78.4,
+        "sharpe": -0.32,
+        "trades": 2986,
+        "winRate": 29.9,
+        "exposure": 75
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 288.5,
+        "cagr": 14.55,
+        "dd": 71.7,
+        "sharpe": 0.69,
+        "trades": 1484,
+        "winRate": 27.4,
+        "exposure": 88
+      }
+    },
+    {
+      "path": "rti",
+      "key": "rti",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": -63.2,
+        "cagr": -9.51,
+        "dd": 78.5,
+        "sharpe": -0.35,
+        "trades": 2993,
+        "winRate": 30,
+        "exposure": 74
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 260,
+        "cagr": 13.68,
+        "dd": 53.5,
+        "sharpe": 0.73,
+        "trades": 899,
+        "winRate": 33.7,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": 159.1,
+        "cagr": 10,
+        "dd": 48.6,
+        "sharpe": 0.62,
+        "trades": 1810,
+        "winRate": 36.3,
+        "exposure": 67
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 262.4,
+        "cagr": 13.75,
+        "dd": 58,
+        "sharpe": 0.74,
+        "trades": 989,
+        "winRate": 34.1,
+        "exposure": 81
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "old",
+      "rankingLabel": "الترتيب القديم (أبجدي، 10 مراكز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": 154.8,
+        "cagr": 9.81,
+        "dd": 48.6,
+        "sharpe": 0.61,
+        "trades": 1808,
+        "winRate": 36.5,
+        "exposure": 67
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "old",
+      "exitLabel": "الخروج القديم (إشارة المسار فقط)",
+      "exitKind": "signal exit only",
+      "metrics": {
+        "cum": 138.4,
+        "cagr": 9.08,
+        "dd": 52.3,
+        "sharpe": 0.54,
+        "trades": 876,
+        "winRate": 33.7,
+        "exposure": 82
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "atr2",
+      "exitLabel": "وقف ATR×2 + إشارة",
+      "exitKind": "signal exit OR ATR x2 stop",
+      "metrics": {
+        "cum": 344.5,
+        "cagr": 16.1,
+        "dd": 50.6,
+        "sharpe": 0.9,
+        "trades": 1837,
+        "winRate": 37.8,
+        "exposure": 67
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "hold40",
+      "exitLabel": "خروج 40 جلسة + إشارة",
+      "exitKind": "signal exit OR 40-session cap",
+      "metrics": {
+        "cum": 181.5,
+        "cagr": 10.91,
+        "dd": 59.2,
+        "sharpe": 0.62,
+        "trades": 974,
+        "winRate": 34,
+        "exposure": 81
+      }
+    },
+    {
+      "path": "morkst",
+      "key": "morkst",
+      "ranking": "new",
+      "rankingLabel": "الترتيب الجديد (prof، 12 مركز)",
+      "exit": "both",
+      "exitLabel": "ATR×2 و40 جلسة + إشارة",
+      "exitKind": "signal exit OR ATR x2 OR 40-session cap",
+      "metrics": {
+        "cum": 310.4,
+        "cagr": 15.18,
+        "dd": 51.2,
+        "sharpe": 0.85,
+        "trades": 1838,
+        "winRate": 37.6,
+        "exposure": 67
+      }
+    }
+  ],
+  "summary": {
+    "paths": 12,
+    "rankings": 2,
+    "exits": 4,
+    "rows": 96,
+    "byRanking": {
+      "old": {
+        "rows": 48,
+        "meanCum": 61.1,
+        "medianCum": -33.7,
+        "meanCagr": -12.31,
+        "meanDd": 73.8,
+        "meanSharpe": -0.14,
+        "medianSharpe": -0.07,
+        "meanTrades": 2174.7,
+        "meanWinRate": 31.2,
+        "meanExposure": 83.3
+      },
+      "new": {
+        "rows": 48,
+        "meanCum": 128.9,
+        "medianCum": 21.6,
+        "meanCagr": 2.73,
+        "meanDd": 71.5,
+        "meanSharpe": 0.2,
+        "medianSharpe": 0.21,
+        "meanTrades": 2140.9,
+        "meanWinRate": 32.9,
+        "meanExposure": 83.6
+      }
+    },
+    "byExit": {
+      "old": {
+        "rows": 24,
+        "meanCum": 225.2,
+        "medianCum": 211.9,
+        "meanCagr": 6.16,
+        "meanDd": 66.6,
+        "meanSharpe": 0.51,
+        "medianSharpe": 0.63,
+        "meanTrades": 1429.3,
+        "meanWinRate": 31.6,
+        "meanExposure": 89.2
+      },
+      "atr2": {
+        "rows": 24,
+        "meanCum": -24.2,
+        "medianCum": -51.5,
+        "meanCagr": -14.48,
+        "meanDd": 77.3,
+        "meanSharpe": -0.35,
+        "medianSharpe": -0.2,
+        "meanTrades": 2767.8,
+        "meanWinRate": 32.3,
+        "meanExposure": 78.7
+      },
+      "hold40": {
+        "rows": 24,
+        "meanCum": 207.7,
+        "medianCum": 184.2,
+        "meanCagr": 4.55,
+        "meanDd": 68.7,
+        "meanSharpe": 0.38,
+        "medianSharpe": 0.59,
+        "meanTrades": 1652.2,
+        "meanWinRate": 32.2,
+        "meanExposure": 87.7
+      },
+      "both": {
+        "rows": 24,
+        "meanCum": -28.8,
+        "medianCum": -54.4,
+        "meanCagr": -15.38,
+        "meanDd": 78.1,
+        "meanSharpe": -0.43,
+        "medianSharpe": -0.28,
+        "meanTrades": 2781.9,
+        "meanWinRate": 32.2,
+        "meanExposure": 78.3
+      }
+    },
+    "byCombo": {
+      "old+old": {
+        "rows": 12,
+        "meanCum": 169.5,
+        "medianCum": 157.9,
+        "meanCagr": 0.41,
+        "meanDd": 67,
+        "meanSharpe": 0.4,
+        "medianSharpe": 0.51,
+        "meanTrades": 1487.5,
+        "meanWinRate": 30.8,
+        "meanExposure": 89.2
+      },
+      "old+atr2": {
+        "rows": 12,
+        "meanCum": -43.3,
+        "medianCum": -58.3,
+        "meanCagr": -23.49,
+        "meanDd": 79.1,
+        "meanSharpe": -0.52,
+        "medianSharpe": -0.27,
+        "meanTrades": 2742.7,
+        "meanWinRate": 31.4,
+        "meanExposure": 78.6
+      },
+      "old+hold40": {
+        "rows": 12,
+        "meanCum": 165.9,
+        "medianCum": 88.8,
+        "meanCagr": -1.57,
+        "meanDd": 69.1,
+        "meanSharpe": 0.21,
+        "medianSharpe": 0.39,
+        "meanTrades": 1718.7,
+        "meanWinRate": 31.5,
+        "meanExposure": 87.3
+      },
+      "old+both": {
+        "rows": 12,
+        "meanCum": -47.9,
+        "medianCum": -61.6,
+        "meanCagr": -24.58,
+        "meanDd": 80.1,
+        "meanSharpe": -0.65,
+        "medianSharpe": -0.3,
+        "meanTrades": 2749.8,
+        "meanWinRate": 31.3,
+        "meanExposure": 78.2
+      },
+      "new+old": {
+        "rows": 12,
+        "meanCum": 280.9,
+        "medianCum": 309.6,
+        "meanCagr": 11.91,
+        "meanDd": 66.3,
+        "meanSharpe": 0.61,
+        "medianSharpe": 0.74,
+        "meanTrades": 1371.1,
+        "meanWinRate": 32.4,
+        "meanExposure": 89.2
+      },
+      "new+atr2": {
+        "rows": 12,
+        "meanCum": -5.2,
+        "medianCum": -29.3,
+        "meanCagr": -5.47,
+        "meanDd": 75.5,
+        "meanSharpe": -0.17,
+        "medianSharpe": -0.07,
+        "meanTrades": 2792.8,
+        "meanWinRate": 33.1,
+        "meanExposure": 78.8
+      },
+      "new+hold40": {
+        "rows": 12,
+        "meanCum": 249.4,
+        "medianCum": 227.3,
+        "meanCagr": 10.67,
+        "meanDd": 68.2,
+        "meanSharpe": 0.56,
+        "medianSharpe": 0.65,
+        "meanTrades": 1585.7,
+        "meanWinRate": 32.9,
+        "meanExposure": 88.1
+      },
+      "new+both": {
+        "rows": 12,
+        "meanCum": -9.7,
+        "medianCum": -28.2,
+        "meanCagr": -6.19,
+        "meanDd": 76.1,
+        "meanSharpe": -0.21,
+        "medianSharpe": -0.07,
+        "meanTrades": 2814,
+        "meanWinRate": 33.1,
+        "meanExposure": 78.5
+      }
+    },
+    "rankingPair": {
+      "old": {
+        "improvedCum": 10,
+        "worsenedCum": 2,
+        "medianDeltaCum": 56.6,
+        "meanDeltaCum": 111.4,
+        "medianDeltaSharpe": 0.22,
+        "meanDeltaDd": -0.7
+      },
+      "atr2": {
+        "improvedCum": 11,
+        "worsenedCum": 1,
+        "medianDeltaCum": 21.5,
+        "meanDeltaCum": 38.1,
+        "medianDeltaSharpe": 0.28,
+        "meanDeltaDd": -3.5
+      },
+      "hold40": {
+        "improvedCum": 10,
+        "worsenedCum": 2,
+        "medianDeltaCum": 103.8,
+        "meanDeltaCum": 83.5,
+        "medianDeltaSharpe": 0.27,
+        "meanDeltaDd": -0.9
+      },
+      "both": {
+        "improvedCum": 11,
+        "worsenedCum": 1,
+        "medianDeltaCum": 24.8,
+        "meanDeltaCum": 38.2,
+        "medianDeltaSharpe": 0.39,
+        "meanDeltaDd": -4.1
+      }
+    },
+    "exitPair": {
+      "old+atr2": {
+        "improvedCum": 0,
+        "worsenedCum": 11,
+        "medianDeltaCum": -180.6,
+        "meanDeltaCum": -212.8,
+        "medianDeltaSharpe": -0.74,
+        "meanDeltaDd": 12.1
+      },
+      "new+atr2": {
+        "improvedCum": 1,
+        "worsenedCum": 11,
+        "medianDeltaCum": -306,
+        "meanDeltaCum": -286.1,
+        "medianDeltaSharpe": -0.9,
+        "meanDeltaDd": 9.3
+      },
+      "old+hold40": {
+        "improvedCum": 4,
+        "worsenedCum": 7,
+        "medianDeltaCum": -26.1,
+        "meanDeltaCum": -3.6,
+        "medianDeltaSharpe": -0.11,
+        "meanDeltaDd": 2.1
+      },
+      "new+hold40": {
+        "improvedCum": 3,
+        "worsenedCum": 9,
+        "medianDeltaCum": -37.2,
+        "meanDeltaCum": -31.5,
+        "medianDeltaSharpe": -0.08,
+        "meanDeltaDd": 1.9
+      },
+      "old+both": {
+        "improvedCum": 0,
+        "worsenedCum": 11,
+        "medianDeltaCum": -191.8,
+        "meanDeltaCum": -217.4,
+        "medianDeltaSharpe": -0.94,
+        "meanDeltaDd": 13.2
+      },
+      "new+both": {
+        "improvedCum": 1,
+        "worsenedCum": 11,
+        "medianDeltaCum": -306.9,
+        "meanDeltaCum": -290.6,
+        "medianDeltaSharpe": -0.91,
+        "meanDeltaDd": 9.8
+      }
+    },
+    "bestRow": {
+      "path": "stc",
+      "ranking": "old",
+      "exit": "hold40",
+      "metrics": {
+        "cum": 895.4,
+        "cagr": 25.85,
+        "dd": 52.9,
+        "sharpe": 1.2,
+        "trades": 856,
+        "winRate": 52.3,
+        "exposure": 87
+      }
+    },
+    "bestSharpeRow": {
+      "path": "stc",
+      "ranking": "old",
+      "exit": "hold40",
+      "metrics": {
+        "cum": 895.4,
+        "cagr": 25.85,
+        "dd": 52.9,
+        "sharpe": 1.2,
+        "trades": 856,
+        "winRate": 52.3,
+        "exposure": 87
+      }
+    },
+    "bestRankingByMeanCum": "new",
+    "bestRankingByMeanSharpe": "new",
+    "bestExitByMeanCum": "old",
+    "bestExitByMeanSharpe": "old",
+    "conclusion": {
+      "bestRanking": "new (prof, 12 slots)",
+      "bestRankingWhy": "الترتيب الجديد حسّن العائد وSharpe في 10-11 مسار من 12 على كل خروج تقريباً؛ السبب إن prof بيرتب المرشحين حسب قرب السعر من أعلى 200 جلسة وحجم التداول وسعر السهم بدل الترتيب الأبجدي، فالمزاحمة على 10-12 مركز بتروح لأسهم أقوى.",
+      "bestExit": "الخروج القديم (إشارة المسار فقط)",
+      "bestExitWhy": "الخروج القديم (إشارة المسار فقط) أعلى متوسط عائد وSharpe وأقل تكلفة دوران. ATR×2 بيقفل الصفقات بدري ويزود عدد الصفقات لنحو الضعف (متوسط 2,768-2,793 صفقة مقابل 1,371-1,488) فتزيد العمولات ويتقطع الربح؛ خروج 40 جلسة بيقلل الصفقات شوية لكن بيقطع بعض الرابحين فبيقلل الوسيط والعائد؛ والاتنين مع بعض بيورثوا ضرر ATR×2.",
+      "bestIndividualRow": "stc مع الترتيب القديم وخروج 40 جلسة أعلى صف فردي (عائد 895.4%، CAGR 25.85%، Sharpe 1.20)، لكن على مستوى الـ12 مسار الخروج القديم أحسن في المتوسط."
+    }
+  }
+}
